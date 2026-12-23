@@ -1200,6 +1200,7 @@ private fun LoanDetailsDialog(
                                     color = MaterialTheme.colorScheme.onSurfaceVariant)
                             }
                             payments.forEachIndexed { index, payment ->
+                                val paymentLoan = statementLoans.firstOrNull { it.id == payment.loanId }
                                 Card(
                                     modifier = Modifier.fillMaxWidth(),
                                     shape = RoundedCornerShape(18.dp),
@@ -1207,8 +1208,11 @@ private fun LoanDetailsDialog(
                                  , elevation = CardDefaults.cardElevation(defaultElevation = 6.dp)) {
                                     Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
                                         Row(verticalAlignment = Alignment.CenterVertically) {
-                                            Text("Payment ${index + 1}", modifier = Modifier.weight(1f),
-                                                style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+                                            Text(
+                                                "Payment ${index + 1} · ${paymentLoan?.let { formatDate(it.startDate) + " / " + money(it.principal) } ?: "Loan entry"}",
+                                                modifier = Modifier.weight(1f), style = MaterialTheme.typography.titleSmall,
+                                                fontWeight = FontWeight.SemiBold
+                                            )
                                             Text(money(payment.amount), style = MaterialTheme.typography.titleSmall,
                                                 fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
                                         }
