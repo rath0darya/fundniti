@@ -1267,7 +1267,6 @@ private fun LoansScreen(
     paymentTotals: Map<Long, Double>, search: String, onSearch: (String) -> Unit, onAddPayment: (LoanEntity) -> Unit,
     onViewDetails: (LoanEntity) -> Unit, onEdit: (LoanEntity) -> Unit, onDelete: (LoanEntity) -> Unit
 ) {
-    var expandedGroups by remember { mutableStateOf(setOf<String>()) }
     val normalizedSearch = search.trim()
     val grouped = loans.groupBy { loan ->
         listOf(loan.personName, loan.personName2, loan.personName3)
@@ -1298,12 +1297,8 @@ private fun LoansScreen(
                 val groupBalance = orderedEntries.sumOf { balance(it) }
                 val groupPrincipal = orderedEntries.sumOf { it.principal }
                 val groupPaid = orderedEntries.sumOf { paymentTotals[it.id] ?: 0.0 }
-                val expanded = groupKey in expandedGroups
 
                 Card(
-                    onClick = {
-                        expandedGroups = if (expanded) expandedGroups - groupKey else expandedGroups + groupKey
-                    },
                     modifier = Modifier.fillMaxWidth().border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(22.dp)),
                     shape = RoundedCornerShape(22.dp),
                     colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
@@ -1341,21 +1336,15 @@ private fun LoansScreen(
                             Text("Paid so far: ${money(groupPaid)}", style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.primary)
                         }
-                        Text(
-                            if (expanded) "Hide individual loan entries" else "View all ${orderedEntries.size} loan entries",
-                            style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary
-                        )
                     }
                 }
-                if (expanded) {
-                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        orderedEntries.forEach { loan ->
-                            LoanCard(
-                                loan, balance(loan), paymentTotals[loan.id] ?: 0.0,
-                                { onAddPayment(loan) }, { onEdit(loan) }, { onDelete(loan) },
-                                { onViewDetails(loan) }
-                            )
-                        }
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    orderedEntries.forEach { loan ->
+                        LoanCard(
+                            loan, balance(loan), paymentTotals[loan.id] ?: 0.0,
+                            { onAddPayment(loan) }, { onEdit(loan) }, { onDelete(loan) },
+                            { onViewDetails(loan) }
+                        )
                     }
                 }
             }
