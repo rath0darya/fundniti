@@ -784,11 +784,17 @@ private fun loanReportLines(loan: LoanEntity, payments: List<PaymentEntity>, out
     rows.add(LoanReportLine("PAYMENT HISTORY  ·  ${payments.size} records", "", true))
     if (payments.isEmpty()) rows.add(LoanReportLine("Payments", "No payments recorded"))
     payments.forEachIndexed { index, payment ->
-        rows.add(LoanReportLine("Payment ${index + 1}  ·  ${money(payment.amount)}", "", true))
-        rows.add(LoanReportLine("Date and time", formatDate(payment.paidAt) + " · " + DateFormat.getTimeInstance(DateFormat.SHORT).format(Date(payment.paidAt))))
-        rows.add(LoanReportLine("Method", payment.paymentMethod))
-        if (payment.referenceNumber.isNotBlank()) rows.add(LoanReportLine(if (payment.paymentMethod == "UPI") "UPI UTR number" else "Transaction reference", payment.referenceNumber))
-        if (payment.note.isNotBlank()) rows.add(LoanReportLine("Payment notes", payment.note))
+        val dateTime = formatDate(payment.paidAt) + " · " +
+            DateFormat.getTimeInstance(DateFormat.SHORT).format(Date(payment.paidAt))
+        val details = buildList {
+            add(money(payment.amount))
+            add(payment.paymentMethod)
+            if (payment.referenceNumber.isNotBlank()) {
+                add((if (payment.paymentMethod == "UPI") "UTR: " else "Ref: ") + payment.referenceNumber)
+            }
+            if (payment.note.isNotBlank()) add("Note: " + payment.note)
+        }.joinToString("  ·  ")
+        rows.add(LoanReportLine("Payment ${index + 1} · $dateTime", details))
     }
     return rows.flatMap { row ->
         if (row.section || row.value.length <= 54) listOf(row)
@@ -868,20 +874,20 @@ private fun shareLoanReport(context: android.content.Context, loans: List<LoanEn
     val paper = android.graphics.Color.rgb(246, 249, 246)
     val white = android.graphics.Color.WHITE
     val width = 1200
-    val headerHeight = 250f
-    val summaryHeight = 250f
+    val headerHeight = 165f
+    val summaryHeight = 180f
     val left = 52f
     val right = width - 52f
     val rowHeights = rows.map {
         when {
-            it.tableHeader -> 62f
-            it.tableCells != null -> 78f
-            it.section -> 70f
-            else -> 78f
+            it.tableHeader -> 44f
+            it.tableCells != null -> 44f
+            it.section -> 44f
+            else -> 50f
         }
     }
     val rowHeight = rowHeights.sum()
-    val imageHeight = (headerHeight + summaryHeight + rowHeight + 190f).toInt().coerceAtLeast(1100)
+    val imageHeight = (headerHeight + summaryHeight + rowHeight + 125f).toInt().coerceAtLeast(800)
     val bitmap = android.graphics.Bitmap.createBitmap(width, imageHeight, android.graphics.Bitmap.Config.ARGB_8888)
     val paint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG)
         fun drawHeader(canvas: android.graphics.Canvas, compact: Boolean = false) {
@@ -890,57 +896,57 @@ private fun shareLoanReport(context: android.content.Context, loans: List<LoanEn
         canvas.drawRect(0f, 0f, width.toFloat(), headerHeight, paint)
         paint.shader = null
         paint.color = gold
-        canvas.drawRoundRect(48f, 44f, 58f, 202f, 5f, 5f, paint)
+        canvas.drawRoundRect(38f, 24f, 47f, 139f, 4f, 4f, paint)
         try {
             val logo = context.packageManager.getApplicationIcon(context.packageName)
-            logo.setBounds(82, 46, 172, 136)
+            logo.setBounds(62, 34, 128, 100)
             logo.draw(canvas)
         } catch (_: Exception) {}
         paint.color = white
         paint.typeface = android.graphics.Typeface.create("sans-serif", android.graphics.Typeface.BOLD)
-        paint.textSize = 52f
-        canvas.drawText("PRANIKA", 194f, 96f, paint)
-        paint.textSize = 24f
+        paint.textSize = 40f
+        canvas.drawText("PRANIKA", 150f, 66f, paint)
+        paint.textSize = 19f
         paint.typeface = android.graphics.Typeface.create("sans-serif-medium", android.graphics.Typeface.NORMAL)
-        canvas.drawText("LOAN ACCOUNT STATEMENT", 194f, 137f, paint)
+        canvas.drawText("LOAN ACCOUNT STATEMENT", 150f, 98f, paint)
         paint.color = android.graphics.Color.rgb(210, 233, 220)
-        paint.textSize = 20f
+        paint.textSize = 15f
         paint.typeface = android.graphics.Typeface.DEFAULT
-        canvas.drawText(if (compact) "Private lending, clearly organised" else "A clear record of principal, interest and repayments", 82f, 194f, paint)
+        canvas.drawText(if (compact) "Private lending, clearly organised" else "A clear record of principal, interest and repayments", 62f, 139f, paint)
         paint.textAlign = android.graphics.Paint.Align.RIGHT
-        paint.textSize = 18f
-        canvas.drawText(formatDate(System.currentTimeMillis()), right, 48f, paint)
+        paint.textSize = 15f
+        canvas.drawText(formatDate(System.currentTimeMillis()), right, 30f, paint)
         paint.textAlign = android.graphics.Paint.Align.LEFT
     }
 
     fun drawSummary(canvas: android.graphics.Canvas, top: Float) {
         paint.color = white
-        canvas.drawRoundRect(left, top, right, top + summaryHeight - 18f, 26f, 26f, paint)
+        canvas.drawRoundRect(left, top, right, top + summaryHeight - 12f, 20f, 20f, paint)
         paint.color = muted
-        paint.textSize = 19f
+        paint.textSize = 15f
         paint.typeface = android.graphics.Typeface.DEFAULT_BOLD
-        canvas.drawText("CURRENT AMOUNT DUE", left + 28f, top + 42f, paint)
+        canvas.drawText("CURRENT AMOUNT DUE", left + 22f, top + 27f, paint)
         paint.color = deepGreen
-        paint.textSize = 54f
+        paint.textSize = 39f
         paint.typeface = android.graphics.Typeface.create("sans-serif", android.graphics.Typeface.BOLD)
-        canvas.drawText(money(outstanding), left + 28f, top + 106f, paint)
-        val labels = listOf("PRINCIPAL", "ACCRUED INTEREST", "TOTAL  ·  PRINCIPAL + INTEREST")
+        canvas.drawText(money(outstanding), left + 22f, top + 70f, paint)
+        val labels = listOf("PRINCIPAL", "ACCRUED INTEREST", "TOTAL · PRINCIPAL + INTEREST")
         val values = listOf(money(principalTotal), money(interestTotal), money(grossTotal))
-        val gap = 14f
-        val cardWidth = (right - left - 56f - gap * 2f) / 3f
+        val gap = 10f
+        val cardWidth = (right - left - 44f - gap * 2f) / 3f
         labels.forEachIndexed { index, label ->
-            val x = left + 28f + index * (cardWidth + gap)
+            val x = left + 22f + index * (cardWidth + gap)
             val tileColor = if (index == 2) mint else paper
             paint.color = tileColor
-            canvas.drawRoundRect(x, top + 132f, x + cardWidth, top + summaryHeight - 38f, 15f, 15f, paint)
+            canvas.drawRoundRect(x, top + 86f, x + cardWidth, top + 156f, 11f, 11f, paint)
             paint.color = if (index == 2) emerald else muted
-            paint.textSize = 15f
+            paint.textSize = 12f
             paint.typeface = android.graphics.Typeface.DEFAULT_BOLD
-            canvas.drawText(labels[index], x + 15f, top + 160f, paint)
+            canvas.drawText(labels[index], x + 10f, top + 109f, paint)
             paint.color = ink
-            paint.textSize = if (index == 2) 23f else 22f
+            paint.textSize = if (index == 2) 17f else 16f
             paint.typeface = android.graphics.Typeface.create("sans-serif-medium", android.graphics.Typeface.NORMAL)
-            canvas.drawText(values[index], x + 15f, top + 194f, paint)
+            canvas.drawText(values[index], x + 10f, top + 137f, paint)
         }
     }
 
@@ -965,7 +971,7 @@ private fun shareLoanReport(context: android.content.Context, loans: List<LoanEn
                     val cellWidth = columnWidths[cellIndex]
                     if (cellIndex > 0) canvas.drawLine(cellX, y, cellX, y + h - 2f, tablePaint)
                     tablePaint.color = if (headerRow) white else ink
-                    tablePaint.textSize = if (headerRow) 15f else 16f
+                    tablePaint.textSize = if (headerRow) 12f else 13f
                     tablePaint.typeface = if (headerRow) android.graphics.Typeface.DEFAULT_BOLD else android.graphics.Typeface.create("sans-serif-medium", android.graphics.Typeface.NORMAL)
                     tablePaint.textAlign = android.graphics.Paint.Align.CENTER
                     var fitted = cell
@@ -983,25 +989,25 @@ private fun shareLoanReport(context: android.content.Context, loans: List<LoanEn
                 tablePaint.color = muted
             } else if (row.section) {
                 paint.color = deepGreen
-                canvas.drawRoundRect(left, y, right, y + h - 8f, 18f, 18f, paint)
+                canvas.drawRoundRect(left, y, right, y + h - 4f, 12f, 12f, paint)
                 paint.color = gold
-                canvas.drawRoundRect(left + 18f, y + 17f, left + 25f, y + h - 25f, 4f, 4f, paint)
+                canvas.drawRoundRect(left + 13f, y + 10f, left + 19f, y + h - 13f, 3f, 3f, paint)
                 paint.color = white
-                paint.textSize = 22f
+                paint.textSize = 16f
                 paint.typeface = android.graphics.Typeface.DEFAULT_BOLD
-                canvas.drawText(row.label, left + 43f, y + 40f, paint)
+                canvas.drawText(row.label, left + 31f, y + 27f, paint)
             } else {
                 val emphasized = row.label.contains("total amount", true) || row.label.contains("still due", true)
                 paint.color = if (emphasized) mint else white
-                canvas.drawRoundRect(left, y, right, y + h - 7f, 16f, 16f, paint)
+                canvas.drawRoundRect(left, y, right, y + h - 4f, 11f, 11f, paint)
                 paint.color = if (emphasized) emerald else muted
-                paint.textSize = 18f
+                paint.textSize = 13f
                 paint.typeface = android.graphics.Typeface.DEFAULT
-                canvas.drawText(row.label.take(72), left + 22f, y + 29f, paint)
+                canvas.drawText(row.label.take(90), left + 14f, y + 18f, paint)
                 paint.color = ink
-                paint.textSize = if (emphasized) 25f else 22f
+                paint.textSize = if (emphasized) 18f else 16f
                 paint.typeface = if (emphasized) android.graphics.Typeface.DEFAULT_BOLD else android.graphics.Typeface.create("sans-serif-medium", android.graphics.Typeface.NORMAL)
-                canvas.drawText(row.value.take(96), left + 22f, y + 59f, paint)
+                canvas.drawText(row.value.take(120), left + 14f, y + 39f, paint)
             }
             y += h
             index++
@@ -1014,7 +1020,7 @@ private fun shareLoanReport(context: android.content.Context, loans: List<LoanEn
         canvas.drawColor(paper)
         drawHeader(canvas)
         drawSummary(canvas, headerHeight + 20f)
-        val (imageEndIndex, endY) = drawRows(canvas, 0, headerHeight + summaryHeight + 12f, imageHeight - 105f)
+        val (imageEndIndex, endY) = drawRows(canvas, 0, headerHeight + summaryHeight + 8f, imageHeight - 78f)
         if (imageEndIndex < rows.size) {
             paint.color = muted
             paint.textSize = 19f
@@ -1022,14 +1028,14 @@ private fun shareLoanReport(context: android.content.Context, loans: List<LoanEn
             canvas.drawText("Continued in the PDF report for the complete payment history.", left + 4f, endY + 30f, paint)
         }
         paint.color = deepGreen
-        canvas.drawRoundRect(left, imageHeight - 76f, right, imageHeight - 24f, 16f, 16f, paint)
+        canvas.drawRoundRect(left, imageHeight - 62f, right, imageHeight - 16f, 13f, 13f, paint)
         paint.color = white
         paint.textSize = 17f
         paint.typeface = android.graphics.Typeface.DEFAULT_BOLD
-        canvas.drawText("PRANIKA  ·  Consolidated loan account statement", left + 20f, imageHeight - 43f, paint)
-        paint.textSize = 15f
+        canvas.drawText("PRANIKA · Consolidated loan account statement", left + 16f, imageHeight - 33f, paint)
+        paint.textSize = 12f
         paint.typeface = android.graphics.Typeface.DEFAULT
-        canvas.drawText("For reference only. Verify details before sharing.", left + 20f, imageHeight - 22f, paint)
+        canvas.drawText("For reference only. Verify details before sharing.", left + 16f, imageHeight - 17f, paint)
 
         val dir = java.io.File(context.cacheDir, "shared_reports").apply { mkdirs() }
         val file = java.io.File(dir, if (asPdf) "PRANIKA-Consolidated-Loan-Statement.pdf" else "PRANIKA-Consolidated-Loan-Statement.png")
@@ -1049,7 +1055,7 @@ private fun shareLoanReport(context: android.content.Context, loans: List<LoanEn
                 pageCanvas.drawColor(paper)
                 drawHeader(pageCanvas, compact = true)
                 drawSummary(pageCanvas, headerHeight + 12f)
-                val (nextIndex, endRowY) = drawRows(pageCanvas, rowIndex, headerHeight + summaryHeight + 4f, logicalPageHeight - 90f)
+                val (nextIndex, endRowY) = drawRows(pageCanvas, rowIndex, headerHeight + summaryHeight + 8f, logicalPageHeight - 78f)
                 if (nextIndex == rowIndex && rowIndex < rows.size) {
                     pageCanvas.restore()
                     doc.finishPage(page)
