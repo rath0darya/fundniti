@@ -747,7 +747,13 @@ private fun LoanManagerApp() {
     }
 }
 
-private data class LoanReportLine(val label: String, val value: String, val section: Boolean = false)
+private data class LoanReportLine(
+    val label: String,
+    val value: String,
+    val section: Boolean = false,
+    val tableCells: List<String>? = null,
+    val tableHeader: Boolean = false
+)
 
 private fun loanReportLines(loan: LoanEntity, payments: List<PaymentEntity>, outstanding: Double): List<LoanReportLine> {
     val now = System.currentTimeMillis()
@@ -813,6 +819,41 @@ private fun shareLoanReport(context: android.content.Context, loans: List<LoanEn
         LoanReportLine("Current amount due", money(outstanding)),
         LoanReportLine("Account status", if (outstanding <= 0.009) "Fully paid" else "Outstanding")
     )
+    if (orderedLoans.size > 1) {
+        rows.add(LoanReportLine("ALL LOAN RECORDS  ·  CONSOLIDATED REGISTER", "", true))
+        rows.add(LoanReportLine(
+            "",
+            "",
+            tableCells = listOf("#", "LOAN DATE", "PERSON / PARTIES", "DIRECTION", "PRINCIPAL", "RATE / MO", "INTEREST", "PAID", "BALANCE DUE"),
+            tableHeader = true
+        ))
+        orderedLoans.forEachIndexed { index, entry ->
+            val entryPaid = relatedPayments.filter { it.loanId == entry.id }.sumOf { it.amount }
+            val entryInterest = accruedInterest(entry.principal, entry.monthlyRate, entry.startDate, System.currentTimeMillis())
+            val parties = listOf(entry.personName, entry.personName2, entry.personName3)
+                .filter { it.isNotBlank() }.joinToString(" / ").ifBlank { "Not specified" }
+            val direction = when (entry.direction) {
+                "LENT" -> "Lent"
+                "BORROWED_FOR_OTHER" -> "For other"
+                else -> "Borrowed"
+            }
+            rows.add(LoanReportLine(
+                "",
+                "",
+                tableCells = listOf(
+                    (index + 1).toString(),
+                    formatDate(entry.startDate),
+                    parties,
+                    direction,
+                    money(entry.principal),
+                    "${entry.monthlyRate}%",
+                    money(entryInterest),
+                    money(entryPaid),
+                    money(balanceFor(entry))
+                )
+            ))
+        }
+    }
     orderedLoans.forEachIndexed { index, entry ->
         val entryPayments = relatedPayments.filter { it.loanId == entry.id }
         rows.add(LoanReportLine("LOAN RECORD ${index + 1}  ·  ID #${entry.id}", "", true))
@@ -831,7 +872,14 @@ private fun shareLoanReport(context: android.content.Context, loans: List<LoanEn
     val summaryHeight = 250f
     val left = 52f
     val right = width - 52f
-    val rowHeights = rows.map { if (it.section) 70f else 78f }
+    val rowHeights = rows.map {
+        when {
+            it.tableHeader -> 62f
+            it.tableCells != null -> 78f
+            it.section -> 70f
+            else -> 78f
+        }
+    }
     val rowHeight = rowHeights.sum()
     val imageHeight = (headerHeight + summaryHeight + rowHeight + 190f).toInt().coerceAtLeast(1100)
     val bitmap = android.graphics.Bitmap.createBitmap(width, imageHeight, android.graphics.Bitmap.Config.ARGB_8888)
@@ -903,7 +951,35 @@ private fun shareLoanReport(context: android.content.Context, loans: List<LoanEn
             val row = rows[index]
             val h = rowHeights[index]
             if (y + h > bottomY) break
-            if (row.section) {
+            if (row.tableCells != null) {
+                val columnWidths = floatArrayOf(62f, 105f, 190f, 115f, 132f, 90f, 132f, 132f, 138f)
+                val tablePaint = paint
+                val headerRow = row.tableHeader
+                tablePaint.color = if (headerRow) deepGreen else if ((index % 2) == 0) android.graphics.Color.rgb(235, 242, 237) else white
+                canvas.drawRect(left, y, right, y + h - 2f, tablePaint)
+                tablePaint.color = android.graphics.Color.rgb(205, 216, 208)
+                tablePaint.strokeWidth = 1.5f
+                canvas.drawRect(left, y, right, y + h - 2f, tablePaint)
+                var cellX = left
+                row.tableCells.forEachIndexed { cellIndex, cell ->
+                    val cellWidth = columnWidths[cellIndex]
+                    if (cellIndex > 0) canvas.drawLine(cellX, y, cellX, y + h - 2f, tablePaint)
+                    tablePaint.color = if (headerRow) white else ink
+                    tablePaint.textSize = if (headerRow) 15f else 16f
+                    tablePaint.typeface = if (headerRow) android.graphics.Typeface.DEFAULT_BOLD else android.graphics.Typeface.create("sans-serif-medium", android.graphics.Typeface.NORMAL)
+                    tablePaint.textAlign = android.graphics.Paint.Align.CENTER
+                    val fitted = android.text.TextUtils.ellipsize(
+                        cell,
+                        tablePaint,
+                        cellWidth - 12f,
+                        android.text.TextUtils.TruncateAt.END
+                    ).toString()
+                    canvas.drawText(fitted, cellX + cellWidth / 2f, y + h / 2f + tablePaint.textSize * 0.34f, tablePaint)
+                    cellX += cellWidth
+                }
+                tablePaint.textAlign = android.graphics.Paint.Align.LEFT
+                tablePaint.color = muted
+            } else if (row.section) {
                 paint.color = deepGreen
                 canvas.drawRoundRect(left, y, right, y + h - 8f, 18f, 18f, paint)
                 paint.color = gold
