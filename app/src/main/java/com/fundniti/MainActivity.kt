@@ -788,7 +788,6 @@ private fun loanReportLines(
         LoanReportLine("Amount still due", money(outstanding)),
         LoanReportLine("Status", if (outstanding <= 0.009) "Fully paid" else "Still to be paid")
     )
-    if (!compactWithRegister) rows.add(0, LoanReportLine("LOAN BREAKDOWN", "", true))
     loan.dueDate?.let { rows.add(LoanReportLine("Reminder date", formatDate(it))) }
     if (loan.note.isNotBlank()) rows.add(LoanReportLine("Loan notes", loan.note))
     rows.add(LoanReportLine("PAYMENT HISTORY  ·  ${payments.size} records", "", true))
