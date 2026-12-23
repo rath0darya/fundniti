@@ -43,9 +43,11 @@ jobs:
           set -euo pipefail
           KEYSTORE="$RUNNER_TEMP/fundniti-release.jks"
           STORE_PASSWORD="$(openssl rand -hex 24)"
-          KEY_PASSWORD="$(openssl rand -hex 24)"
+          KEY_PASSWORD="$STORE_PASSWORD"
+          echo "::add-mask::$STORE_PASSWORD"
           keytool -genkeypair -v \
             -keystore "$KEYSTORE" \
+            -storetype JKS \
             -storepass "$STORE_PASSWORD" \
             -alias fundniti-release \
             -keypass "$KEY_PASSWORD" \
