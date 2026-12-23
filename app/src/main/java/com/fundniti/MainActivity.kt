@@ -1267,86 +1267,20 @@ private fun LoansScreen(
     paymentTotals: Map<Long, Double>, search: String, onSearch: (String) -> Unit, onAddPayment: (LoanEntity) -> Unit,
     onViewDetails: (LoanEntity) -> Unit, onEdit: (LoanEntity) -> Unit, onDelete: (LoanEntity) -> Unit
 ) {
-    val normalizedSearch = search.trim()
-    val grouped = loans.groupBy { loan ->
-        listOf(loan.personName, loan.personName2, loan.personName3)
-            .map { it.trim().lowercase(Locale.ROOT) }
-            .joinToString("\u001F") + "\u001E" + loan.direction.trim().uppercase(Locale.ROOT)
-    }.filterValues { entries ->
-        normalizedSearch.isBlank() || entries.any { loan ->
-            loan.personName.contains(normalizedSearch, ignoreCase = true) ||
-                loan.personName2.contains(normalizedSearch, ignoreCase = true) ||
-                loan.personName3.contains(normalizedSearch, ignoreCase = true) ||
-                loan.direction.contains(normalizedSearch, ignoreCase = true) ||
-                loan.note.contains(normalizedSearch, ignoreCase = true)
-        }
-    }.toSortedMap()
-
+    val filtered = loans.filter {
+        (it.personName.contains(search, ignoreCase = true) || it.personName2.contains(search, ignoreCase = true)) ||
+            it.personName3.contains(search, ignoreCase = true) || it.direction.contains(search, ignoreCase = true) || it.note.contains(search, ignoreCase = true)
+    }
     Column(modifier.fillMaxSize().padding(horizontal = 16.dp)) {
         OutlinedTextField(value = search, onValueChange = onSearch, modifier = Modifier.fillMaxWidth(),
             label = { Text("Search loans or people") }, leadingIcon = { Icon(Icons.Filled.Search, null) },
             singleLine = true)
         Spacer(Modifier.height(10.dp))
-        val visibleLoanCount = grouped.values.sumOf { it.size }
-        Text("${grouped.size} people/groups · $visibleLoanCount loan entries", style = MaterialTheme.typography.labelLarge)
+        Text("${filtered.size} records", style = MaterialTheme.typography.labelLarge)
         LazyColumn(verticalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.weight(1f)) {
-            if (grouped.isEmpty()) item { EmptyState("Nothing found", "Add a loan or try another search.") }
-            items(grouped.entries.toList(), key = { it.key }) { (groupKey, entries) ->
-                val orderedEntries = entries.sortedByDescending { it.startDate }
-                val representative = orderedEntries.first()
-                val groupBalance = orderedEntries.sumOf { balance(it) }
-                val groupPrincipal = orderedEntries.sumOf { it.principal }
-                val groupPaid = orderedEntries.sumOf { paymentTotals[it.id] ?: 0.0 }
-
-                Card(
-                    modifier = Modifier.fillMaxWidth().border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(22.dp)),
-                    shape = RoundedCornerShape(22.dp),
-                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                    elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
-                ) {
-                    Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
-                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                            Column(Modifier.weight(1f)) {
-                                Text(
-                                    listOf(representative.personName, representative.personName2, representative.personName3)
-                                        .filter { it.isNotBlank() }.joinToString(" → "),
-                                    style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold, maxLines = 2
-                                )
-                                Text(
-                                    when (representative.direction) {
-                                        "LENT" -> "You lent money"
-                                        "BORROWED_FOR_OTHER" -> "Borrowed for someone else"
-                                        else -> "You borrowed money"
-                                    },
-                                    style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary
-                                )
-                            }
-                            Column(horizontalAlignment = Alignment.End) {
-                                Text(money(groupBalance), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-                                Text(amountInWords(groupBalance), style = MaterialTheme.typography.labelSmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2)
-                            }
-                        }
-                        Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-                            Text("Principal: ${money(groupPrincipal)}", style = MaterialTheme.typography.bodySmall)
-                            Text("${orderedEntries.size} entries", style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.SemiBold)
-                        }
-                        if (groupPaid > 0.0) {
-                            Text("Paid so far: ${money(groupPaid)}", style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.primary)
-                        }
-                    }
-                }
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    orderedEntries.forEach { loan ->
-                        LoanCard(
-                            loan, balance(loan), paymentTotals[loan.id] ?: 0.0,
-                            { onAddPayment(loan) }, { onEdit(loan) }, { onDelete(loan) },
-                            { onViewDetails(loan) }
-                        )
-                    }
-                }
+            if (filtered.isEmpty()) item { EmptyState("Nothing found", "Add a loan or try another search.") }
+            items(filtered, key = { it.id }) { loan ->
+                LoanCard(loan, balance(loan), paymentTotals[loan.id] ?: 0.0, { onAddPayment(loan) }, { onEdit(loan) }, { onDelete(loan) }, { onViewDetails(loan) })
             }
             item { Spacer(Modifier.height(72.dp)) }
         }
