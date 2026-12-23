@@ -469,7 +469,7 @@ private fun LoanManagerApp() {
                     onAddPayment = { paymentFor = it }, onViewDetails = { detailLoan = it },
                     onEdit = { editLoan = it }, onDelete = { deleteConfirmLoan = it; confirmLoanDeleteFinal = false }
                 )
-                AppPage.People -> PeopleScreen(Modifier.padding(padding), loans, ::balance)
+                AppPage.People -> PeopleScreen(Modifier.padding(padding), loans, payments, ::balance)
                 AppPage.Calculators -> CalculatorsScreen(Modifier.padding(padding))
                 AppPage.Statistics -> StatisticsScreen(
                     Modifier.padding(padding), loans, payments, ::balance, totalOutstanding, totalPrincipal, paddyRecords
@@ -2169,7 +2169,8 @@ private fun titleCaseName(name: String): String =
     }
 
 @Composable
-private fun PeopleScreen(modifier: Modifier, loans: List<LoanEntity>, balance: (LoanEntity) -> Double) {
+private fun PeopleScreen(modifier: Modifier, loans: List<LoanEntity>, payments: List<PaymentEntity>, balance: (LoanEntity) -> Double) {
+    var selectedPersonKey by remember { mutableStateOf<String?>(null) }
     var searchQuery by remember { mutableStateOf("") }
     val people = loans.flatMap { loan ->
         listOf(loan.personName, loan.personName2, loan.personName3)
@@ -2224,7 +2225,7 @@ private fun PeopleScreen(modifier: Modifier, loans: List<LoanEntity>, balance: (
             val lentTotal = records.filter { it.direction == "LENT" }.sumOf(balance)
             val borrowedTotal = records.filter { it.direction == "BORROWED" || it.direction == "BORROWED_FOR_OTHER" }.sumOf(balance)
             val combinedTotal = lentTotal + borrowedTotal
-            Card(Modifier.fillMaxWidth().border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(24.dp)),
+            Card(Modifier.fillMaxWidth().border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(24.dp)).clickable { selectedPersonKey = personKey },
                 shape = RoundedCornerShape(24.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
                 elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)) {
                 Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
@@ -2246,6 +2247,86 @@ private fun PeopleScreen(modifier: Modifier, loans: List<LoanEntity>, balance: (
                     DetailLine("You borrowed / for someone", money(borrowedTotal))
                     Text(amountInWords(combinedTotal), style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+            }
+        }
+    }
+    val selectedEntries = selectedPersonKey?.let { people[it] }.orEmpty()
+    if (selectedPersonKey != null) {
+        val selectedName = titleCaseName(selectedEntries.firstOrNull()?.first ?: selectedPersonKey.orEmpty())
+        val selectedLoans = selectedEntries.map { it.second }.distinctBy { it.id }.sortedByDescending { it.startDate }
+        val selectedPayments = payments.filter { payment -> selectedLoans.any { it.id == payment.loanId } }.sortedByDescending { it.paidAt }
+        val principalTotal = selectedLoans.sumOf { it.principal }
+        val interestTotal = selectedLoans.sumOf { accruedInterest(it.principal, it.monthlyRate, it.startDate, System.currentTimeMillis()) }
+        val paidTotal = selectedPayments.sumOf { it.amount }
+        val dueTotal = selectedLoans.sumOf(balance)
+        Dialog(onDismissRequest = { selectedPersonKey = null }, properties = DialogProperties(usePlatformDefaultWidth = false)) {
+            Surface(Modifier.fillMaxWidth(0.96f).fillMaxHeight(0.92f), shape = RoundedCornerShape(28.dp),
+                color = MaterialTheme.colorScheme.background, tonalElevation = 8.dp) {
+                Column {
+                    Row(Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surface).padding(16.dp),
+                        verticalAlignment = Alignment.CenterVertically) {
+                        Column(Modifier.weight(1f)) {
+                            Text(selectedName, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+                            Text("${selectedLoans.size} related loan records", style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
+                        TextButton(onClick = { selectedPersonKey = null }) { Text("Close") }
+                    }
+                    Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(16.dp),
+                        verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                        Card(shape = RoundedCornerShape(20.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer)) {
+                            Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                                Text("TOTAL OUTSTANDING", style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold,
+                                    color = MaterialTheme.colorScheme.onPrimaryContainer)
+                                Text(money(dueTotal), style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold,
+                                    color = MaterialTheme.colorScheme.onPrimaryContainer)
+                                DetailLine("Combined principal", money(principalTotal))
+                                DetailLine("Accrued interest", money(interestTotal))
+                                DetailLine("Payments recorded", money(paidTotal))
+                                DetailLine("Loan records", selectedLoans.size.toString())
+                            }
+                        }
+                        selectedLoans.forEachIndexed { index, loan ->
+                            val loanPayments = selectedPayments.filter { it.loanId == loan.id }
+                            val peopleLabel = listOf(loan.personName, loan.personName2, loan.personName3)
+                                .filter { it.isNotBlank() }.joinToString(" → ")
+                            val directionLabel = when (loan.direction) {
+                                "LENT" -> "You lent"
+                                "BORROWED_FOR_OTHER" -> "Borrowed for someone else"
+                                else -> "You borrowed"
+                            }
+                            Card(Modifier.fillMaxWidth().border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(20.dp)),
+                                shape = RoundedCornerShape(20.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
+                                Column(Modifier.padding(15.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
+                                    Text("LOAN RECORD ${index + 1}  ·  ID #${loan.id}", style = MaterialTheme.typography.labelMedium,
+                                        color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold)
+                                    DetailLine("People linked", peopleLabel)
+                                    DetailLine("Direction", directionLabel)
+                                    DetailLine("Loan date", formatDate(loan.startDate))
+                                    DetailLine("Principal", money(loan.principal))
+                                    DetailLine("Interest rate", "${loan.monthlyRate}% per month")
+                                    DetailLine("Accrued interest", money(accruedInterest(loan.principal, loan.monthlyRate, loan.startDate, System.currentTimeMillis())))
+                                    DetailLine("Amount paid", money(loanPayments.sumOf { it.amount }))
+                                    DetailLine("Current balance", money(balance(loan)))
+                                    DetailLine("Due date", loan.dueDate?.let { formatDate(it) } ?: "Not set")
+                                    DetailLine("Notes", loan.note.ifBlank { "—" })
+                                    Text("Payment records (${loanPayments.size})", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+                                    if (loanPayments.isEmpty()) Text("No payments recorded for this loan.",
+                                        style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                    loanPayments.forEach { payment ->
+                                        Column(Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(12.dp)).padding(10.dp),
+                                            verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                                            DetailLine(formatDate(payment.paidAt), money(payment.amount))
+                                            DetailLine("Method", payment.paymentMethod)
+                                            if (payment.referenceNumber.isNotBlank()) DetailLine("Reference", payment.referenceNumber)
+                                            if (payment.note.isNotBlank()) DetailLine("Note", payment.note)
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
                 }
             }
         }
