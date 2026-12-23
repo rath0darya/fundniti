@@ -1062,15 +1062,23 @@ private fun LoanDetailsDialog(
     onDeletePayment: (PaymentEntity) -> Unit
 ) {
     val context = LocalContext.current
-    val interest = accruedInterest(loan.principal, loan.monthlyRate, loan.startDate, System.currentTimeMillis())
-    val totalAmount = loan.principal + interest
+    val statementNow = System.currentTimeMillis()
+    val combinedPrincipal = statementLoans.sumOf { it.principal }
+    val combinedInterest = statementLoans.sumOf { accruedInterest(it.principal, it.monthlyRate, it.startDate, statementNow) }
+    val totalAmount = combinedPrincipal + combinedInterest
     val totalPaid = payments.sumOf { it.amount }
-    val loanStartDate = Instant.ofEpochMilli(loan.startDate).atZone(ZoneId.systemDefault()).toLocalDate()
+    val combinedOutstanding = statementLoans.sumOf { balanceFor(it) }
+    val firstLoanDate = statementLoans.minOfOrNull { it.startDate } ?: loan.startDate
+    val latestLoanDate = statementLoans.maxOfOrNull { it.startDate } ?: loan.startDate
+    val loanStartDate = Instant.ofEpochMilli(firstLoanDate).atZone(ZoneId.systemDefault()).toLocalDate()
     val today = LocalDate.now()
     val durationEndDate = if (today.isBefore(loanStartDate)) loanStartDate else today
     val totalDays = ChronoUnit.DAYS.between(loanStartDate, durationEndDate)
     val elapsedPeriod = Period.between(loanStartDate, durationEndDate)
     val totalMonths = elapsedPeriod.years * 12 + elapsedPeriod.months
+    val rates = statementLoans.map { it.monthlyRate }.distinct()
+    val dueDates = statementLoans.mapNotNull { it.dueDate }.sorted()
+    val notes = statementLoans.map { it.note.trim() }.filter { it.isNotBlank() }.distinct()
     val people = listOf(loan.personName, loan.personName2, loan.personName3).filter { it.isNotBlank() }.joinToString(" → ")
     val direction = when (loan.direction) {
         "LENT" -> "You lent money"
@@ -1108,6 +1116,49 @@ private fun LoanDetailsDialog(
                     Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 18.dp, vertical = 16.dp),
                     verticalArrangement = Arrangement.spacedBy(14.dp)
                 ) {
+                    Card(shape = RoundedCornerShape(26.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primary) , elevation = CardDefaults.cardElevation(defaultElevation = 6.dp)) {
+                        Column(Modifier.fillMaxWidth().padding(22.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
+                            Text("CURRENT AMOUNT DUE", style = MaterialTheme.typography.labelMedium,
+                                color = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.78f), fontWeight = FontWeight.Bold)
+                            Text(money(combinedOutstanding), style = MaterialTheme.typography.headlineMedium,
+                                fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onPrimary)
+                            Text("${if (combinedOutstanding <= 0.009) "Fully paid" else direction} · ${statementLoans.size} loan entries",
+                                style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.86f))
+                        }
+                    }
+                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        ReportMetric("Combined principal", money(combinedPrincipal), Modifier.weight(1f))
+                        ReportMetric("Accrued interest", money(combinedInterest), Modifier.weight(1f))
+                    }
+                    Card(
+                        modifier = Modifier.fillMaxWidth().border(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.22f), RoundedCornerShape(22.dp)),
+                        shape = RoundedCornerShape(22.dp),
+                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer)
+                     , elevation = CardDefaults.cardElevation(defaultElevation = 6.dp)) {
+                        Column(Modifier.fillMaxWidth().padding(18.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                            Text("TOTAL AMOUNT  ·  PRINCIPAL + INTEREST", style = MaterialTheme.typography.labelMedium,
+                                fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onPrimaryContainer)
+                            Text(money(totalAmount), style = MaterialTheme.typography.headlineSmall,
+                                fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onPrimaryContainer)
+                            Text("${money(combinedPrincipal)} principal + ${money(combinedInterest)} accrued interest",
+                                style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onPrimaryContainer)
+                        }
+                    }
+                    GlassPanel("Loan details", "Combined details for all matching loan entries") {
+                        DetailLine("Loan direction", direction)
+                        DetailLine("People", people)
+                        DetailLine("Total loan entries", statementLoans.size.toString())
+                        DetailLine("Date range", "${formatDate(firstLoanDate)} – ${formatDate(latestLoanDate)}")
+                        DetailLine("Duration since first entry", "$totalMonths months, ${elapsedPeriod.days} days · $totalDays days total")
+                        DetailLine("Interest rate", if (rates.size == 1) "${rates.first()}% per month" else "Varies across ${rates.size} rates")
+                        DetailLine("Combined principal", money(combinedPrincipal))
+                        DetailLine("Accrued interest", money(combinedInterest))
+                        DetailLine("Payments recorded", money(totalPaid))
+                        DetailLine("Amount still due", money(combinedOutstanding))
+                        DetailLine("Status", if (combinedOutstanding <= 0.009) "Fully paid" else "Outstanding")
+                        if (dueDates.isNotEmpty()) DetailLine("Reminder dates", dueDates.joinToString(", ") { formatDate(it) })
+                        if (notes.isNotEmpty()) DetailLine("Notes", notes.joinToString(" · "))
+                    }
                     Card(
                         modifier = Modifier.fillMaxWidth().border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(22.dp)),
                         shape = RoundedCornerShape(22.dp),
@@ -1140,45 +1191,6 @@ private fun LoanDetailsDialog(
                             Text("Total paid: ${money(combinedPaid)}  ·  Outstanding: ${money(combinedBalance)}",
                                 style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
                         }
-                    }
-                    Card(shape = RoundedCornerShape(26.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primary) , elevation = CardDefaults.cardElevation(defaultElevation = 6.dp)) {
-                        Column(Modifier.fillMaxWidth().padding(22.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
-                            Text("CURRENT AMOUNT DUE", style = MaterialTheme.typography.labelMedium,
-                                color = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.78f), fontWeight = FontWeight.Bold)
-                            Text(money(outstanding), style = MaterialTheme.typography.headlineMedium,
-                                fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onPrimary)
-                            Text("${if (outstanding <= 0.009) "Fully paid" else direction} · ${formatDate(loan.startDate)}",
-                                style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.86f))
-                        }
-                    }
-                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                        ReportMetric("Principal", money(loan.principal), Modifier.weight(1f))
-                        ReportMetric("Accrued interest", money(interest), Modifier.weight(1f))
-                    }
-                    Card(
-                        modifier = Modifier.fillMaxWidth().border(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.22f), RoundedCornerShape(22.dp)),
-                        shape = RoundedCornerShape(22.dp),
-                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer)
-                     , elevation = CardDefaults.cardElevation(defaultElevation = 6.dp)) {
-                        Column(Modifier.fillMaxWidth().padding(18.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
-                            Text("TOTAL AMOUNT  ·  PRINCIPAL + INTEREST", style = MaterialTheme.typography.labelMedium,
-                                fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onPrimaryContainer)
-                            Text(money(totalAmount), style = MaterialTheme.typography.headlineSmall,
-                                fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onPrimaryContainer)
-                            Text("${money(loan.principal)} principal + ${money(interest)} accrued interest",
-                                style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onPrimaryContainer)
-                        }
-                    }
-                    GlassPanel("Loan details", "Key dates, rate and saved information") {
-                        DetailLine("Loan direction", direction)
-                        DetailLine("Loan date", formatDate(loan.startDate))
-                        DetailLine("Duration", "$totalMonths months, ${elapsedPeriod.days} days · $totalDays days total")
-                        DetailLine("Interest rate", "${loan.monthlyRate}% per month")
-                        DetailLine("Payments recorded", money(totalPaid))
-                        DetailLine("Amount still due", money(outstanding))
-                        DetailLine("Status", if (outstanding <= 0.009) "Fully paid" else "Outstanding")
-                        loan.dueDate?.let { DetailLine("Reminder date", formatDate(it)) }
-                        if (loan.note.isNotBlank()) DetailLine("Notes", loan.note)
                     }
                     Card(
                         modifier = Modifier.fillMaxWidth().border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(24.dp)),
