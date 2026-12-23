@@ -1,6 +1,10 @@
 <resources>
-    <color name="loan_green">#0B3B2C</color>
-    <color name="loan_green_dark">#062A20</color>
-    <color name="loan_mint">#EAF7EF</color>
-    <color name="loan_gold">#EAC46F</color>
+    <color name="loan_green">#10243C</color>
+    <color name="loan_green_dark">#0A1829</color>
+    <color name="loan_mint">#47D5B0</color>
+    <color name="loan_gold">#F5F7FA</color>
+    <color name="pranika_navy">#10243C</color>
+    <color name="pranika_teal">#47D5B0</color>
+    <color name="pranika_white">#F5F7FA</color>
+    <color name="pranika_icon_background">#00000000</color>
 </resources>
