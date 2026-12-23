@@ -13,8 +13,8 @@ android {
         applicationId = "com.fundniti"
         minSdk = 26
         targetSdk = 35
-        versionCode = 5
-        versionName = "1.4.0"
+        versionCode = 6
+        versionName = "1.4.1"
     }
 
     compileOptions {
@@ -23,8 +23,19 @@ android {
     }
     kotlinOptions { jvmTarget = "17" }
 
+    signingConfigs {
+        create("release") {
+            val keystorePath = System.getenv("FUNDNITI_KEYSTORE_PATH") ?: "missing-release.keystore"
+            storeFile = file(keystorePath)
+            storePassword = System.getenv("FUNDNITI_KEYSTORE_PASSWORD") ?: ""
+            keyAlias = System.getenv("FUNDNITI_KEY_ALIAS") ?: ""
+            keyPassword = System.getenv("FUNDNITI_KEY_PASSWORD") ?: ""
+        }
+    }
+
     buildTypes {
         getByName("release") {
+            signingConfig = signingConfigs.getByName("release")
             // Legitimate release optimization: remove unused code/resources and improve runtime efficiency.
             // This does not bypass Android or Google Play security checks.
             isMinifyEnabled = true
