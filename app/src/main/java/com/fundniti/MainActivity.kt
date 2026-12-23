@@ -16,6 +16,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -628,8 +629,17 @@ private fun LoanManagerApp() {
         })
     }
     detailLoan?.let { loan ->
+        val statementGroupKey = { item: LoanEntity ->
+            listOf(item.personName, item.personName2, item.personName3)
+                .map { it.trim().lowercase(Locale.ROOT) }
+                .joinToString("\u001F") + "\u001E" + item.direction.trim().uppercase(Locale.ROOT)
+        }
+        val statementLoans = loans.filter { statementGroupKey(it) == statementGroupKey(loan) }
+            .sortedByDescending { it.startDate }
+        val statementLoanIds = statementLoans.map { it.id }.toSet()
         LoanDetailsDialog(
-            loan, payments.filter { it.loanId == loan.id }.sortedBy { it.paidAt }, balance(loan),
+            loan, statementLoans, payments.filter { it.loanId in statementLoanIds }.sortedBy { it.paidAt },
+            { item -> balance(item) }, balance(loan),
             onDismiss = { detailLoan = null },
             onRecordPayment = { reopenStatementAfterPayment = true; paymentFor = loan; detailLoan = null },
             onEditPayment = { editingPayment = it },
@@ -999,6 +1009,32 @@ private fun shareLoanReport(context: android.content.Context, loan: LoanEntity, 
 }
 
 @Composable
+private fun LoanStatementRow(
+    date: String, principal: String, rate: String, interest: String,
+    paid: String, balance: String, dueDate: String, notes: String, header: Boolean = false
+) {
+    val values = listOf(date, principal, rate, interest, paid, balance, dueDate, notes)
+    values.forEachIndexed { index, value ->
+        Column(
+            Modifier.width(if (index == 7) 180.dp else 112.dp)
+                .background(
+                    if (header) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceVariant,
+                    RoundedCornerShape(9.dp)
+                )
+                .padding(9.dp),
+            verticalArrangement = Arrangement.spacedBy(4.dp)
+        ) {
+            if (header) {
+                Text(value, style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.onPrimaryContainer)
+            } else {
+                Text(value, style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.Medium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+        }
+    }
+}
+@Composable
 private fun ReportMetric(label: String, value: String, modifier: Modifier = Modifier) {
     Card(
         modifier = modifier.border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(20.dp)),
@@ -1016,7 +1052,9 @@ private fun ReportMetric(label: String, value: String, modifier: Modifier = Modi
 @Composable
 private fun LoanDetailsDialog(
     loan: LoanEntity,
+    statementLoans: List<LoanEntity>,
     payments: List<PaymentEntity>,
+    balanceFor: (LoanEntity) -> Double,
     outstanding: Double,
     onDismiss: () -> Unit,
     onRecordPayment: () -> Unit,
@@ -1070,6 +1108,39 @@ private fun LoanDetailsDialog(
                     Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 18.dp, vertical = 16.dp),
                     verticalArrangement = Arrangement.spacedBy(14.dp)
                 ) {
+                    Card(
+                        modifier = Modifier.fillMaxWidth().border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(22.dp)),
+                        shape = RoundedCornerShape(22.dp),
+                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
+                    ) {
+                        Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
+                            Text("All loan entries", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                            Text("${statementLoans.size} entries for these people", style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                LoanStatementRow("DATE", "PRINCIPAL", "RATE", "INTEREST", "PAID", "BALANCE", "DUE DATE", "NOTES", header = true)
+                            }
+                            statementLoans.forEach { entry ->
+                                val entryInterest = accruedInterest(entry.principal, entry.monthlyRate, entry.startDate, System.currentTimeMillis())
+                                val entryPaid = payments.filter { it.loanId == entry.id }.sumOf { it.amount }
+                                Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                    LoanStatementRow(
+                                        formatDate(entry.startDate), money(entry.principal), "${entry.monthlyRate}% / month",
+                                        money(entryInterest), money(entryPaid), money(balanceFor(entry)),
+                                        entry.dueDate?.let { formatDate(it) } ?: "—", entry.note.ifBlank { "—" }
+                                    )
+                                }
+                            }
+                            val combinedPrincipal = statementLoans.sumOf { it.principal }
+                            val combinedInterest = statementLoans.sumOf { accruedInterest(it.principal, it.monthlyRate, it.startDate, System.currentTimeMillis()) }
+                            val combinedPaid = payments.sumOf { it.amount }
+                            val combinedBalance = statementLoans.sumOf { balanceFor(it) }
+                            Text("Combined principal: ${money(combinedPrincipal)}  ·  Interest: ${money(combinedInterest)}",
+                                style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold)
+                            Text("Total paid: ${money(combinedPaid)}  ·  Outstanding: ${money(combinedBalance)}",
+                                style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
+                        }
+                    }
                     Card(shape = RoundedCornerShape(26.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primary) , elevation = CardDefaults.cardElevation(defaultElevation = 6.dp)) {
                         Column(Modifier.fillMaxWidth().padding(22.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
                             Text("CURRENT AMOUNT DUE", style = MaterialTheme.typography.labelMedium,
