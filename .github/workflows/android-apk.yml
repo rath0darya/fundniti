@@ -1,4 +1,4 @@
-name: Build and publish signed FundNiti APK
+name: Build and publish signed PRANIKA APK
 
 on:
   push:
@@ -41,7 +41,7 @@ jobs:
         if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
         run: |
           set -euo pipefail
-          KEYSTORE="$RUNNER_TEMP/fundniti-release.jks"
+          KEYSTORE="$RUNNER_TEMP/pranika-release.jks"
           STORE_PASSWORD="$(openssl rand -hex 24)"
           KEY_PASSWORD="$STORE_PASSWORD"
           echo "::add-mask::$STORE_PASSWORD"
@@ -49,14 +49,14 @@ jobs:
             -keystore "$KEYSTORE" \
             -storetype JKS \
             -storepass "$STORE_PASSWORD" \
-            -alias fundniti-release \
+            -alias pranika-release \
             -keypass "$KEY_PASSWORD" \
             -keyalg RSA -keysize 2048 -validity 10000 \
-            -dname "CN=FundNiti Release, OU=Android, O=FundNiti, L=Hyderabad, ST=Telangana, C=IN"
+            -dname "CN=PRANIKA Release, OU=Android, O=PRANIKA, L=Hyderabad, ST=Telangana, C=IN"
           {
             echo "FUNDNITI_KEYSTORE_PATH=$KEYSTORE"
             echo "FUNDNITI_KEYSTORE_PASSWORD=$STORE_PASSWORD"
-            echo "FUNDNITI_KEY_ALIAS=fundniti-release"
+            echo "FUNDNITI_KEY_ALIAS=pranika-release"
             echo "FUNDNITI_KEY_PASSWORD=$KEY_PASSWORD"
           } >> "$GITHUB_ENV"
           echo "::notice::A temporary signing identity was generated for this APK. It is not retained for future builds."
@@ -81,7 +81,7 @@ jobs:
         run: |
           version_name="$(grep -o 'versionName = "[^"]*"' app/build.gradle.kts | cut -d '"' -f 2 | head -n 1)"
           short_sha="${GITHUB_SHA::7}"
-          apk_name="FundNiti-${version_name}-${short_sha}-signed.apk"
+          apk_name="PRANIKA-${version_name}-${short_sha}-signed.apk"
           cp app/build/outputs/apk/release/app-release.apk "$apk_name"
           echo "apk=$apk_name" >> "$GITHUB_OUTPUT"
           echo "version=$version_name" >> "$GITHUB_OUTPUT"
@@ -90,7 +90,7 @@ jobs:
         if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
         uses: actions/upload-artifact@v4
         with:
-          name: FundNiti-${{ steps.release.outputs.version }}-${{ github.sha }}-signed
+          name: PRANIKA-${{ steps.release.outputs.version }}-${{ github.sha }}-signed
           path: ${{ steps.release.outputs.apk }}
           if-no-files-found: error
           retention-days: 90
@@ -99,11 +99,11 @@ jobs:
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: fundniti-${{ steps.release.outputs.version }}-${{ github.sha }}
+          tag_name: pranika-${{ steps.release.outputs.version }}-${{ github.sha }}
           make_latest: true
-          name: FundNiti ${{ steps.release.outputs.version }} (${{ github.sha }})
+          name: PRANIKA ${{ steps.release.outputs.version }} (${{ github.sha }})
           body: |
-            Signed FundNiti Android release build from commit ${{ github.sha }}.
+            Signed PRANIKA Android release build from commit ${{ github.sha }}.
 
             Package: com.fundniti
             Version: ${{ steps.release.outputs.version }}
