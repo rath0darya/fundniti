@@ -390,11 +390,11 @@ private fun LoanManagerApp() {
                         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(11.dp)) {
                             androidx.compose.foundation.Image(
                                 painter = painterResource(id = R.drawable.ic_app_logo),
-                                contentDescription = "FundNiti logo",
+                                contentDescription = "PRANIKA logo",
                                 modifier = Modifier.size(38.dp)
                             )
                             Column(verticalArrangement = Arrangement.spacedBy(1.dp)) {
-                                Text("FundNiti", fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface,
+                                Text("PRANIKA", fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface,
                                     style = MaterialTheme.typography.titleMedium)
                                 Text(page.label, style = MaterialTheme.typography.labelSmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -687,7 +687,7 @@ private fun LoanManagerApp() {
         AlertDialog(
             onDismissRequest = { restoreCandidate = null },
             title = { Text("Backup found") },
-            text = { Text("A FundNiti backup is available. Load its loans, repayments, and paddy records into this app now?") },
+            text = { Text("A PRANIKA backup is available. Load its loans, repayments, and paddy records into this app now?") },
             confirmButton = { TextButton(onClick = {
                 scope.launch {
                     runCatching {
@@ -708,7 +708,7 @@ private fun LoanManagerApp() {
     if (showExitConfirmation) {
         AlertDialog(
             onDismissRequest = { showExitConfirmation = false },
-            title = { Text("Close FundNiti?") },
+            title = { Text("Close PRANIKA?") },
             text = { Text("Your saved records are safe. You can return to this screen anytime.") },
             confirmButton = { TextButton(onClick = {
                 showExitConfirmation = false
@@ -851,7 +851,7 @@ private fun shareLoanReport(context: android.content.Context, loans: List<LoanEn
         paint.color = white
         paint.typeface = android.graphics.Typeface.create("sans-serif", android.graphics.Typeface.BOLD)
         paint.textSize = 52f
-        canvas.drawText("FundNiti", 194f, 96f, paint)
+        canvas.drawText("PRANIKA", 194f, 96f, paint)
         paint.textSize = 24f
         paint.typeface = android.graphics.Typeface.create("sans-serif-medium", android.graphics.Typeface.NORMAL)
         canvas.drawText("LOAN ACCOUNT STATEMENT", 194f, 137f, paint)
@@ -948,13 +948,13 @@ private fun shareLoanReport(context: android.content.Context, loans: List<LoanEn
         paint.color = white
         paint.textSize = 17f
         paint.typeface = android.graphics.Typeface.DEFAULT_BOLD
-        canvas.drawText("FundNiti  ·  Consolidated loan account statement", left + 20f, imageHeight - 43f, paint)
+        canvas.drawText("PRANIKA  ·  Consolidated loan account statement", left + 20f, imageHeight - 43f, paint)
         paint.textSize = 15f
         paint.typeface = android.graphics.Typeface.DEFAULT
         canvas.drawText("For reference only. Verify details before sharing.", left + 20f, imageHeight - 22f, paint)
 
         val dir = java.io.File(context.cacheDir, "shared_reports").apply { mkdirs() }
-        val file = java.io.File(dir, if (asPdf) "FundNiti-Consolidated-Loan-Statement.pdf" else "FundNiti-Consolidated-Loan-Statement.png")
+        val file = java.io.File(dir, if (asPdf) "PRANIKA-Consolidated-Loan-Statement.pdf" else "PRANIKA-Consolidated-Loan-Statement.png")
         if (asPdf) {
             val doc = android.graphics.pdf.PdfDocument()
             val pageWidth = 595
@@ -984,7 +984,7 @@ private fun shareLoanReport(context: android.content.Context, loans: List<LoanEn
                 paint.color = white
                 paint.textSize = 17f
                 paint.typeface = android.graphics.Typeface.DEFAULT
-                pageCanvas.drawText("FundNiti  ·  Verify details before use", 56f, logicalPageHeight - 46f, paint)
+                pageCanvas.drawText("PRANIKA  ·  Verify details before use", 56f, logicalPageHeight - 46f, paint)
                 paint.textAlign = android.graphics.Paint.Align.RIGHT
                 pageCanvas.drawText("PAGE $pageNo", width - 56f, logicalPageHeight - 46f, paint)
                 paint.textAlign = android.graphics.Paint.Align.LEFT
@@ -1006,8 +1006,8 @@ private fun shareLoanReport(context: android.content.Context, loans: List<LoanEn
         val intent = android.content.Intent(android.content.Intent.ACTION_SEND).apply {
             type = if (asPdf) "application/pdf" else "image/png"
             putExtra(android.content.Intent.EXTRA_STREAM, uri)
-            putExtra(android.content.Intent.EXTRA_SUBJECT, "FundNiti — Consolidated loan account statement")
-            putExtra(android.content.Intent.EXTRA_TEXT, "FundNiti consolidated loan account statement · ${orderedLoans.size} loan records · Principal plus accrued interest: ${money(grossTotal)} · Payments: ${money(paidTotal)} · Current amount due: ${money(outstanding)}. Please verify the records before use.")
+            putExtra(android.content.Intent.EXTRA_SUBJECT, "PRANIKA — Consolidated loan account statement")
+            putExtra(android.content.Intent.EXTRA_TEXT, "PRANIKA consolidated loan account statement · ${orderedLoans.size} loan records · Principal plus accrued interest: ${money(grossTotal)} · Payments: ${money(paidTotal)} · Current amount due: ${money(outstanding)}. Please verify the records before use.")
             addFlags(android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION)
         }
         context.startActivity(android.content.Intent.createChooser(intent, if (asPdf) "Share consolidated loan statement PDF" else "Share consolidated loan statement image"))
@@ -1718,7 +1718,7 @@ private fun TenureCalculatorCard() {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Text("Tenure Calculator", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
             Text(
-                "Select only the From date and To date. FundNiti calculates the exact calendar months and remaining days, plus the total number of days.",
+                "Select only the From date and To date. PRANIKA calculates the exact calendar months and remaining days, plus the total number of days.",
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -1996,7 +1996,7 @@ private fun shareCalculatorResult(context: android.content.Context, title: Strin
         p.color = canvasWhite
         p.typeface = android.graphics.Typeface.create("sans-serif", android.graphics.Typeface.BOLD)
         p.textSize = 54f
-        canvas.drawText("FundNiti", 100f, 180f, p)
+        canvas.drawText("PRANIKA", 100f, 180f, p)
         p.textSize = 32f
         p.typeface = android.graphics.Typeface.create("sans-serif-medium", android.graphics.Typeface.NORMAL)
         canvas.drawText(title, 100f, 228f, p)
@@ -2043,12 +2043,12 @@ private fun shareCalculatorResult(context: android.content.Context, title: Strin
         p.color = canvasWhite
         p.textSize = 22f
         p.typeface = android.graphics.Typeface.DEFAULT_BOLD
-        canvas.drawText("FundNiti  •  Personal finance, clearly organised", 94f, footerTop + 45f, p)
+        canvas.drawText("PRANIKA  •  Personal finance, clearly organised", 94f, footerTop + 45f, p)
         p.textSize = 18f
         p.typeface = android.graphics.Typeface.DEFAULT
         canvas.drawText("For reference only  •  Please verify figures before use", 94f, footerTop + 78f, p)
         val directory = java.io.File(context.cacheDir, "shared_reports").apply { mkdirs() }
-        val file = java.io.File(directory, "FundNiti-Calculator-Result.png")
+        val file = java.io.File(directory, "PRANIKA-Calculator-Result.png")
         java.io.FileOutputStream(file).use { bitmap.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it) }
         shareCalculatorFile(context, title, file, false)
     } catch (e: Exception) {
@@ -2067,7 +2067,7 @@ private fun shareCalculatorResultPdf(context: android.content.Context, title: St
     val pale = android.graphics.Color.rgb(244, 248, 252)
     val rows = result.lines().filter { it.isNotBlank() }.drop(1)
     val directory = java.io.File(context.cacheDir, "shared_reports").apply { mkdirs() }
-    val file = java.io.File(directory, "FundNiti-Calculator-Result.pdf")
+    val file = java.io.File(directory, "PRANIKA-Calculator-Result.pdf")
     val doc = android.graphics.pdf.PdfDocument()
     try {
         val pageWidth = 595
@@ -2096,7 +2096,7 @@ private fun shareCalculatorResultPdf(context: android.content.Context, title: St
             p.color = android.graphics.Color.WHITE
             p.typeface = android.graphics.Typeface.DEFAULT_BOLD
             p.textSize = 23f
-            canvas.drawText("FundNiti", 96f, 53f, p)
+            canvas.drawText("PRANIKA", 96f, 53f, p)
             p.textSize = 14f
             p.typeface = android.graphics.Typeface.create("sans-serif-medium", android.graphics.Typeface.NORMAL)
             canvas.drawText(title.take(48), 52f, 84f, p)
@@ -2136,7 +2136,7 @@ private fun shareCalculatorResultPdf(context: android.content.Context, title: St
             p.color = android.graphics.Color.WHITE
             p.textSize = 8f
             p.typeface = android.graphics.Typeface.DEFAULT
-            canvas.drawText("FundNiti  •  Verify figures before use", 30f, pageHeight - 29f, p)
+            canvas.drawText("PRANIKA  •  Verify figures before use", 30f, pageHeight - 29f, p)
             p.textAlign = android.graphics.Paint.Align.RIGHT
             canvas.drawText("Page $pageNo", pageWidth - 30f, pageHeight - 29f, p)
             p.textAlign = android.graphics.Paint.Align.LEFT
@@ -2156,8 +2156,8 @@ private fun shareCalculatorFile(context: android.content.Context, title: String,
     val uri = androidx.core.content.FileProvider.getUriForFile(context, context.packageName + ".fileprovider", file)
     val intent = android.content.Intent(android.content.Intent.ACTION_SEND).apply {
         type = if (asPdf) "application/pdf" else "image/png"
-        putExtra(android.content.Intent.EXTRA_STREAM, uri); putExtra(android.content.Intent.EXTRA_SUBJECT, "FundNiti — " + title)
-        putExtra(android.content.Intent.EXTRA_TEXT, "FundNiti " + title + " result. For reference only; no saved loan records changed.")
+        putExtra(android.content.Intent.EXTRA_STREAM, uri); putExtra(android.content.Intent.EXTRA_SUBJECT, "PRANIKA — " + title)
+        putExtra(android.content.Intent.EXTRA_TEXT, "PRANIKA " + title + " result. For reference only; no saved loan records changed.")
         addFlags(android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION)
     }
     context.startActivity(android.content.Intent.createChooser(intent, if (asPdf) "Share calculator PDF" else "Share calculator image"))
@@ -2849,7 +2849,7 @@ private fun AppLockSettings(
             title = { Text(if (pinConfigured) "Change app PIN" else "Set app PIN") },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text("Choose a 6-digit number. You will need it to open FundNiti.")
+                    Text("Choose a 6-digit number. You will need it to open PRANIKA.")
                     OutlinedTextField(
                         value = pin,
                         onValueChange = { if (it.all(Char::isDigit) && it.length <= 6) pin = it },
@@ -2938,7 +2938,7 @@ private fun PinUnlockDialog(
                     }
                 }
                 Text("Welcome back", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
-                Text("FundNiti is locked", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
+                Text("PRANIKA is locked", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
                 Text(
                     if (fingerprintEnabled && fingerprintFailures < 3) "Use your fingerprint to open your private loan records." else "Enter your 6-digit PIN to continue.",
                     style = MaterialTheme.typography.bodyMedium,
@@ -3015,7 +3015,7 @@ private fun BackupScreen(
             Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Icon(Icons.Filled.FileDownload, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
                 Text("Back up records", style = MaterialTheme.typography.titleMedium)
-                Text("One tap updates the single snapshot at Download/FundNiti/Backup/Lendora-Data.json. On reinstall, FundNiti asks whether to load the snapshot when the app database is empty.")
+                Text("One tap updates the single snapshot at Download/FundNiti/Backup/Lendora-Data.json. On reinstall, PRANIKA asks whether to load the snapshot when the app database is empty.")
                 Button(onClick = onBackupNow, modifier = Modifier.fillMaxWidth()) { Text("Back up all data now") }
                 Button(onClick = onExport, modifier = Modifier.fillMaxWidth()) { Text("Export encrypted backup file") }
                 OutlinedButton(onClick = onExportPortable, modifier = Modifier.fillMaxWidth()) { Text("Save portable backup to Drive / files") }
@@ -3054,16 +3054,16 @@ private fun BackupScreen(
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     Icon(Icons.Filled.AccountBalance, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(30.dp))
                     Column {
-                        Text("About FundNiti", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+                        Text("About PRANIKA", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
                         Text("Personal lending, clearly organised", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary)
                     }
                 }
-                Text("FundNiti is an offline-first loan ledger for tracking money lent and borrowed, people, repayments, due dates and portfolio trends. Your records are stored locally on this device.", style = MaterialTheme.typography.bodyMedium)
+                Text("PRANIKA is an offline-first loan ledger for tracking money lent and borrowed, people, repayments, due dates and portfolio trends. Your records are stored locally on this device.", style = MaterialTheme.typography.bodyMedium)
                 Text("Interest method", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
                 Text("Simple interest on the original principal at the fixed monthly rate. Full monthly anniversary periods receive the full monthly rate; partial periods are prorated by elapsed calendar days divided by the actual days in that monthly period. Recorded payments are deducted from accrued interest plus principal in the displayed outstanding balance.", style = MaterialTheme.typography.bodySmall)
                 Text("Privacy by design", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
-                Text("No account, external server, or cloud sync is required. FundNiti keeps a portable JSON snapshot in Android/media/com.fundniti/Lendora/backup and restores it on a fresh install when the local database is empty. This automatic snapshot is not encrypted so reinstalling can read it; protect the file because it contains financial records. Manual encrypted exports use this installation's Android Keystore key and generally cannot be restored after reinstalling or on another device.", style = MaterialTheme.typography.bodySmall)
-                Text("FundNiti · Native Android · Kotlin + Jetpack Compose · Version 1.2.0", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text("No account, external server, or cloud sync is required. PRANIKA keeps a portable JSON snapshot in Android/media/com.fundniti/Lendora/backup and restores it on a fresh install when the local database is empty. This automatic snapshot is not encrypted so reinstalling can read it; protect the file because it contains financial records. Manual encrypted exports use this installation's Android Keystore key and generally cannot be restored after reinstalling or on another device.", style = MaterialTheme.typography.bodySmall)
+                Text("PRANIKA · Native Android · Kotlin + Jetpack Compose · Version 1.2.0", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
     }
