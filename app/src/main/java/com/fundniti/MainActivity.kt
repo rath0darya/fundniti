@@ -968,12 +968,14 @@ private fun shareLoanReport(context: android.content.Context, loans: List<LoanEn
                     tablePaint.textSize = if (headerRow) 15f else 16f
                     tablePaint.typeface = if (headerRow) android.graphics.Typeface.DEFAULT_BOLD else android.graphics.Typeface.create("sans-serif-medium", android.graphics.Typeface.NORMAL)
                     tablePaint.textAlign = android.graphics.Paint.Align.CENTER
-                    val fitted = android.text.TextUtils.ellipsize(
-                        cell,
-                        tablePaint,
-                        cellWidth - 12f,
-                        android.text.TextUtils.TruncateAt.END
-                    ).toString()
+                    var fitted = cell
+                    val availableTextWidth = cellWidth - 12f
+                    if (tablePaint.measureText(fitted) > availableTextWidth) {
+                        while (fitted.isNotEmpty() && tablePaint.measureText("$fitted…") > availableTextWidth) {
+                            fitted = fitted.dropLast(1)
+                        }
+                        fitted += "…"
+                    }
                     canvas.drawText(fitted, cellX + cellWidth / 2f, y + h / 2f + tablePaint.textSize * 0.34f, tablePaint)
                     cellX += cellWidth
                 }
