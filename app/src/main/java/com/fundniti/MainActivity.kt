@@ -1354,22 +1354,124 @@ private fun LoansScreen(
     paymentTotals: Map<Long, Double>, search: String, onSearch: (String) -> Unit, onAddPayment: (LoanEntity) -> Unit,
     onViewDetails: (LoanEntity) -> Unit, onEdit: (LoanEntity) -> Unit, onDelete: (LoanEntity) -> Unit
 ) {
+    fun groupKey(item: LoanEntity): String =
+        listOf(item.personName, item.personName2, item.personName3)
+            .map { it.trim().lowercase(Locale.ROOT) }
+            .joinToString("\u001F") + "\u001E" + item.direction.trim().uppercase(Locale.ROOT)
+
     val filtered = loans.filter {
-        (it.personName.contains(search, ignoreCase = true) || it.personName2.contains(search, ignoreCase = true)) ||
-            it.personName3.contains(search, ignoreCase = true) || it.direction.contains(search, ignoreCase = true) || it.note.contains(search, ignoreCase = true)
+        it.personName.contains(search, ignoreCase = true) ||
+            it.personName2.contains(search, ignoreCase = true) ||
+            it.personName3.contains(search, ignoreCase = true) ||
+            it.direction.contains(search, ignoreCase = true) ||
+            it.note.contains(search, ignoreCase = true)
     }
+    val groups = filtered.groupBy { groupKey(it) }.map { (key, entries) ->
+        key to entries.sortedByDescending { it.startDate }
+    }.sortedByDescending { group -> group.second.firstOrNull()?.startDate ?: 0L }
+
     Column(modifier.fillMaxSize().padding(horizontal = 16.dp)) {
         OutlinedTextField(value = search, onValueChange = onSearch, modifier = Modifier.fillMaxWidth(),
             label = { Text("Search loans or people") }, leadingIcon = { Icon(Icons.Filled.Search, null) },
             singleLine = true)
         Spacer(Modifier.height(10.dp))
-        Text("${filtered.size} records", style = MaterialTheme.typography.labelLarge)
+        Text("${groups.size} people / loan groups · ${filtered.size} individual records",
+            style = MaterialTheme.typography.labelLarge)
         LazyColumn(verticalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.weight(1f)) {
-            if (filtered.isEmpty()) item { EmptyState("Nothing found", "Add a loan or try another search.") }
-            items(filtered, key = { it.id }) { loan ->
-                LoanCard(loan, balance(loan), paymentTotals[loan.id] ?: 0.0, { onAddPayment(loan) }, { onEdit(loan) }, { onDelete(loan) }, { onViewDetails(loan) })
+            if (groups.isEmpty()) item { EmptyState("Nothing found", "Add a loan or try another search.") }
+            items(groups, key = { it.first }) { group ->
+                val entries = group.second
+                val principal = entries.sumOf { it.principal }
+                val interest = entries.sumOf { accruedInterest(it.principal, it.monthlyRate, it.startDate, System.currentTimeMillis()) }
+                val paid = entries.sumOf { paymentTotals[it.id] ?: 0.0 }
+                val outstanding = entries.sumOf { balance(it) }
+                GroupedLoanCard(
+                    entries = entries, principal = principal, interest = interest, paid = paid, outstanding = outstanding,
+                    onRecordPayment = onAddPayment, onViewDetails = { onViewDetails(entries.first()) },
+                    onEdit = onEdit, onDelete = onDelete
+                )
             }
             item { Spacer(Modifier.height(72.dp)) }
+        }
+    }
+}
+
+@Composable
+private fun GroupedLoanCard(
+    entries: List<LoanEntity>, principal: Double, interest: Double, paid: Double, outstanding: Double,
+    onRecordPayment: (LoanEntity) -> Unit, onViewDetails: () -> Unit,
+    onEdit: (LoanEntity) -> Unit, onDelete: (LoanEntity) -> Unit
+) {
+    var expanded by remember(entries.firstOrNull()?.id) { mutableStateOf(false) }
+    val representative = entries.first()
+    val people = listOf(representative.personName, representative.personName2, representative.personName3)
+        .filter { it.isNotBlank() }.joinToString(" → ")
+    val direction = when (representative.direction) {
+        "LENT" -> "You lent money"
+        "BORROWED_FOR_OTHER" -> "Borrowed for someone else"
+        else -> "You borrowed money"
+    }
+    Card(
+        modifier = Modifier.fillMaxWidth().border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(22.dp)),
+        shape = RoundedCornerShape(22.dp),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
+    ) {
+        Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                    Text(people, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                    Text(direction, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
+                    Text("${entries.size} loan entries · Latest: ${formatDate(representative.startDate)}",
+                        style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+                Column(horizontalAlignment = Alignment.End) {
+                    Text(money(outstanding), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+                    Text("Outstanding", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+            }
+            Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+                Column(Modifier.weight(1f)) {
+                    Text("Combined principal", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(money(principal), style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold)
+                }
+                Column(Modifier.weight(1f)) {
+                    Text("Interest added", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(money(interest), style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold)
+                }
+                Column(Modifier.weight(1f)) {
+                    Text("Total paid", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(money(paid), style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold)
+                }
+            }
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                Button(onClick = onViewDetails, modifier = Modifier.weight(1f)) { Text("View statement") }
+                androidx.compose.material3.OutlinedButton(onClick = { onRecordPayment(representative) }, modifier = Modifier.weight(1f)) {
+                    Icon(Icons.Filled.Payments, null, Modifier.size(17.dp))
+                    Spacer(Modifier.width(5.dp))
+                    Text("Record payment")
+                }
+            }
+            androidx.compose.material3.TextButton(onClick = { expanded = !expanded }, modifier = Modifier.fillMaxWidth()) {
+                Text(if (expanded) "Hide individual entries" else "Manage individual entries")
+                Icon(if (expanded) Icons.Filled.ExpandLess else Icons.Filled.ExpandMore, contentDescription = null)
+            }
+            if (expanded) {
+                entries.forEach { entry ->
+                    Divider(color = MaterialTheme.colorScheme.outlineVariant)
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                            Text("${formatDate(entry.startDate)} · ${money(entry.principal)}",
+                                style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold)
+                            Text("Rate: ${entry.monthlyRate}% / month · Balance: ${money(balanceForEntry(entry, entries, outstanding))}",
+                                style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
+                        TextButton(onClick = { onRecordPayment(entry) }) { Text("Record") }
+                        IconButton(onClick = { onEdit(entry) }) { Icon(Icons.Filled.Edit, contentDescription = "Edit loan entry") }
+                        IconButton(onClick = { onDelete(entry) }) { Icon(Icons.Filled.Delete, contentDescription = "Delete loan entry") }
+                    }
+                }
+            }
         }
     }
 }
