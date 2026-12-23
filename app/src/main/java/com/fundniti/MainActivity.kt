@@ -1457,7 +1457,7 @@ private fun GroupedLoanCard(
             }
             if (expanded) {
                 entries.forEach { entry ->
-                    Divider(color = MaterialTheme.colorScheme.outlineVariant)
+                    androidx.compose.material3.HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                             Text("${formatDate(entry.startDate)} · ${money(entry.principal)}",
