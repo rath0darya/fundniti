@@ -1388,7 +1388,7 @@ private fun LoansScreen(
                 GroupedLoanCard(
                     entries = entries, principal = principal, interest = interest, paid = paid, outstanding = outstanding,
                     onRecordPayment = onAddPayment, onViewDetails = { onViewDetails(entries.first()) },
-                    onEdit = onEdit, onDelete = onDelete
+                    balanceFor = balance, onEdit = onEdit, onDelete = onDelete
                 )
             }
             item { Spacer(Modifier.height(72.dp)) }
@@ -1399,7 +1399,7 @@ private fun LoansScreen(
 @Composable
 private fun GroupedLoanCard(
     entries: List<LoanEntity>, principal: Double, interest: Double, paid: Double, outstanding: Double,
-    onRecordPayment: (LoanEntity) -> Unit, onViewDetails: () -> Unit,
+    onRecordPayment: (LoanEntity) -> Unit, onViewDetails: () -> Unit, balanceFor: (LoanEntity) -> Double,
     onEdit: (LoanEntity) -> Unit, onDelete: (LoanEntity) -> Unit
 ) {
     var expanded by remember(entries.firstOrNull()?.id) { mutableStateOf(false) }
@@ -1454,7 +1454,6 @@ private fun GroupedLoanCard(
             }
             androidx.compose.material3.TextButton(onClick = { expanded = !expanded }, modifier = Modifier.fillMaxWidth()) {
                 Text(if (expanded) "Hide individual entries" else "Manage individual entries")
-                Icon(if (expanded) Icons.Filled.ExpandLess else Icons.Filled.ExpandMore, contentDescription = null)
             }
             if (expanded) {
                 entries.forEach { entry ->
@@ -1463,7 +1462,7 @@ private fun GroupedLoanCard(
                         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                             Text("${formatDate(entry.startDate)} · ${money(entry.principal)}",
                                 style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold)
-                            Text("Rate: ${entry.monthlyRate}% / month · Balance: ${money(balanceForEntry(entry, entries, outstanding))}",
+                            Text("Rate: ${entry.monthlyRate}% / month · Balance: ${money(balanceFor(entry))}",
                                 style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
                         TextButton(onClick = { onRecordPayment(entry) }) { Text("Record") }
