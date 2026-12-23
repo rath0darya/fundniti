@@ -37,35 +37,30 @@ jobs:
       - name: Run Android unit tests
         run: gradle --no-daemon testDebugUnitTest
 
-      - name: Validate release signing secrets
+      - name: Generate temporary release signing key
         if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
-        env:
-          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
-          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
-          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
-          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
           set -euo pipefail
-          for name in ANDROID_KEYSTORE_BASE64 ANDROID_KEYSTORE_PASSWORD ANDROID_KEY_ALIAS ANDROID_KEY_PASSWORD; do
-            if [ -z "${!name}" ]; then echo "::error::Missing GitHub Actions secret: $name"; exit 1; fi
-          done
-
-      - name: Restore release signing key
-        if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
-        env:
-          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
-        run: |
-          set -euo pipefail
-          echo "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/fundniti-release.jks"
-          test -s "$RUNNER_TEMP/fundniti-release.jks"
+          KEYSTORE="$RUNNER_TEMP/fundniti-release.jks"
+          STORE_PASSWORD="$(openssl rand -hex 24)"
+          KEY_PASSWORD="$(openssl rand -hex 24)"
+          keytool -genkeypair -v \
+            -keystore "$KEYSTORE" \
+            -storepass "$STORE_PASSWORD" \
+            -alias fundniti-release \
+            -keypass "$KEY_PASSWORD" \
+            -keyalg RSA -keysize 2048 -validity 10000 \
+            -dname "CN=FundNiti Release, OU=Android, O=FundNiti, L=Hyderabad, ST=Telangana, C=IN"
+          {
+            echo "FUNDNITI_KEYSTORE_PATH=$KEYSTORE"
+            echo "FUNDNITI_KEYSTORE_PASSWORD=$STORE_PASSWORD"
+            echo "FUNDNITI_KEY_ALIAS=fundniti-release"
+            echo "FUNDNITI_KEY_PASSWORD=$KEY_PASSWORD"
+          } >> "$GITHUB_ENV"
+          echo "::notice::A temporary signing identity was generated for this APK. It is not retained for future builds."
 
       - name: Build signed release APK
         if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
-        env:
-          FUNDNITI_KEYSTORE_PATH: ${{ runner.temp }}/fundniti-release.jks
-          FUNDNITI_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
-          FUNDNITI_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
-          FUNDNITI_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: gradle --no-daemon clean assembleRelease
 
       - name: Verify APK signature
@@ -75,6 +70,8 @@ jobs:
           APK="app/build/outputs/apk/release/app-release.apk"
           test -s "$APK"
           "$ANDROID_HOME/build-tools/$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -n 1)/apksigner" verify --verbose "$APK"
+          "$ANDROID_HOME/build-tools/$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -n 1)/apksigner" verify --print-certs "$APK"
+          keytool -list -keystore "$FUNDNITI_KEYSTORE_PATH" -storepass "$FUNDNITI_KEYSTORE_PASSWORD" -alias "$FUNDNITI_KEY_ALIAS" >/dev/null
 
       - name: Prepare versioned APK
         if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
