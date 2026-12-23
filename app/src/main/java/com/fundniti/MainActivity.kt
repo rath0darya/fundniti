@@ -792,20 +792,32 @@ private fun loanReportLines(loan: LoanEntity, payments: List<PaymentEntity>, out
     }
 }
 
-private fun shareLoanReport(context: android.content.Context, loan: LoanEntity, payments: List<PaymentEntity>, outstanding: Double, asPdf: Boolean) {
-    val allRows = loanReportLines(loan, payments, outstanding)
-    val imageRows = loanReportLines(loan, emptyList(), outstanding)
-        .filterNot { it.label.startsWith("PAYMENT HISTORY") }
-        .toMutableList()
-    imageRows.add(LoanReportLine("RECENT PAYMENTS  ·  ${payments.size} total", "", true))
-    if (payments.isEmpty()) imageRows.add(LoanReportLine("Payments", "No payments recorded"))
-    payments.takeLast(5).forEachIndexed { index, payment ->
-        val paymentNumber = payments.size - minOf(5, payments.size) + index + 1
-        imageRows.add(LoanReportLine("Payment $paymentNumber  ·  ${money(payment.amount)}", "", true))
-        imageRows.add(LoanReportLine("Date and method", "${formatDate(payment.paidAt)} · ${payment.paymentMethod}"))
-        if (payment.referenceNumber.isNotBlank()) imageRows.add(LoanReportLine("Reference", payment.referenceNumber))
+private fun shareLoanReport(context: android.content.Context, loans: List<LoanEntity>, payments: List<PaymentEntity>, balanceFor: (LoanEntity) -> Double, asPdf: Boolean) {
+    val orderedLoans = loans.distinctBy { it.id }.sortedBy { it.startDate }
+    val loanIds = orderedLoans.map { it.id }.toSet()
+    val relatedPayments = payments.filter { it.loanId in loanIds }.sortedBy { it.paidAt }
+    val principalTotal = orderedLoans.sumOf { it.principal }
+    val interestTotal = orderedLoans.sumOf { accruedInterest(it.principal, it.monthlyRate, it.startDate, System.currentTimeMillis()) }
+    val grossTotal = principalTotal + interestTotal
+    val outstanding = orderedLoans.sumOf(balanceFor)
+    val paidTotal = relatedPayments.sumOf { it.amount }
+    val people = orderedLoans.flatMap { listOf(it.personName, it.personName2, it.personName3) }.filter { it.isNotBlank() }.distinct()
+    val rows = mutableListOf(
+        LoanReportLine("COMBINED ACCOUNT SUMMARY", "", true),
+        LoanReportLine("People covered", people.joinToString(" · ").ifBlank { "Not specified" }),
+        LoanReportLine("Loan records included", orderedLoans.size.toString()),
+        LoanReportLine("Total principal", money(principalTotal)),
+        LoanReportLine("Accrued interest", money(interestTotal)),
+        LoanReportLine("Total amount (principal + interest)", money(grossTotal)),
+        LoanReportLine("Payments recorded", money(paidTotal)),
+        LoanReportLine("Current amount due", money(outstanding)),
+        LoanReportLine("Account status", if (outstanding <= 0.009) "Fully paid" else "Outstanding")
+    )
+    orderedLoans.forEachIndexed { index, entry ->
+        val entryPayments = relatedPayments.filter { it.loanId == entry.id }
+        rows.add(LoanReportLine("LOAN RECORD ${index + 1}  ·  ID #${entry.id}", "", true))
+        rows.addAll(loanReportLines(entry, entryPayments, balanceFor(entry)))
     }
-    val rows = if (asPdf) allRows else imageRows
     val deepGreen = android.graphics.Color.rgb(8, 62, 47)
     val emerald = android.graphics.Color.rgb(8, 121, 90)
     val mint = android.graphics.Color.rgb(225, 244, 234)
@@ -821,13 +833,10 @@ private fun shareLoanReport(context: android.content.Context, loan: LoanEntity, 
     val right = width - 52f
     val rowHeights = rows.map { if (it.section) 70f else 78f }
     val rowHeight = rowHeights.sum()
-    val imageHeight = (headerHeight + summaryHeight + rowHeight + 150f).toInt().coerceAtLeast(1000)
+    val imageHeight = (headerHeight + summaryHeight + rowHeight + 190f).toInt().coerceAtLeast(1100)
     val bitmap = android.graphics.Bitmap.createBitmap(width, imageHeight, android.graphics.Bitmap.Config.ARGB_8888)
     val paint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG)
-    val interest = accruedInterest(loan.principal, loan.monthlyRate, loan.startDate, System.currentTimeMillis())
-    val grossTotal = loan.principal + interest
-
-    fun drawHeader(canvas: android.graphics.Canvas, compact: Boolean = false) {
+        fun drawHeader(canvas: android.graphics.Canvas, compact: Boolean = false) {
         paint.shader = android.graphics.LinearGradient(0f, 0f, width.toFloat(), headerHeight,
             intArrayOf(deepGreen, emerald), null, android.graphics.Shader.TileMode.CLAMP)
         canvas.drawRect(0f, 0f, width.toFloat(), headerHeight, paint)
@@ -868,7 +877,7 @@ private fun shareLoanReport(context: android.content.Context, loan: LoanEntity, 
         paint.typeface = android.graphics.Typeface.create("sans-serif", android.graphics.Typeface.BOLD)
         canvas.drawText(money(outstanding), left + 28f, top + 106f, paint)
         val labels = listOf("PRINCIPAL", "ACCRUED INTEREST", "TOTAL  ·  PRINCIPAL + INTEREST")
-        val values = listOf(money(loan.principal), money(interest), money(grossTotal))
+        val values = listOf(money(principalTotal), money(interestTotal), money(grossTotal))
         val gap = 14f
         val cardWidth = (right - left - 56f - gap * 2f) / 3f
         labels.forEachIndexed { index, label ->
@@ -939,13 +948,13 @@ private fun shareLoanReport(context: android.content.Context, loan: LoanEntity, 
         paint.color = white
         paint.textSize = 17f
         paint.typeface = android.graphics.Typeface.DEFAULT_BOLD
-        canvas.drawText("FundNiti  ·  Personal loan statement", left + 20f, imageHeight - 43f, paint)
+        canvas.drawText("FundNiti  ·  Consolidated loan account statement", left + 20f, imageHeight - 43f, paint)
         paint.textSize = 15f
         paint.typeface = android.graphics.Typeface.DEFAULT
         canvas.drawText("For reference only. Verify details before sharing.", left + 20f, imageHeight - 22f, paint)
 
         val dir = java.io.File(context.cacheDir, "shared_reports").apply { mkdirs() }
-        val file = java.io.File(dir, if (asPdf) "FundNiti-Loan-Report.pdf" else "FundNiti-Loan-Report.png")
+        val file = java.io.File(dir, if (asPdf) "FundNiti-Consolidated-Loan-Statement.pdf" else "FundNiti-Consolidated-Loan-Statement.png")
         if (asPdf) {
             val doc = android.graphics.pdf.PdfDocument()
             val pageWidth = 595
@@ -997,11 +1006,11 @@ private fun shareLoanReport(context: android.content.Context, loan: LoanEntity, 
         val intent = android.content.Intent(android.content.Intent.ACTION_SEND).apply {
             type = if (asPdf) "application/pdf" else "image/png"
             putExtra(android.content.Intent.EXTRA_STREAM, uri)
-            putExtra(android.content.Intent.EXTRA_SUBJECT, "FundNiti — Loan statement")
-            putExtra(android.content.Intent.EXTRA_TEXT, "FundNiti loan statement · Principal plus accrued interest: ${money(grossTotal)} · Current amount due: ${money(outstanding)}. For reference only; verify details before sharing.")
+            putExtra(android.content.Intent.EXTRA_SUBJECT, "FundNiti — Consolidated loan account statement")
+            putExtra(android.content.Intent.EXTRA_TEXT, "FundNiti consolidated loan account statement · ${orderedLoans.size} loan records · Principal plus accrued interest: ${money(grossTotal)} · Payments: ${money(paidTotal)} · Current amount due: ${money(outstanding)}. Please verify the records before use.")
             addFlags(android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION)
         }
-        context.startActivity(android.content.Intent.createChooser(intent, if (asPdf) "Share loan statement PDF" else "Share loan statement image"))
+        context.startActivity(android.content.Intent.createChooser(intent, if (asPdf) "Share consolidated loan statement PDF" else "Share consolidated loan statement image"))
     } catch (e: Exception) {
         Toast.makeText(context, "Could not create report: " + (e.message ?: "unknown error"), Toast.LENGTH_LONG).show()
     } finally {
@@ -1261,10 +1270,10 @@ private fun LoanDetailsDialog(
                     Button(onClick = onRecordPayment, modifier = Modifier.weight(1f)) {
                         Icon(Icons.Filled.Payments, null, Modifier.size(16.dp)); Spacer(Modifier.width(4.dp)); Text("Record")
                     }
-                    androidx.compose.material3.OutlinedButton(onClick = { shareLoanReport(context, loan, payments, outstanding, true) }, modifier = Modifier.weight(1f)) {
+                    androidx.compose.material3.OutlinedButton(onClick = { shareLoanReport(context, statementLoans, payments, balanceFor, true) }, modifier = Modifier.weight(1f)) {
                         Text("Share PDF")
                     }
-                    androidx.compose.material3.OutlinedButton(onClick = { shareLoanReport(context, loan, payments, outstanding, false) }, modifier = Modifier.weight(1f)) {
+                    androidx.compose.material3.OutlinedButton(onClick = { shareLoanReport(context, statementLoans, payments, balanceFor, false) }, modifier = Modifier.weight(1f)) {
                         Text("Share image")
                     }
                 }
