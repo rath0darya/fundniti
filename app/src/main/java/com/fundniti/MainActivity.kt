@@ -1168,18 +1168,29 @@ private fun LoanDetailsDialog(
                             Text("All loan entries", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
                             Text("${statementLoans.size} entries for these people", style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant)
-                            Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                                LoanStatementRow("DATE", "PRINCIPAL", "RATE", "INTEREST", "PAID", "BALANCE", "DUE DATE", "NOTES", header = true)
-                            }
-                            statementLoans.forEach { entry ->
-                                val entryInterest = accruedInterest(entry.principal, entry.monthlyRate, entry.startDate, System.currentTimeMillis())
-                                val entryPaid = payments.filter { it.loanId == entry.id }.sumOf { it.amount }
-                                Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                                    LoanStatementRow(
-                                        formatDate(entry.startDate), money(entry.principal), "${entry.monthlyRate}% / month",
-                                        money(entryInterest), money(entryPaid), money(balanceFor(entry)),
-                                        entry.dueDate?.let { formatDate(it) } ?: "—", entry.note.ifBlank { "—" }
-                                    )
+                            val tableHorizontalScroll = rememberScrollState()
+                            val tableVerticalScroll = rememberScrollState()
+                            Row(Modifier.horizontalScroll(tableHorizontalScroll)) {
+                                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                        LoanStatementRow("DATE", "PRINCIPAL", "RATE", "INTEREST", "PAID", "BALANCE", "DUE DATE", "NOTES", header = true)
+                                    }
+                                    Column(
+                                        Modifier.heightIn(max = 360.dp).verticalScroll(tableVerticalScroll),
+                                        verticalArrangement = Arrangement.spacedBy(6.dp)
+                                    ) {
+                                        statementLoans.forEach { entry ->
+                                            val entryInterest = accruedInterest(entry.principal, entry.monthlyRate, entry.startDate, System.currentTimeMillis())
+                                            val entryPaid = payments.filter { it.loanId == entry.id }.sumOf { it.amount }
+                                            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                                LoanStatementRow(
+                                                    formatDate(entry.startDate), money(entry.principal), "${entry.monthlyRate}% / month",
+                                                    money(entryInterest), money(entryPaid), money(balanceFor(entry)),
+                                                    entry.dueDate?.let { formatDate(it) } ?: "—", entry.note.ifBlank { "—" }
+                                                )
+                                            }
+                                        }
+                                    }
                                 }
                             }
                             val combinedPrincipal = statementLoans.sumOf { it.principal }
