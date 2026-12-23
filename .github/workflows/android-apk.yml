@@ -1,4 +1,4 @@
-name: Build and publish signed PRANIKA APK
+name: Build PRANIKA Android APK
 
 on:
   push:
@@ -37,19 +37,28 @@ jobs:
       - name: Run Android unit tests
         run: gradle --no-daemon testDebugUnitTest
 
-      - name: Configure persistent release signing key
+      - name: Detect and configure persistent release signing
+        id: signing
         if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
         env:
           ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
           ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
           ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
           ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        shell: bash
         run: |
           set -euo pipefail
-          : "${ANDROID_KEYSTORE_BASE64:?Missing GitHub Actions secret ANDROID_KEYSTORE_BASE64}"
-          : "${ANDROID_KEYSTORE_PASSWORD:?Missing GitHub Actions secret ANDROID_KEYSTORE_PASSWORD}"
-          : "${ANDROID_KEY_ALIAS:?Missing GitHub Actions secret ANDROID_KEY_ALIAS}"
-          : "${ANDROID_KEY_PASSWORD:?Missing GitHub Actions secret ANDROID_KEY_PASSWORD}"
+          if [[ -z "${ANDROID_KEYSTORE_BASE64}" && -z "${ANDROID_KEYSTORE_PASSWORD}" && -z "${ANDROID_KEY_ALIAS}" && -z "${ANDROID_KEY_PASSWORD}" ]]; then
+            echo "configured=false" >> "$GITHUB_OUTPUT"
+            echo "::warning::Persistent release-signing secrets are not configured. A debug APK will be built and uploaded instead; no signed release will be published."
+            exit 0
+          fi
+          for name in ANDROID_KEYSTORE_BASE64 ANDROID_KEYSTORE_PASSWORD ANDROID_KEY_ALIAS ANDROID_KEY_PASSWORD; do
+            if [[ -z "${!name}" ]]; then
+              echo "::error::Signing configuration is incomplete: $name is empty. Configure all four repository Actions secrets."
+              exit 1
+            fi
+          done
           KEYSTORE="$RUNNER_TEMP/pranika-release.jks"
           printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$KEYSTORE"
           test -s "$KEYSTORE"
@@ -60,34 +69,38 @@ jobs:
             echo "FUNDNITI_KEY_ALIAS=$ANDROID_KEY_ALIAS"
             echo "FUNDNITI_KEY_PASSWORD=$ANDROID_KEY_PASSWORD"
           } >> "$GITHUB_ENV"
+          echo "configured=true" >> "$GITHUB_OUTPUT"
 
       - name: Build signed release APK
-        if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+        if: steps.signing.outputs.configured == 'true'
         run: gradle --no-daemon clean assembleRelease
 
-      - name: Verify APK signature
-        if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+      - name: Verify release APK signature
+        if: steps.signing.outputs.configured == 'true'
+        shell: bash
         run: |
           set -euo pipefail
           APK="app/build/outputs/apk/release/app-release.apk"
           test -s "$APK"
-          "$ANDROID_HOME/build-tools/$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -n 1)/apksigner" verify --verbose "$APK"
-          "$ANDROID_HOME/build-tools/$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -n 1)/apksigner" verify --print-certs "$APK"
+          APKSIGNER="$ANDROID_HOME/build-tools/$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -n 1)/apksigner"
+          "$APKSIGNER" verify --verbose "$APK"
+          "$APKSIGNER" verify --print-certs "$APK"
           keytool -list -keystore "$FUNDNITI_KEYSTORE_PATH" -storepass "$FUNDNITI_KEYSTORE_PASSWORD" -alias "$FUNDNITI_KEY_ALIAS" >/dev/null
 
-      - name: Prepare versioned APK
-        if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+      - name: Prepare signed release APK
         id: release
+        if: steps.signing.outputs.configured == 'true'
+        shell: bash
         run: |
+          set -euo pipefail
           version_name="$(grep -o 'versionName = "[^"]*"' app/build.gradle.kts | cut -d '"' -f 2 | head -n 1)"
-          short_sha="${GITHUB_SHA::7}"
-          apk_name="PRANIKA-${version_name}-${short_sha}-signed.apk"
+          apk_name="PRANIKA-${version_name}-${GITHUB_SHA::7}-signed.apk"
           cp app/build/outputs/apk/release/app-release.apk "$apk_name"
           echo "apk=$apk_name" >> "$GITHUB_OUTPUT"
           echo "version=$version_name" >> "$GITHUB_OUTPUT"
 
       - name: Upload signed APK artifact
-        if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+        if: steps.signing.outputs.configured == 'true'
         uses: actions/upload-artifact@v4
         with:
           name: PRANIKA-${{ steps.release.outputs.version }}-${{ github.sha }}-signed
@@ -96,7 +109,7 @@ jobs:
           retention-days: 90
 
       - name: Publish signed APK to GitHub Releases
-        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main' && steps.signing.outputs.configured == 'true'
         uses: softprops/action-gh-release@v2
         with:
           tag_name: pranika-${{ steps.release.outputs.version }}-${{ github.sha }}
@@ -112,3 +125,29 @@ jobs:
           generate_release_notes: true
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build debug APK when persistent release signing is not configured
+        if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && steps.signing.outputs.configured != 'true'
+        run: gradle --no-daemon clean assembleDebug
+
+      - name: Prepare debug APK artifact
+        id: debug
+        if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && steps.signing.outputs.configured != 'true'
+        shell: bash
+        run: |
+          set -euo pipefail
+          version_name="$(grep -o 'versionName = "[^"]*"' app/build.gradle.kts | cut -d '"' -f 2 | head -n 1)"
+          apk_name="PRANIKA-${version_name}-${GITHUB_SHA::7}-DEBUG.apk"
+          cp app/build/outputs/apk/debug/app-debug.apk "$apk_name"
+          test -s "$apk_name"
+          echo "apk=$apk_name" >> "$GITHUB_OUTPUT"
+          echo "version=$version_name" >> "$GITHUB_OUTPUT"
+
+      - name: Upload debug APK artifact
+        if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && steps.signing.outputs.configured != 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: PRANIKA-${{ steps.debug.outputs.version }}-${{ github.sha }}-DEBUG
+          path: ${{ steps.debug.outputs.apk }}
+          if-no-files-found: error
+          retention-days: 30
