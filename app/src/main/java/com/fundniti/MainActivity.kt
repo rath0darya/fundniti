@@ -755,7 +755,12 @@ private data class LoanReportLine(
     val tableHeader: Boolean = false
 )
 
-private fun loanReportLines(loan: LoanEntity, payments: List<PaymentEntity>, outstanding: Double): List<LoanReportLine> {
+private fun loanReportLines(
+    loan: LoanEntity,
+    payments: List<PaymentEntity>,
+    outstanding: Double,
+    compactWithRegister: Boolean = false
+): List<LoanReportLine> {
     val now = System.currentTimeMillis()
     val interest = accruedInterest(loan.principal, loan.monthlyRate, loan.startDate, now)
     val grossTotal = loan.principal + interest
@@ -765,7 +770,11 @@ private fun loanReportLines(loan: LoanEntity, payments: List<PaymentEntity>, out
     val end = if (today.isBefore(start)) start else today
     val period = Period.between(start, end)
     val months = period.years * 12 + period.months
-    val rows = mutableListOf(
+    val rows = if (compactWithRegister) mutableListOf(
+        LoanReportLine("Duration", "$months months, ${period.days} days (${ChronoUnit.DAYS.between(start, end)} days total)"),
+        LoanReportLine("Total amount (principal + interest)", money(grossTotal)),
+        LoanReportLine("Status", if (outstanding <= 0.009) "Fully paid" else "Still to be paid")
+    ) else mutableListOf(
         LoanReportLine("People", listOf(loan.personName, loan.personName2, loan.personName3).filter { it.isNotBlank() }.joinToString(" → ").ifBlank { "Not specified" }),
         LoanReportLine("Loan direction", when (loan.direction) { "LENT" -> "You lent money"; "BORROWED_FOR_OTHER" -> "Borrowed for someone else"; else -> "You borrowed money" }),
         LoanReportLine("LOAN BREAKDOWN", "", true),
@@ -779,6 +788,7 @@ private fun loanReportLines(loan: LoanEntity, payments: List<PaymentEntity>, out
         LoanReportLine("Amount still due", money(outstanding)),
         LoanReportLine("Status", if (outstanding <= 0.009) "Fully paid" else "Still to be paid")
     )
+    if (!compactWithRegister) rows.add(0, LoanReportLine("LOAN BREAKDOWN", "", true))
     loan.dueDate?.let { rows.add(LoanReportLine("Reminder date", formatDate(it))) }
     if (loan.note.isNotBlank()) rows.add(LoanReportLine("Loan notes", loan.note))
     rows.add(LoanReportLine("PAYMENT HISTORY  ·  ${payments.size} records", "", true))
@@ -863,7 +873,7 @@ private fun shareLoanReport(context: android.content.Context, loans: List<LoanEn
     orderedLoans.forEachIndexed { index, entry ->
         val entryPayments = relatedPayments.filter { it.loanId == entry.id }
         rows.add(LoanReportLine("LOAN RECORD ${index + 1}  ·  ID #${entry.id}", "", true))
-        rows.addAll(loanReportLines(entry, entryPayments, balanceFor(entry)))
+        rows.addAll(loanReportLines(entry, entryPayments, balanceFor(entry), compactWithRegister = orderedLoans.size > 1))
     }
     val deepGreen = android.graphics.Color.rgb(8, 62, 47)
     val emerald = android.graphics.Color.rgb(8, 121, 90)
