@@ -8,7 +8,7 @@ An elegant, offline-first Android loan ledger for money lent, money borrowed, an
 
 [**Browse the responsive HTML/CSS landing page ↗**](docs/index.html)
 
-[**Download latest release**](https://github.com/rath0darya/Loan-Manager/releases/latest) · [**View build status**](https://github.com/rath0darya/Loan-Manager/actions) · [**Browse source**](https://github.com/rath0darya/Loan-Manager)
+[**Download latest release**](https://github.com/rath0darya/fundniti/releases/latest) · [**View build status**](https://github.com/rath0darya/fundniti/actions) · [**Browse source**](https://github.com/rath0darya/fundniti)
 
 </div>
 
@@ -40,13 +40,14 @@ An elegant, offline-first Android loan ledger for money lent, money borrowed, an
 
 ## 🧮 Interest method
 
-FundNiti uses **simple interest on the original principal**. Interest is not compounded, and repayments do not reduce the interest calculation base.
+FundNiti uses **reducing-principal simple interest**. Interest is not compounded. Repayments are replayed chronologically and allocated to accrued interest first; any remainder reduces outstanding principal. Future interest is calculated only on that reduced principal.
 
-- Full monthly anniversary period: `monthly interest = principal × monthly rate ÷ 100`.
-- Partial monthly period: monthly interest × elapsed days ÷ actual days in that calendar-month anniversary period.
+- Full monthly anniversary period: `monthly interest = outstanding principal × monthly rate ÷ 100`.
+- Partial monthly period: daily interest is `monthly interest ÷ 30`, multiplied by elapsed calendar days.
 - Interest is rounded to the nearest paise (two decimal places, half-up).
+- Editing or deleting a repayment recalculates all subsequent interest from the transaction history.
 
-**Example:** ₹10,000 at 2% per month earns ₹200 for one complete monthly period. If 10 days have elapsed in a 30-day monthly period, the prorated interest is ₹66.67.
+**Example:** ₹10,000 at 2% per month earns ₹200 for one complete monthly period. A payment first settles accrued interest; the remainder reduces principal, and subsequent interest uses the new principal.
 
 > Interest conventions differ between agreements and lenders. Confirm the applicable method before using a result as a settlement figure. FundNiti is a tracking tool, not financial or legal advice.
 
@@ -66,8 +67,8 @@ FundNiti uses **simple interest on the original principal**. Interest is not com
 
 ## 🛠️ Download or build
 
-- **Install the APK:** [Get the latest FundNiti release](https://github.com/rath0darya/Loan-Manager/releases/latest)
-- **Build status:** [Latest GitHub Actions runs](https://github.com/rath0darya/Loan-Manager/actions)
+- **Install the APK:** [Get the latest FundNiti release](https://github.com/rath0darya/fundniti/releases/latest)
+- **Build status:** [Latest GitHub Actions runs](https://github.com/rath0darya/fundniti/actions)
 - Each successful main branch build publishes a versioned APK in GitHub Releases.
 - **Build from source:** Open the repository in Android Studio with JDK 17 and the Android SDK required by the project, sync Gradle, then run on a device or emulator.
 
@@ -83,11 +84,11 @@ FundNiti uses **simple interest on the original principal**. Interest is not com
 
 - **App name:** FundNiti
 - **Application ID:** `com.fundniti`
-- **Current version:** `1.4.0`
+- **Current version:** `1.4.2`
 - **Data storage:** On-device Room database
 - **Upgrade note:** `com.fundniti` installs as a separate Android app from earlier `com.rath0darya.loanmanager` builds. Keep the automatic `Lendora-Data.json` snapshot and restore it in the new app; encrypted `.lendora` exports are tied to the installation key.
 - **Network backend:** None required
-- **Interest method:** Fixed monthly simple interest with daily proration for partial periods
+- **Interest method:** Reducing-principal simple interest with daily proration
 
 
 ---
