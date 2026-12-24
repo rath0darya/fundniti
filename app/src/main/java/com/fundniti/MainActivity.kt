@@ -1465,7 +1465,7 @@ private fun DashboardScreen(
             loan -> LoanCard(loan, balance(loan), payments.filter { it.loanId == loan.id }.sumOf { it.amount }, {}, null, null, { onViewDetails(loan) }, compact = true)
         }
         item { androidx.compose.material3.OutlinedButton(onClick = onViewLoans, modifier = Modifier.fillMaxWidth()) { Text("View all loan records") } }
-        item { Text("Interest uses simple monthly calculations on the original principal.",
+        item { Text("Repayments settle accrued interest first; future interest uses the remaining principal.",
             style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(bottom = 10.dp)) }
     }
@@ -1504,10 +1504,11 @@ private fun LoansScreen(
             if (groups.isEmpty()) item { EmptyState("Nothing found", "Add a loan or try another search.") }
             items(groups, key = { it.first }) { group ->
                 val entries = group.second
-                val principal = entries.sumOf { it.principal }
-                val interest = entries.sumOf { entry ->
-                    loanBalance(entry, payments.filter { it.loanId == entry.id }, System.currentTimeMillis()).interestOutstanding
+                val balances = entries.map { entry ->
+                    loanBalance(entry, payments.filter { it.loanId == entry.id }, System.currentTimeMillis())
                 }
+                val principal = balances.sumOf { it.principalOutstanding }
+                val interest = balances.sumOf { it.interestOutstanding }
                 val paid = entries.sumOf { paymentTotals[it.id] ?: 0.0 }
                 val outstanding = entries.sumOf { balance(it) }
                 GroupedLoanCard(
