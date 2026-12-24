@@ -463,7 +463,7 @@ private fun LoanManagerApp() {
                     monthlyInterest, ::balance, { page = AppPage.Loans }, { detailLoan = it }, payments, paddyRecords
                 )
                 AppPage.Loans -> LoansScreen(
-                    Modifier.padding(padding), loans, ::balance, paymentTotals, search, { search = it },
+                    Modifier.padding(padding), loans, ::balance, paymentTotals, payments, search, { search = it },
                     onAddPayment = { paymentFor = it }, onViewDetails = { detailLoan = it },
                     onEdit = { editLoan = it }, onDelete = { deleteConfirmLoan = it; confirmLoanDeleteFinal = false }
                 )
@@ -1474,7 +1474,7 @@ private fun DashboardScreen(
 @Composable
 private fun LoansScreen(
     modifier: Modifier, loans: List<LoanEntity>, balance: (LoanEntity) -> Double,
-    paymentTotals: Map<Long, Double>, search: String, onSearch: (String) -> Unit, onAddPayment: (LoanEntity) -> Unit,
+    paymentTotals: Map<Long, Double>, payments: List<PaymentEntity>, search: String, onSearch: (String) -> Unit, onAddPayment: (LoanEntity) -> Unit,
     onViewDetails: (LoanEntity) -> Unit, onEdit: (LoanEntity) -> Unit, onDelete: (LoanEntity) -> Unit
 ) {
     fun groupKey(item: LoanEntity): String =
@@ -1506,7 +1506,7 @@ private fun LoansScreen(
                 val entries = group.second
                 val principal = entries.sumOf { it.principal }
                 val interest = entries.sumOf { entry ->
-                    loanBalance(entry, emptyList(), System.currentTimeMillis()).interestOutstanding
+                    loanBalance(entry, payments.filter { it.loanId == entry.id }, System.currentTimeMillis()).interestOutstanding
                 }
                 val paid = entries.sumOf { paymentTotals[it.id] ?: 0.0 }
                 val outstanding = entries.sumOf { balance(it) }
