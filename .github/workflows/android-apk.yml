@@ -1,4 +1,4 @@
-name: Build and Release PRANIKA APK
+name: Build and Release FundNiti APK
 
 on:
   push:
@@ -13,7 +13,7 @@ permissions:
   contents: write
 
 concurrency:
-  group: pranika-apk-${{ github.ref }}
+  group: fundniti-apk-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -50,7 +50,7 @@ jobs:
           "$APKSIGNER" verify --verbose "$APK"
           "$APKSIGNER" verify --print-certs "$APK"
 
-      - name: Prepare PRANIKA APK
+      - name: Prepare FundNiti APK
         id: package
         shell: bash
         run: |
@@ -60,7 +60,7 @@ jobs:
             echo "::error::Could not determine app versionName from app/build.gradle.kts"
             exit 1
           fi
-          apk_name="PRANIKA-${version_name}-${GITHUB_SHA::7}-DEBUG.apk"
+          apk_name="FundNiti-${version_name}-${GITHUB_SHA::7}-DEBUG.apk"
           cp app/build/outputs/apk/debug/app-debug.apk "$apk_name"
           test -s "$apk_name"
           echo "apk=$apk_name" >> "$GITHUB_OUTPUT"
@@ -69,7 +69,7 @@ jobs:
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: PRANIKA-${{ steps.package.outputs.version }}-${{ github.sha }}-DEBUG
+          name: FundNiti-${{ steps.package.outputs.version }}-${{ github.sha }}-DEBUG
           path: ${{ steps.package.outputs.apk }}
           if-no-files-found: error
           retention-days: 30
@@ -79,10 +79,10 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           tag_name: pranika-debug-${{ steps.package.outputs.version }}-${{ github.sha }}
-          name: PRANIKA ${{ steps.package.outputs.version }} — Debug APK
+          name: FundNiti ${{ steps.package.outputs.version }} — Debug APK
           make_latest: true
           body: |
-            PRANIKA Android debug build from commit ${{ github.sha }}.
+            FundNiti Android debug build from commit ${{ github.sha }}.
 
             - Package: com.fundniti
             - Version: ${{ steps.package.outputs.version }}
