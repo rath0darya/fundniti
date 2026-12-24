@@ -356,10 +356,8 @@ private fun LoanManagerApp() {
     }
 
     val paymentTotals = payments.groupBy { it.loanId }.mapValues { (_, list) -> list.sumOf { it.amount } }
-    fun balance(loan: LoanEntity): Double {
-        val interest = accruedInterest(loan.principal, loan.monthlyRate, loan.startDate, System.currentTimeMillis())
-        return (loan.principal + interest - (paymentTotals[loan.id] ?: 0.0)).coerceAtLeast(0.0)
-    }
+    fun balance(loan: LoanEntity): Double =
+        loanBalance(loan, payments.filter { it.loanId == loan.id }, System.currentTimeMillis()).totalDue
     val totalOutstanding = loans.sumOf { balance(it) }
     val totalPrincipal = loans.sumOf { it.principal }
     val totalPaid = payments.sumOf { it.amount }
@@ -762,8 +760,9 @@ private fun loanReportLines(
     compactWithRegister: Boolean = false
 ): List<LoanReportLine> {
     val now = System.currentTimeMillis()
-    val interest = accruedInterest(loan.principal, loan.monthlyRate, loan.startDate, now)
-    val grossTotal = loan.principal + interest
+    val snapshot = loanBalance(loan, payments, now)
+    val interest = snapshot.interestOutstanding
+    val grossTotal = snapshot.totalDue
     val paid = payments.sumOf { it.amount }
     val start = Instant.ofEpochMilli(loan.startDate).atZone(ZoneId.systemDefault()).toLocalDate()
     val today = LocalDate.now()
@@ -780,7 +779,7 @@ private fun loanReportLines(
         LoanReportLine("LOAN BREAKDOWN", "", true),
         LoanReportLine("Loan date", formatDate(loan.startDate)),
         LoanReportLine("Duration", "$months months, ${period.days} days (${ChronoUnit.DAYS.between(start, end)} days total)"),
-        LoanReportLine("Principal amount", money(loan.principal)),
+        LoanReportLine("Outstanding principal", money(snapshot.principalOutstanding)),
         LoanReportLine("Interest rate", "${loan.monthlyRate}% per month"),
         LoanReportLine("Accrued interest", money(interest)),
         LoanReportLine("Total amount (principal + interest)", money(grossTotal)),
@@ -817,8 +816,11 @@ private fun shareLoanReport(context: android.content.Context, loans: List<LoanEn
     val orderedLoans = loans.distinctBy { it.id }.sortedBy { it.startDate }
     val loanIds = orderedLoans.map { it.id }.toSet()
     val relatedPayments = payments.filter { it.loanId in loanIds }.sortedBy { it.paidAt }
-    val principalTotal = orderedLoans.sumOf { it.principal }
-    val interestTotal = orderedLoans.sumOf { accruedInterest(it.principal, it.monthlyRate, it.startDate, System.currentTimeMillis()) }
+    val snapshots = orderedLoans.associate { entry ->
+        entry.id to loanBalance(entry, relatedPayments.filter { it.loanId == entry.id }, System.currentTimeMillis())
+    }
+    val principalTotal = snapshots.values.sumOf { it.principalOutstanding }
+    val interestTotal = snapshots.values.sumOf { it.interestOutstanding }
     val grossTotal = principalTotal + interestTotal
     val outstanding = orderedLoans.sumOf(balanceFor)
     val paidTotal = relatedPayments.sumOf { it.amount }
@@ -844,7 +846,7 @@ private fun shareLoanReport(context: android.content.Context, loans: List<LoanEn
         ))
         orderedLoans.forEachIndexed { index, entry ->
             val entryPaid = relatedPayments.filter { it.loanId == entry.id }.sumOf { it.amount }
-            val entryInterest = accruedInterest(entry.principal, entry.monthlyRate, entry.startDate, System.currentTimeMillis())
+            val entryInterest = snapshots[entry.id]?.interestOutstanding ?: 0.0
             val parties = listOf(entry.personName, entry.personName2, entry.personName3)
                 .filter { it.isNotBlank() }.joinToString(" / ").ifBlank { "Not specified" }
             val direction = when (entry.direction) {
@@ -860,7 +862,7 @@ private fun shareLoanReport(context: android.content.Context, loans: List<LoanEn
                     formatDate(entry.startDate),
                     parties,
                     direction,
-                    money(entry.principal),
+                    money(snapshots[entry.id]?.principalOutstanding ?: entry.principal),
                     "${entry.monthlyRate}%",
                     money(entryInterest),
                     money(entryPaid),
@@ -1166,8 +1168,11 @@ private fun LoanDetailsDialog(
 ) {
     val context = LocalContext.current
     val statementNow = System.currentTimeMillis()
-    val combinedPrincipal = statementLoans.sumOf { it.principal }
-    val combinedInterest = statementLoans.sumOf { accruedInterest(it.principal, it.monthlyRate, it.startDate, statementNow) }
+    val statementBalances = statementLoans.associate { entry ->
+        entry.id to loanBalance(entry, payments.filter { it.loanId == entry.id }, statementNow)
+    }
+    val combinedPrincipal = statementBalances.values.sumOf { it.principalOutstanding }
+    val combinedInterest = statementBalances.values.sumOf { it.interestOutstanding }
     val totalAmount = combinedPrincipal + combinedInterest
     val totalPaid = payments.sumOf { it.amount }
     val combinedOutstanding = statementLoans.sumOf { balanceFor(it) }
@@ -1283,11 +1288,12 @@ private fun LoanDetailsDialog(
                                         verticalArrangement = Arrangement.spacedBy(6.dp)
                                     ) {
                                         statementLoans.forEach { entry ->
-                                            val entryInterest = accruedInterest(entry.principal, entry.monthlyRate, entry.startDate, System.currentTimeMillis())
+                                            val entryBalance = loanBalance(entry, payments.filter { it.loanId == entry.id }, System.currentTimeMillis())
+                                            val entryInterest = entryBalance.interestOutstanding
                                             val entryPaid = payments.filter { it.loanId == entry.id }.sumOf { it.amount }
                                             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                                                 LoanStatementRow(
-                                                    formatDate(entry.startDate), money(entry.principal), "${entry.monthlyRate}% / month",
+                                                    formatDate(entry.startDate), money(entryBalance.principalOutstanding), "${entry.monthlyRate}% / month",
                                                     money(entryInterest), money(entryPaid), money(balanceFor(entry)),
                                                     entry.dueDate?.let { formatDate(it) } ?: "—", entry.note.ifBlank { "—" }
                                                 )
@@ -1296,8 +1302,11 @@ private fun LoanDetailsDialog(
                                     }
                                 }
                             }
-                            val combinedPrincipal = statementLoans.sumOf { it.principal }
-                            val combinedInterest = statementLoans.sumOf { accruedInterest(it.principal, it.monthlyRate, it.startDate, System.currentTimeMillis()) }
+                            val currentBalances = statementLoans.map { entry ->
+                                loanBalance(entry, payments.filter { it.loanId == entry.id }, System.currentTimeMillis())
+                            }
+                            val combinedPrincipal = currentBalances.sumOf { it.principalOutstanding }
+                            val combinedInterest = currentBalances.sumOf { it.interestOutstanding }
                             val combinedPaid = payments.sumOf { it.amount }
                             val combinedBalance = statementLoans.sumOf { balanceFor(it) }
                             Text("Combined principal: ${money(combinedPrincipal)}  ·  Interest: ${money(combinedInterest)}",
@@ -1496,7 +1505,9 @@ private fun LoansScreen(
             items(groups, key = { it.first }) { group ->
                 val entries = group.second
                 val principal = entries.sumOf { it.principal }
-                val interest = entries.sumOf { accruedInterest(it.principal, it.monthlyRate, it.startDate, System.currentTimeMillis()) }
+                val interest = entries.sumOf { entry ->
+                    loanBalance(entry, emptyList(), System.currentTimeMillis()).interestOutstanding
+                }
                 val paid = entries.sumOf { paymentTotals[it.id] ?: 0.0 }
                 val outstanding = entries.sumOf { balance(it) }
                 GroupedLoanCard(
@@ -2359,7 +2370,10 @@ private fun PeopleScreen(modifier: Modifier, loans: List<LoanEntity>, payments: 
         val selectedLoans = selectedEntries.map { it.second }.distinctBy { it.id }.sortedByDescending { it.startDate }
         val selectedPayments = payments.filter { payment -> selectedLoans.any { it.id == payment.loanId } }.sortedByDescending { it.paidAt }
         val principalTotal = selectedLoans.sumOf { it.principal }
-        val interestTotal = selectedLoans.sumOf { accruedInterest(it.principal, it.monthlyRate, it.startDate, System.currentTimeMillis()) }
+        val selectedSnapshots = selectedLoans.associate { entry ->
+            entry.id to loanBalance(entry, payments.filter { it.loanId == entry.id }, System.currentTimeMillis())
+        }
+        val interestTotal = selectedSnapshots.values.sumOf { it.interestOutstanding }
         val paidTotal = selectedPayments.sumOf { it.amount }
         val dueTotal = selectedLoans.sumOf(balance)
         Dialog(onDismissRequest = { selectedPersonKey = null }, properties = DialogProperties(usePlatformDefaultWidth = false)) {
@@ -2408,7 +2422,7 @@ private fun PeopleScreen(modifier: Modifier, loans: List<LoanEntity>, payments: 
                                     DetailLine("Loan date", formatDate(loan.startDate))
                                     DetailLine("Principal", money(loan.principal))
                                     DetailLine("Interest rate", "${loan.monthlyRate}% per month")
-                                    DetailLine("Accrued interest", money(accruedInterest(loan.principal, loan.monthlyRate, loan.startDate, System.currentTimeMillis())))
+                                    DetailLine("Accrued interest", money(loanBalance(loan, loanPayments, System.currentTimeMillis()).interestOutstanding))
                                     DetailLine("Amount paid", money(loanPayments.sumOf { it.amount }))
                                     DetailLine("Current balance", money(balance(loan)))
                                     DetailLine("Due date", loan.dueDate?.let { formatDate(it) } ?: "Not set")
@@ -2465,9 +2479,7 @@ private fun StatisticsScreen(
     val balanceTrend = recentMonths.map { month ->
         val cutoff = endOfMonth(month)
         val value = loans.filter { it.startDate <= cutoff }.sumOf { loan ->
-            val interest = accruedInterest(loan.principal, loan.monthlyRate, loan.startDate, cutoff)
-            val paid = payments.filter { it.loanId == loan.id && it.paidAt <= cutoff }.sumOf { it.amount }
-            (loan.principal + interest - paid).coerceAtLeast(0.0)
+            loanBalance(loan, payments.filter { it.loanId == loan.id && it.paidAt <= cutoff }, cutoff).totalDue
         }
         month.month.name.take(3) to value
     }
@@ -2530,7 +2542,9 @@ private fun StatisticsScreen(
                 style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         StatCard("Total outstanding", money(outstanding), Modifier.fillMaxWidth())
-        val totalInterestNow = loans.sumOf { accruedInterest(it.principal, it.monthlyRate, it.startDate, System.currentTimeMillis()) }
+        val totalInterestNow = loans.sumOf { entry ->
+            loanBalance(entry, payments.filter { it.loanId == entry.id }, System.currentTimeMillis()).interestOutstanding
+        }
         GlassPanel(title = "How the balance is calculated", subtitle = "Principal is the original amount. Interest is added using each loan's saved rate and dates.") {
             DetailLine("Total principal", money(principal))
             ComparisonBar("Principal", principal, maxOf(principal, totalInterestNow, 1.0), MaterialTheme.colorScheme.primary)
@@ -2595,7 +2609,9 @@ private fun StatisticsScreen(
             val personName = entries.first().first
             val personLoans = entries.map { it.second }.distinctBy { it.id }
             val personPrincipal = personLoans.sumOf { it.principal }
-            val personInterest = personLoans.sumOf { accruedInterest(it.principal, it.monthlyRate, it.startDate, System.currentTimeMillis()) }
+            val personInterest = personLoans.sumOf { entry ->
+                loanBalance(entry, payments.filter { it.loanId == entry.id }, System.currentTimeMillis()).interestOutstanding
+            }
             GlassPanel(title = personName, subtitle = "${personLoans.size} loan record(s)") {
                 DetailLine("Original amount", money(personPrincipal))
                 DetailLine("Interest added so far", money(personInterest))
@@ -3932,6 +3948,7 @@ private fun formatDate(time: Long): String =
  * Simple interest using calendar-month anniversaries for completed periods.
  * Each completed month earns one full monthly interest amount. Partial-month
  * days earn monthly interest divided by 30, regardless of leap years.
+ * Repayments settle accrued interest first, then reduce principal.
  */
 private fun accruedInterest(principal: Double, monthlyRate: Double, startMillis: Long, endMillis: Long): Double {
     if (principal <= 0.0 || monthlyRate <= 0.0 || endMillis <= startMillis) return 0.0
@@ -3961,6 +3978,59 @@ private fun accruedInterest(principal: Double, monthlyRate: Double, startMillis:
 
     return interest.setScale(2, rounding).toDouble().coerceAtLeast(0.0)
 }
+private data class LoanBalanceSnapshot(
+    val principalOutstanding: Double,
+    val interestOutstanding: Double,
+    val principalRepaid: Double,
+    val interestPaid: Double
+) {
+    val totalDue: Double get() = (principalOutstanding + interestOutstanding).coerceAtLeast(0.0)
+}
+
+/** Replays repayments chronologically; editing or deleting a payment therefore
+ * recalculates all later interest on the correct remaining principal. */
+private fun loanBalance(
+    loan: LoanEntity,
+    payments: List<PaymentEntity>,
+    asOfMillis: Long
+): LoanBalanceSnapshot {
+    val rounding = RoundingMode.HALF_UP
+    fun cents(value: Double) = BigDecimal.valueOf(value).setScale(2, rounding)
+    var principal = cents(loan.principal)
+    var interest = BigDecimal.ZERO.setScale(2, rounding)
+    var principalRepaid = BigDecimal.ZERO.setScale(2, rounding)
+    var interestPaid = BigDecimal.ZERO.setScale(2, rounding)
+    var cursor = loan.startDate
+
+    payments.asSequence()
+        .filter { it.loanId == loan.id && it.paidAt >= loan.startDate && it.paidAt <= asOfMillis }
+        .sortedWith(compareBy<PaymentEntity> { it.paidAt }.thenBy { it.id })
+        .forEach { payment ->
+            if (payment.paidAt > cursor && principal > BigDecimal.ZERO) {
+                interest = interest.add(cents(accruedInterest(principal.toDouble(), loan.monthlyRate, cursor, payment.paidAt)))
+            }
+            var remaining = cents(payment.amount).max(BigDecimal.ZERO)
+            val interestPart = remaining.min(interest)
+            interest = interest.subtract(interestPart)
+            interestPaid = interestPaid.add(interestPart)
+            remaining = remaining.subtract(interestPart)
+            val principalPart = remaining.min(principal)
+            principal = principal.subtract(principalPart)
+            principalRepaid = principalRepaid.add(principalPart)
+            cursor = maxOf(cursor, payment.paidAt)
+        }
+
+    if (asOfMillis > cursor && principal > BigDecimal.ZERO) {
+        interest = interest.add(cents(accruedInterest(principal.toDouble(), loan.monthlyRate, cursor, asOfMillis)))
+    }
+    return LoanBalanceSnapshot(
+        principal.setScale(2, rounding).toDouble(),
+        interest.setScale(2, rounding).toDouble(),
+        principalRepaid.setScale(2, rounding).toDouble(),
+        interestPaid.setScale(2, rounding).toDouble()
+    )
+}
+
 private fun elapsedLoanDays(startMillis: Long, endMillis: Long): Long {
     val zone = ZoneId.systemDefault()
     val start = Instant.ofEpochMilli(startMillis).atZone(zone).toLocalDate()
