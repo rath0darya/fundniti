@@ -42,8 +42,8 @@ An elegant, offline-first Android loan ledger for money lent, money borrowed, an
 
 FundNiti uses **reducing-principal simple interest**. Interest is not compounded. Repayments are replayed chronologically and allocated to accrued interest first; any remainder reduces outstanding principal. Future interest is calculated only on that reduced principal.
 
-- Full monthly anniversary period: `monthly interest = outstanding principal × monthly rate ÷ 100`.
-- Partial monthly period: daily interest is `monthly interest ÷ 30`, multiplied by elapsed calendar days.
+- Full monthly period: one complete date-to-date anniversary (for example, Dec 24 → Jan 24) earns `outstanding principal × monthly rate ÷ 100`.
+- Partial monthly period: prorate the monthly interest by `elapsed days ÷ actual days in that specific date-to-date period` (including leap years).
 - Interest is rounded to the nearest paise (two decimal places, half-up).
 - Editing or deleting a repayment recalculates all subsequent interest from the transaction history.
 
