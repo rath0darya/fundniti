@@ -2493,13 +2493,14 @@ private fun StatisticsScreen(
     }?.let(::titleCaseName) ?: "—"
     val allocatedByMonth = mutableMapOf<String, Pair<Double, Double>>()
     loans.forEach { loan ->
-        var interestAlreadyPaid = 0.0
         payments.filter { it.loanId == loan.id }.sortedBy { it.paidAt }.forEach { payment ->
-            val interestAccrued = accruedInterest(loan.principal, loan.monthlyRate, loan.startDate, payment.paidAt)
-            val interestDue = (interestAccrued - interestAlreadyPaid).coerceAtLeast(0.0)
-            val interestPart = kotlin.math.min(payment.amount, interestDue)
+            val beforePayment = loanBalance(
+                loan,
+                payments.filter { it.loanId == loan.id && it.paidAt < payment.paidAt },
+                payment.paidAt
+            )
+            val interestPart = minOf(payment.amount, beforePayment.interestOutstanding)
             val principalPart = (payment.amount - interestPart).coerceAtLeast(0.0)
-            interestAlreadyPaid += interestPart
             val monthKey = Instant.ofEpochMilli(payment.paidAt).atZone(ZoneId.systemDefault()).let { java.time.YearMonth.of(it.year, it.monthValue).toString() }
             val prior = allocatedByMonth[monthKey] ?: (0.0 to 0.0)
             allocatedByMonth[monthKey] = (prior.first + principalPart) to (prior.second + interestPart)
