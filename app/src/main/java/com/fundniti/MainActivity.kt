@@ -3963,6 +3963,13 @@ private fun formatDate(time: Long): String =
  * particular calendar month (28/29/30/31).
  * Repayments settle accrued interest first, then reduce principal.
  */
+/**
+ * Date-to-date monthly simple interest.
+ * Each full period runs from an anniversary date to the next anniversary
+ * (for example, Dec 24 -> Jan 24 -> Feb 24). A partial period is prorated
+ * by the actual number of days in that specific anniversary-to-anniversary
+ * period. The same rule naturally handles 28/29/30/31-day months and leap years.
+ */
 private fun accruedInterest(principal: Double, monthlyRate: Double, startMillis: Long, endMillis: Long): Double {
     if (principal <= 0.0 || monthlyRate <= 0.0 || endMillis <= startMillis) return 0.0
     val zone = ZoneId.systemDefault()
@@ -3971,25 +3978,34 @@ private fun accruedInterest(principal: Double, monthlyRate: Double, startMillis:
     if (end.isBefore(start)) return 0.0
 
     val hundred = BigDecimal.valueOf(100L)
-    val scale = 12
+    val scale = 16
     val rounding = RoundingMode.HALF_UP
     val monthlyInterest = BigDecimal.valueOf(principal)
         .multiply(BigDecimal.valueOf(monthlyRate))
         .divide(hundred, scale, rounding)
 
-    var completedPeriods = 0L
-    while (!start.plusMonths(completedPeriods + 1).isAfter(end)) completedPeriods++
-    var interest = monthlyInterest.multiply(BigDecimal.valueOf(completedPeriods))
+    var interest = BigDecimal.ZERO
+    var periodStart = start
 
-    // Prorate each remaining day against the actual length of its calendar month.
-    var day = start.plusMonths(completedPeriods)
-    while (day.isBefore(end)) {
-        val daysInThisMonth = day.lengthOfMonth()
-        val dailyInterest = monthlyInterest.divide(
-            BigDecimal.valueOf(daysInThisMonth.toLong()), scale, rounding
-        )
-        interest = interest.add(dailyInterest)
-        day = day.plusDays(1)
+    // Count each completed date-to-date monthly anniversary as one full month.
+    while (true) {
+        val nextAnniversary = periodStart.plusMonths(1)
+        if (nextAnniversary.isAfter(end)) break
+        interest = interest.add(monthlyInterest)
+        periodStart = nextAnniversary
+    }
+
+    // Prorate the remaining days against this exact monthly anniversary period.
+    if (periodStart.isBefore(end)) {
+        val nextAnniversary = periodStart.plusMonths(1)
+        val periodDays = java.time.temporal.ChronoUnit.DAYS.between(periodStart, nextAnniversary)
+        val elapsedDays = java.time.temporal.ChronoUnit.DAYS.between(periodStart, end)
+        if (periodDays > 0L && elapsedDays > 0L) {
+            interest = interest.add(
+                monthlyInterest.multiply(BigDecimal.valueOf(elapsedDays))
+                    .divide(BigDecimal.valueOf(periodDays), scale, rounding)
+            )
+        }
     }
 
     return interest.setScale(2, rounding).toDouble().coerceAtLeast(0.0)
