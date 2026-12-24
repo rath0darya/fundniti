@@ -1552,22 +1552,22 @@ private fun GroupedLoanCard(
                         style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
                 Column(horizontalAlignment = Alignment.End) {
-                    Text(money(outstanding), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+                    Text(loanScreenMoney(outstanding), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
                     Text("Outstanding", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
             Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
                 Column(Modifier.weight(1f)) {
                     Text("Combined principal", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    Text(money(principal), style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold)
+                    Text(loanScreenMoney(principal), style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold)
                 }
                 Column(Modifier.weight(1f)) {
                     Text("Interest added", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    Text(money(interest), style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold)
+                    Text(loanScreenMoney(interest), style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold)
                 }
                 Column(Modifier.weight(1f)) {
                     Text("Total paid", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    Text(money(paid), style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold)
+                    Text(loanScreenMoney(paid), style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold)
                 }
             }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -1586,9 +1586,9 @@ private fun GroupedLoanCard(
                     androidx.compose.material3.HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                            Text("${formatDate(entry.startDate)} · ${money(entry.principal)}",
+                            Text("${formatDate(entry.startDate)} · ${loanScreenMoney(entry.principal)}",
                                 style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold)
-                            Text("Rate: ${entry.monthlyRate}% / month · Balance: ${money(balanceFor(entry))}",
+                            Text("Rate: ${entry.monthlyRate}% / month · Balance: ${loanScreenMoney(balanceFor(entry))}",
                                 style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
                         TextButton(onClick = { onRecordPayment(entry) }) { Text("Record") }
@@ -1620,7 +1620,7 @@ private fun LoanCard(
                         style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
                 }
                 Column(horizontalAlignment = Alignment.End, modifier = Modifier.width(if (compact) 112.dp else 150.dp)) {
-                    Text(money(balance), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold,
+                    Text(loanScreenMoney(balance), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold,
                         color = if (compact) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface)
                     Text(if (compact) "Outstanding" else amountInWords(balance), style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = if (compact) 1 else 2)
@@ -1637,20 +1637,20 @@ private fun LoanCard(
                     Text("Started ${formatDate(loan.startDate)}", style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
-                if (paid > 0.0) Text("${money(paid)} paid so far", style = MaterialTheme.typography.labelSmall,
+                if (paid > 0.0) Text("${loanScreenMoney(paid)} paid so far", style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant)
             } else {
             val elapsedDays = elapsedLoanDays(loan.startDate, System.currentTimeMillis())
             val interestAmount = accruedInterest(loan.principal, loan.monthlyRate, loan.startDate, System.currentTimeMillis())
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-                    Text("Principal: ${money(loan.principal)}", style = MaterialTheme.typography.bodySmall)
+                    Text("Principal: ${loanScreenMoney(loan.principal)}", style = MaterialTheme.typography.bodySmall)
                     Text("Rate: ${loan.monthlyRate}% / month", style = MaterialTheme.typography.bodySmall)
                 }
-                Text("Interest added (${elapsedDays} days since loan started): ${money(interestAmount)}",
+                Text("Interest added (${elapsedDays} days since loan started): ${loanScreenMoney(interestAmount)}",
                     style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary)
             }
-            if (paid > 0.0) Text("Paid so far: ${money(paid)}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary)
+            if (paid > 0.0) Text("Paid so far: ${loanScreenMoney(paid)}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary)
             if (loan.note.isNotBlank()) Text(loan.note, style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant)
             Text("Started ${formatDate(loan.startDate)}", style = MaterialTheme.typography.labelSmall,
@@ -3880,6 +3880,16 @@ private fun MoreScreen(
     }
 }
 
+private fun loanScreenMoney(value: Double): String {
+    val symbols = DecimalFormatSymbols(Locale("en", "IN")).apply {
+        groupingSeparator = ','
+        decimalSeparator = '.'
+    }
+    return DecimalFormat("#,##,##0", symbols).apply {
+        roundingMode = RoundingMode.HALF_UP
+    }.format(value.coerceAtLeast(0.0))
+}
+
 private fun money(value: Double): String {
     val symbols = DecimalFormatSymbols(Locale("en", "IN")).apply {
         groupingSeparator = ','
@@ -3948,8 +3958,9 @@ private fun formatDate(time: Long): String =
 
 /**
  * Simple interest using calendar-month anniversaries for completed periods.
- * Each completed month earns one full monthly interest amount. Partial-month
- * days earn monthly interest divided by 30, regardless of leap years.
+ * Each completed month earns one full monthly interest amount. For a partial
+ * period, each day is prorated using the actual number of days in that
+ * particular calendar month (28/29/30/31).
  * Repayments settle accrued interest first, then reduce principal.
  */
 private fun accruedInterest(principal: Double, monthlyRate: Double, startMillis: Long, endMillis: Long): Double {
@@ -3970,10 +3981,13 @@ private fun accruedInterest(principal: Double, monthlyRate: Double, startMillis:
     while (!start.plusMonths(completedPeriods + 1).isAfter(end)) completedPeriods++
     var interest = monthlyInterest.multiply(BigDecimal.valueOf(completedPeriods))
 
-    // Partial-month daily interest is always 1/30 of the monthly interest.
+    // Prorate each remaining day against the actual length of its calendar month.
     var day = start.plusMonths(completedPeriods)
-    val dailyInterest = monthlyInterest.divide(BigDecimal.valueOf(30L), scale, rounding)
     while (day.isBefore(end)) {
+        val daysInThisMonth = day.lengthOfMonth()
+        val dailyInterest = monthlyInterest.divide(
+            BigDecimal.valueOf(daysInThisMonth.toLong()), scale, rounding
+        )
         interest = interest.add(dailyInterest)
         day = day.plusDays(1)
     }
