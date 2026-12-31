@@ -29,8 +29,8 @@ class ChitCalculatorTest {
 
     @Test fun membersWithALiftingCycleAreExcludedEvenBeforeTheirLift() {
         val people = listOf(
-            ChitMemberPlan(1, "Lifter 1", 3),
-            ChitMemberPlan(2, "Lifter 2", 5),
+            ChitMemberPlan(1, "Lifter 1", 2),
+            ChitMemberPlan(2, "Lifter 2", 3),
             ChitMemberPlan(3, "Never lifted", null)
         )
         val first = ChitCalculator.calculateCycle(
@@ -45,7 +45,7 @@ class ChitCalculatorTest {
         assertEquals(BigDecimal("700.00"), first.members.first { it.memberId == 3L }.amountDue)
 
         val afterFirstLift = ChitCalculator.calculateCycle(
-            BigDecimal("1000"), BigDecimal("300"), people, 4, LocalDate.of(2027, 3, 24)
+            BigDecimal("1000"), BigDecimal("300"), people, 3, LocalDate.of(2027, 2, 24)
         )
         assertEquals(BigDecimal("0.00"), afterFirstLift.members.first { it.memberId == 1L }.interestShare)
         assertEquals(BigDecimal("1000.00"), afterFirstLift.members.first { it.memberId == 1L }.amountDue)
