@@ -3999,9 +3999,14 @@ private fun ChitsScreen(
             text = {
                 Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     OutlinedTextField(name, { name = it }, label = { Text("Person / member name") }, singleLine = true)
-                    OutlinedTextField(members, { members = it.filter(Char::isDigit) }, label = { Text("Total members") }, singleLine = true)
-                    OutlinedTextField(actual, { actual = it.filter { c -> c.isDigit() || c == '.' } }, label = { Text("Actual amount (₹)") }, singleLine = true)
-                    OutlinedTextField(interest, { interest = it.filter { c -> c.isDigit() || c == '.' } }, label = { Text("Interest amount (₹)") }, singleLine = true)
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        OutlinedTextField(members, { members = it.filter(Char::isDigit) }, modifier = Modifier.weight(0.8f), label = { Text("Members") }, singleLine = true)
+                        OutlinedTextField(cycle, { cycle = it }, modifier = Modifier.weight(1.2f), label = { Text("Cycle") }, singleLine = true)
+                    }
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        OutlinedTextField(actual, { actual = it.filter { c -> c.isDigit() || c == '.' } }, modifier = Modifier.weight(1f), label = { Text("Actual (₹)") }, singleLine = true)
+                        OutlinedTextField(interest, { interest = it.filter { c -> c.isDigit() || c == '.' } }, modifier = Modifier.weight(1f), label = { Text("Interest (₹)") }, singleLine = true)
+                    }
                     OutlinedTextField(cycle, { cycle = it }, label = { Text("Cycle (e.g. Monthly / 6 months / Yearly)") }, singleLine = true)
                     OutlinedTextField(startDate, { startDate = it }, label = { Text("Start date (YYYY-MM-DD)") }, singleLine = true)
                     OutlinedTextField(rosterText, { rosterText = it }, label = { Text("Members and lifting cycle (one per line: Name,1 or Name,-)") }, minLines = 4)
@@ -4041,9 +4046,10 @@ private fun ChitsScreen(
             title = { Text("Add contribution · ${chit.personName}") },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    OutlinedTextField(paymentAmount, { paymentAmount = it.filter { c -> c.isDigit() || c == '.' } },
-                        label = { Text("Amount (₹)") }, singleLine = true)
-                    OutlinedTextField(paymentDate, { paymentDate = it }, label = { Text("Payment date (YYYY-MM-DD)") }, singleLine = true)
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        OutlinedTextField(paymentAmount, { paymentAmount = it.filter { c -> c.isDigit() || c == '.' } }, modifier = Modifier.weight(1f), label = { Text("Amount (₹)") }, singleLine = true)
+                        OutlinedTextField(paymentDate, { paymentDate = it }, modifier = Modifier.weight(1.2f), label = { Text("Payment date") }, singleLine = true)
+                    }
                     OutlinedTextField(paymentNote, { paymentNote = it }, label = { Text("Note (optional)") }, singleLine = true)
                 }
             },
