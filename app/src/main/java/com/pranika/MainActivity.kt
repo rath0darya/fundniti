@@ -3937,6 +3937,8 @@ private fun ChitsScreen(
                 DetailLine("Contributions received", money(paid))
                 DetailLine("Outstanding", money(remaining))
                 DetailLine("Member roster", "${roster.size}/${chit.memberCount} configured")
+                OutlinedTextField(selectedCycle, { selectedCycle = it.filter(Char::isDigit) },
+                    label = { Text("Calculation cycle (1–${chit.memberCount})") }, singleLine = true, modifier = Modifier.fillMaxWidth())
                 if (calculation != null) {
                     Text("Automatic calculation · Cycle ${calculation.cycleNumber} · ${calculation.dueDate}", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
                     DetailLine("Eligible non-lifters", calculation.eligibleNonLifterCount.toString())
