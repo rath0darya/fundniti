@@ -6,7 +6,7 @@ import java.math.BigDecimal
 import java.time.LocalDate
 
 class ChitCalculatorTest {
-    private val assignedLifters = listOf(
+    private val sixMembers = listOf(
         ChitMemberPlan(1, "A", 1),
         ChitMemberPlan(2, "B", 2),
         ChitMemberPlan(3, "C", 3),
@@ -15,46 +15,66 @@ class ChitCalculatorTest {
         ChitMemberPlan(6, "F", 6)
     )
 
-    @Test fun everyAssignedLifterPaysFullAmountAndNeverReceivesInterest() {
-        for (cycle in 1..6) {
-            val result = ChitCalculator.calculateCycle(
-                BigDecimal("50000"), BigDecimal("50000"), assignedLifters, cycle,
-                LocalDate.of(2026, 12, 24).plusMonths((cycle - 1).toLong())
-            )
-            assertEquals(0, result.eligibleNonLifterCount)
-            assertEquals(0, result.members.count { it.interestShare > BigDecimal.ZERO })
-            assertEquals(6, result.members.count { it.amountDue == BigDecimal("50000.00") })
-        }
+    @Test fun eligibleRecipientsDecreaseAfterEachLiftingCycle() {
+        val first = ChitCalculator.calculateCycle(
+            BigDecimal("50000"), BigDecimal("50000"), sixMembers, 1, LocalDate.of(2026, 12, 24)
+        )
+        assertEquals(5, first.eligibleNonLifterCount)
+        assertEquals(BigDecimal("50000.00"), first.members.first { it.memberId == 1L }.amountDue)
+        assertEquals(BigDecimal("10000.00"), first.members.first { it.memberId == 2L }.interestShare)
+        assertEquals(BigDecimal("40000.00"), first.members.first { it.memberId == 2L }.amountDue)
+
+        val second = ChitCalculator.calculateCycle(
+            BigDecimal("50000"), BigDecimal("50000"), sixMembers, 2, LocalDate.of(2027, 1, 24)
+        )
+        assertEquals(4, second.eligibleNonLifterCount)
+        assertEquals(BigDecimal("50000.00"), second.members.first { it.memberId == 1L }.amountDue)
+        assertEquals(BigDecimal("50000.00"), second.members.first { it.memberId == 2L }.amountDue)
+        assertEquals(BigDecimal("12500.00"), second.members.first { it.memberId == 3L }.interestShare)
+        assertEquals(BigDecimal("37500.00"), second.members.first { it.memberId == 3L }.amountDue)
+
+        val finalCycle = ChitCalculator.calculateCycle(
+            BigDecimal("50000"), BigDecimal("50000"), sixMembers, 6, LocalDate.of(2027, 5, 24)
+        )
+        assertEquals(0, finalCycle.eligibleNonLifterCount)
+        assertEquals(0, finalCycle.members.count { it.interestShare > BigDecimal.ZERO })
+        assertEquals(6, finalCycle.members.count { it.amountDue == BigDecimal("50000.00") })
     }
 
-    @Test fun membersWithALiftingCycleAreExcludedEvenBeforeTheirLift() {
+    @Test fun futureLiftersReceiveInterestUntilTheirOwnLiftThenPayFullAmount() {
         val people = listOf(
             ChitMemberPlan(1, "Lifter 1", 2),
             ChitMemberPlan(2, "Lifter 2", 3),
             ChitMemberPlan(3, "Never lifted", null)
         )
-        val first = ChitCalculator.calculateCycle(
+        val beforeLift = ChitCalculator.calculateCycle(
             BigDecimal("1000"), BigDecimal("300"), people, 1, LocalDate.of(2026, 12, 24)
         )
-        assertEquals(1, first.eligibleNonLifterCount)
-        assertEquals(BigDecimal("0.00"), first.members.first { it.memberId == 1L }.interestShare)
-        assertEquals(BigDecimal("1000.00"), first.members.first { it.memberId == 1L }.amountDue)
-        assertEquals(BigDecimal("0.00"), first.members.first { it.memberId == 2L }.interestShare)
-        assertEquals(BigDecimal("1000.00"), first.members.first { it.memberId == 2L }.amountDue)
-        assertEquals(BigDecimal("300.00"), first.members.first { it.memberId == 3L }.interestShare)
-        assertEquals(BigDecimal("700.00"), first.members.first { it.memberId == 3L }.amountDue)
+        assertEquals(2, beforeLift.eligibleNonLifterCount)
+        assertEquals(BigDecimal("150.00"), beforeLift.members.first { it.memberId == 1L }.interestShare)
+        assertEquals(BigDecimal("850.00"), beforeLift.members.first { it.memberId == 1L }.amountDue)
+        assertEquals(BigDecimal("150.00"), beforeLift.members.first { it.memberId == 2L }.interestShare)
+        assertEquals(BigDecimal("850.00"), beforeLift.members.first { it.memberId == 2L }.amountDue)
 
-        val afterFirstLift = ChitCalculator.calculateCycle(
+        val cycleTwo = ChitCalculator.calculateCycle(
+            BigDecimal("1000"), BigDecimal("300"), people, 2, LocalDate.of(2027, 1, 24)
+        )
+        assertEquals(1, cycleTwo.eligibleNonLifterCount)
+        assertEquals(BigDecimal("0.00"), cycleTwo.members.first { it.memberId == 1L }.interestShare)
+        assertEquals(BigDecimal("1000.00"), cycleTwo.members.first { it.memberId == 1L }.amountDue)
+        assertEquals(BigDecimal("300.00"), cycleTwo.members.first { it.memberId == 2L }.interestShare)
+        assertEquals(BigDecimal("700.00"), cycleTwo.members.first { it.memberId == 2L }.amountDue)
+
+        val cycleThree = ChitCalculator.calculateCycle(
             BigDecimal("1000"), BigDecimal("300"), people, 3, LocalDate.of(2027, 2, 24)
         )
-        assertEquals(BigDecimal("0.00"), afterFirstLift.members.first { it.memberId == 1L }.interestShare)
-        assertEquals(BigDecimal("1000.00"), afterFirstLift.members.first { it.memberId == 1L }.amountDue)
-        assertEquals(BigDecimal("0.00"), afterFirstLift.members.first { it.memberId == 2L }.interestShare)
-        assertEquals(BigDecimal("1000.00"), afterFirstLift.members.first { it.memberId == 2L }.amountDue)
-        assertEquals(BigDecimal("300.00"), afterFirstLift.members.first { it.memberId == 3L }.interestShare)
+        assertEquals(1, cycleThree.eligibleNonLifterCount)
+        assertEquals(BigDecimal("1000.00"), cycleThree.members.first { it.memberId == 1L }.amountDue)
+        assertEquals(BigDecimal("1000.00"), cycleThree.members.first { it.memberId == 2L }.amountDue)
+        assertEquals(BigDecimal("700.00"), cycleThree.members.first { it.memberId == 3L }.amountDue)
     }
 
-    @Test fun interestIsSharedOnlyByMembersWithoutAnyLiftingCycle() {
+    @Test fun membersWithoutLiftingCycleShareInterestEqually() {
         val people = listOf(
             ChitMemberPlan(1, "A", 1),
             ChitMemberPlan(2, "B", null),
