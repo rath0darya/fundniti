@@ -1815,6 +1815,7 @@ private fun TenureCalculatorCard() {
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             TextButton(onClick = {
                 val selected = java.util.Calendar.getInstance().apply { timeInMillis = fromDateMillis }
                 DatePickerDialog(
@@ -1828,8 +1829,8 @@ private fun TenureCalculatorCard() {
                     selected.get(java.util.Calendar.MONTH),
                     selected.get(java.util.Calendar.DAY_OF_MONTH)
                 ).apply { datePicker.maxDate = toDateMillis }.show()
-            }, modifier = Modifier.fillMaxWidth()) {
-                Text("From date: ${formatDate(fromDateMillis)}")
+            }, modifier = Modifier.weight(1f)) {
+                Text("From: ${formatDate(fromDateMillis)}", maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
             TextButton(onClick = {
                 val selected = java.util.Calendar.getInstance().apply { timeInMillis = toDateMillis }
@@ -1843,8 +1844,9 @@ private fun TenureCalculatorCard() {
                     selected.get(java.util.Calendar.MONTH),
                     selected.get(java.util.Calendar.DAY_OF_MONTH)
                 ).apply { datePicker.minDate = fromDateMillis }.show()
-            }, modifier = Modifier.fillMaxWidth()) {
-                Text("To date: ${formatDate(toDateMillis)}")
+            }, modifier = Modifier.weight(1f)) {
+                Text("To: ${formatDate(toDateMillis)}", maxLines = 1, overflow = TextOverflow.Ellipsis)
+            }
             }
 
             if (valid && period != null) {
