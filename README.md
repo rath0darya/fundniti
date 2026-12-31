@@ -6,7 +6,6 @@
 
 An elegant, offline-first Android loan ledger for money lent, money borrowed, and every repayment in between.
 
-[**Browse the responsive HTML/CSS landing page ↗**](docs/index.html)
 
 [**Download latest release**](https://github.com/rath0darya/fundniti/releases/latest) · [**View build status**](https://github.com/rath0darya/fundniti/actions) · [**Browse source**](https://github.com/rath0darya/fundniti)
 
@@ -35,8 +34,8 @@ An elegant, offline-first Android loan ledger for money lent, money borrowed, an
 
 ## 🎨 Appearance
 
-- **Premium dark appearance** with four typography sizes, an 8-point spacing rhythm, electric-blue and violet ambient lighting, and layered translucent cards.
-- A deep charcoal canvas, electric-blue and violet ambient light, layered glass cards, translucent borders, and restrained shadows create a premium financial workspace.
+- **Premium dark appearance** with four typography sizes, an 8-point spacing rhythm, restrained amber and teal accents, and layered dark cards.
+- A charcoal canvas, Syne display typography, Sora supporting typography, hairline borders, amber and teal accents, and restrained native card surfaces create a premium financial workspace.
 - Android dynamic colours are intentionally disabled for a consistent ledger palette.
 - Native Jetpack Compose and Material 3 interface.
 
@@ -86,7 +85,7 @@ Pranika uses **reducing-principal simple interest**. Interest is not compounded.
 
 - **App name:** Pranika
 - **Application ID:** `com.pranika`
-- **Current version:** `1.5.0`
+- **Current version:** `1.6.0`
 - **Data storage:** On-device Room database
 - **Upgrade note:** `com.pranika` installs as a separate Android app from earlier `com.rath0darya.loanmanager` builds. Keep the automatic `Pranika-Data.json` snapshot and restore it in the new app; encrypted `.lendora` exports are tied to the installation key.
 - **Network backend:** None required

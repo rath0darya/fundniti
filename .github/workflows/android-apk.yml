@@ -2,7 +2,7 @@ name: Build and Release Pranika APK
 
 on:
   push:
-    branches: [main, pranika-complete-redesign]
+    branches: [main]
     paths-ignore:
       - "Download/**"
   pull_request:
@@ -20,7 +20,7 @@ jobs:
   build:
     runs-on: ubuntu-latest
     env:
-      HAS_RELEASE_KEY: ${{ secrets.PRANIKA_KEYSTORE_BASE64 != '' }}
+      HAS_RELEASE_KEY: ${{ secrets.PRANIKA_KEYSTORE_BASE64 != '' && secrets.PRANIKA_KEYSTORE_PASSWORD != '' && secrets.PRANIKA_KEY_ALIAS != '' && secrets.PRANIKA_KEY_PASSWORD != '' }}
     steps:
       - name: Check out source
         uses: actions/checkout@v4
@@ -76,6 +76,10 @@ jobs:
           APKSIGNER="$ANDROID_HOME/build-tools/$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -n 1)/apksigner"
           "$APKSIGNER" verify --verbose "$APK"
           "$APKSIGNER" verify --print-certs "$APK"
+          AAPT="$ANDROID_HOME/build-tools/$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -n 1)/aapt"
+          BADGING="$("$AAPT" dump badging "$APK")"
+          echo "$BADGING" | grep -q "package: name='com.pranika'"
+          unzip -t "$APK" >/dev/null
           apk_name="Pranika-${version_name}-${GITHUB_SHA::7}-${suffix}.apk"
           cp "$APK" "$apk_name"
           echo "apk=$apk_name" >> "$GITHUB_OUTPUT"
@@ -91,7 +95,7 @@ jobs:
           retention-days: 30
 
       - name: Publish APK to GitHub Releases
-        if: ${{ github.event_name == 'push' || github.event_name == 'workflow_dispatch' }}
+        if: ${{ github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && github.ref == 'refs/heads/main') }}
         uses: softprops/action-gh-release@v2
         with:
           tag_name: pranika-v${{ steps.package.outputs.version }}-${{ github.sha }}
