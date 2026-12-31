@@ -3876,6 +3876,7 @@ private fun MoreScreen(
     }
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun ChitsScreen(
     modifier: Modifier,
@@ -3892,185 +3893,192 @@ private fun ChitsScreen(
     var paymentFor by remember { mutableStateOf<ChitEntity?>(null) }
     var deleteTarget by remember { mutableStateOf<ChitEntity?>(null) }
     var name by remember { mutableStateOf("") }
-    var members by remember { mutableStateOf("1") }
-    var actual by remember { mutableStateOf("") }
-    var interest by remember { mutableStateOf("") }
-    var cycle by remember { mutableStateOf("Monthly") }
-    var startDate by remember { mutableStateOf(LocalDate.now().toString()) }
-    var notes by remember { mutableStateOf("") }
-    var paymentAmount by remember { mutableStateOf("") }
-    var paymentDate by remember { mutableStateOf(LocalDate.now().toString()) }
-    var paymentNote by remember { mutableStateOf("") }
+    var members by remember { mutableStateOf("6") }
+    var totalAmount by remember { mutableStateOf("") }
+    var cycleMonths by remember { mutableStateOf("1") }
+    var startDate by remember { mutableStateOf(LocalDate.now().format(java.time.format.DateTimeFormatter.ofPattern("dd/MM/yyyy"))) }
     var rosterText by remember { mutableStateOf("") }
-    var selectedCycle by remember { mutableStateOf("") }
-    val totalValue = chits.sumOf { it.actualAmount + it.interestAmount }
+    var notes by remember { mutableStateOf("") }
+    var expandedCycle by remember { mutableStateOf(false) }
+    var paymentAmount by remember { mutableStateOf("") }
+    var paymentDate by remember { mutableStateOf(LocalDate.now().format(java.time.format.DateTimeFormatter.ofPattern("dd/MM/yyyy"))) }
+    var paymentNote by remember { mutableStateOf("") }
+    val count = members.toIntOrNull()?.coerceIn(1, 500) ?: 0
+    val total = parseAmount(totalAmount) ?: 0.0
+    val perPerson = if (count > 0) total / count else 0.0
+    val interestPool = if (count >= 6) perPerson * (count / 6) else 0.0
     val totalPaid = payments.sumOf { it.amount }
+    val totalValue = chits.sumOf { it.actualAmount }
     val outstanding = (totalValue - totalPaid).coerceAtLeast(0.0)
+    val dateFormatter = java.time.format.DateTimeFormatter.ofPattern("dd/MM/yyyy")
+
     Column(modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)) {
         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Text("Chits ledger", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
-            Text("Keep each chit separate, even when the same person has multiple records.",
+            Text("Member-wise lifting, interest distribution and cycle contributions.",
                 style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             StatCard("Chit records", chits.size.toString(), Modifier.weight(1f))
-            StatCard("Total value", money(totalValue), Modifier.weight(1f))
+            StatCard("Total chit value", money(totalValue), Modifier.weight(1f))
         }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             StatCard("Contributions", money(totalPaid), Modifier.weight(1f))
             StatCard("Remaining", money(outstanding), Modifier.weight(1f))
         }
         OutlinedButton(onClick = {
-            editing = null
-            name = ""; members = "1"; actual = ""; interest = ""; cycle = "Monthly"
-            startDate = LocalDate.now().toString(); notes = ""; rosterText = ""; showEditor = true
-        }, modifier = Modifier.fillMaxWidth()) { Icon(Icons.Filled.Add, null); Spacer(Modifier.width(8.dp)); Text("Add chit record") }
-        if (chits.isEmpty()) EmptyState("No chit records yet", "Add a chit to track its actual amount, interest, members and contribution history.")
+            editing = null; name = ""; members = "6"; totalAmount = ""; cycleMonths = "1"
+            startDate = LocalDate.now().format(dateFormatter); rosterText = ""; notes = ""; showEditor = true
+        }, modifier = Modifier.fillMaxWidth()) { Icon(Icons.Filled.Add, null); Spacer(Modifier.width(8.dp)); Text("Add chit") }
+
         chits.forEach { chit ->
-            val chitPayments = payments.filter { it.chitId == chit.id }.sortedByDescending { it.paidAt }
-            val paid = chitPayments.sumOf { it.amount }
-            val value = chit.actualAmount + chit.interestAmount
-            val remaining = (value - paid).coerceAtLeast(0.0)
             val roster = allMembers.filter { it.chitId == chit.id }
-            val startLocalDate = Instant.ofEpochMilli(chit.startDate).atZone(ZoneId.systemDefault()).toLocalDate()
-            val currentCycle = (1..chit.memberCount.coerceAtLeast(1)).lastOrNull {
-                ChitCalculator.cycleDate(startLocalDate, chit.cycle, it) <= LocalDate.now()
-            } ?: 1
-            val calculationCycle = (selectedCycle.toIntOrNull() ?: currentCycle).coerceIn(1, chit.memberCount.coerceAtLeast(1))
+            val chitPayments = payments.filter { it.chitId == chit.id }.sortedByDescending { it.paidAt }
+            val startLocal = Instant.ofEpochMilli(chit.startDate).atZone(ZoneId.systemDefault()).toLocalDate()
+            val interval = chit.cycle.toIntOrNull()?.coerceIn(1, 12) ?: 1
+            val currentCycle = ((java.time.temporal.ChronoUnit.MONTHS.between(startLocal, LocalDate.now()).coerceAtLeast(0) / interval) + 1)
+                .toInt().coerceIn(1, chit.memberCount.coerceAtLeast(1))
+            val selected = currentCycle
+            val perMember = if (chit.memberCount > 0) chit.actualAmount / chit.memberCount else 0.0
+            val pool = perMember * (chit.memberCount / 6)
+            val dueDate = ChitCalculator.cycleDate(startLocal, chit.cycle, selected)
             val calculation = if (roster.size == chit.memberCount && roster.isNotEmpty()) runCatching {
-                ChitCalculator.calculateCycle(BigDecimal.valueOf(chit.actualAmount), BigDecimal.valueOf(chit.interestAmount),
-                    roster.map { ChitMemberPlan(it.id, it.memberName, it.liftedInCycle) }, calculationCycle,
-                    ChitCalculator.cycleDate(startLocalDate, chit.cycle, calculationCycle))
+                ChitCalculator.calculateCycle(BigDecimal.valueOf(perMember), BigDecimal.valueOf(pool),
+                    roster.map { ChitMemberPlan(it.id, it.memberName, it.liftedInCycle) }, selected, dueDate)
             }.getOrNull() else null
-            GlassPanel(title = chit.personName, subtitle = "${chit.memberCount} members · ${chit.cycle} cycle · Started ${formatDate(chit.startDate)}") {
-                DetailLine("Actual amount", money(chit.actualAmount))
-                DetailLine("Interest", money(chit.interestAmount))
-                DetailLine("Total chit value", money(value))
+            val paid = chitPayments.sumOf { it.amount }
+            GlassPanel(title = chit.personName, subtitle = "${chit.memberCount} members · Every ${interval} month(s) · Starts ${startDateLabel(chit.startDate)}") {
+                DetailLine("Total chit amount", money(chit.actualAmount))
+                DetailLine("Chit amount per person", money(perMember))
+                DetailLine("Total interest pool", money(pool))
                 DetailLine("Contributions received", money(paid))
-                DetailLine("Outstanding", money(remaining))
-                DetailLine("Member roster", "${roster.size}/${chit.memberCount} configured")
-                OutlinedTextField(selectedCycle, { selectedCycle = it.filter(Char::isDigit) },
-                    label = { Text("Cycle to calculate (blank = current)") }, singleLine = true, modifier = Modifier.fillMaxWidth())
+                DetailLine("Remaining", money((chit.actualAmount - paid).coerceAtLeast(0.0)))
+                DetailLine("Current cycle date", dueDate.format(dateFormatter))
                 if (calculation != null) {
-                    Text("Automatic calculation · Cycle ${calculation.cycleNumber} · ${calculation.dueDate}", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
                     DetailLine("Eligible non-lifters", calculation.eligibleNonLifterCount.toString())
                     DetailLine("Interest per non-lifter", money(calculation.interestPerNonLifter.toDouble()))
                     calculation.members.forEach { row ->
-                        DetailLine(row.memberName + if (row.liftedThisCycle) " · Lifting now" else if (row.previouslyLifted) " · Already lifted" else " · Not lifted", "Due ${money(row.amountDue.toDouble())}  |  Interest ${money(row.interestShare.toDouble())}")
+                        val status = if (row.liftedThisCycle) "Lifting this cycle" else if (row.previouslyLifted) "Already lifted" else "Non-lifter"
+                        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                            Text("${row.memberName} · $status", style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold)
+                            Text("Payment ${money(row.amountDue.toDouble())} · Interest received ${money(row.interestShare.toDouble())}",
+                                style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
                     }
-                } else {
-                    Text("Add all member names and lifting cycle numbers to activate automatic calculation.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                }
-                if (chit.notes.isNotBlank()) Text(chit.notes, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                } else Text("Member roster is not configured.", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                if (chit.notes.isNotBlank()) Text(chit.notes, style = MaterialTheme.typography.bodySmall)
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     TextButton(onClick = {
                         editing = chit; name = chit.personName; members = chit.memberCount.toString()
-                        actual = chit.actualAmount.toString(); interest = chit.interestAmount.toString()
-                        cycle = chit.cycle; startDate = Instant.ofEpochMilli(chit.startDate).atZone(ZoneId.systemDefault()).toLocalDate().toString()
-                        notes = chit.notes
-                        rosterText = allMembers.filter { it.chitId == chit.id }.joinToString("\\n") { "${it.memberName},${it.liftedInCycle ?: "-"}" }
+                        totalAmount = chit.actualAmount.toString(); cycleMonths = (chit.cycle.toIntOrNull() ?: 1).toString()
+                        startDate = startLocal.format(dateFormatter); notes = chit.notes
+                        rosterText = roster.joinToString("\n") { "${it.memberName},${it.liftedInCycle ?: "-"}" }
                         showEditor = true
                     }) { Icon(Icons.Filled.Edit, null); Text("Edit") }
-                    TextButton(onClick = { paymentFor = chit; paymentAmount = ""; paymentDate = LocalDate.now().toString(); paymentNote = "" }) {
-                        Icon(Icons.Filled.Add, null); Text("Add contribution")
-                    }
+                    TextButton(onClick = {
+                        paymentFor = chit
+                        paymentAmount = perMember.toString()
+                        paymentDate = LocalDate.now().format(dateFormatter); paymentNote = ""
+                    }) { Icon(Icons.Filled.Add, null); Text("Add payment") }
                     TextButton(onClick = { deleteTarget = chit }) { Icon(Icons.Filled.Delete, null); Text("Delete") }
                 }
-                Text("Contribution history", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
-                if (chitPayments.isEmpty()) Text("No contributions recorded.", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                chitPayments.forEach { payment ->
+                Text("Payment history", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+                if (chitPayments.isEmpty()) Text("No payments recorded.", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                chitPayments.forEach { p ->
                     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                            Text(money(payment.amount), style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.tertiary)
-                            Text("${formatDate(payment.paidAt)}${if (payment.note.isBlank()) "" else " · " + payment.note}",
-                                style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Column(Modifier.weight(1f)) {
+                            Text(money(p.amount), fontWeight = FontWeight.SemiBold)
+                            Text("${startDateLabel(p.paidAt)} · ${p.note}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
-                        IconButton(onClick = { onDeletePayment(payment) }) { Icon(Icons.Filled.Delete, contentDescription = "Delete contribution") }
+                        IconButton(onClick = { onDeletePayment(p) }) { Icon(Icons.Filled.Delete, "Delete payment") }
                     }
                 }
             }
         }
     }
+
     if (showEditor) {
-        AlertDialog(
-            onDismissRequest = { showEditor = false },
-            title = { Text(if (editing == null) "Add chit" else "Edit chit") },
+        AlertDialog(onDismissRequest = { showEditor = false },
+            title = { Text(if (editing == null) "Create chit" else "Edit chit") },
             text = {
                 Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    OutlinedTextField(name, { name = it }, label = { Text("Person / member name") }, singleLine = true)
+                    OutlinedTextField(name, { name = it }, label = { Text("Chit name") }, singleLine = true, modifier = Modifier.fillMaxWidth())
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        OutlinedTextField(members, { members = it.filter(Char::isDigit) }, modifier = Modifier.weight(0.8f), label = { Text("Members") }, singleLine = true)
-                        OutlinedTextField(cycle, { cycle = it }, modifier = Modifier.weight(1.2f), label = { Text("Cycle") }, singleLine = true)
+                        OutlinedTextField(members, { members = it.filter(Char::isDigit).take(3) }, label = { Text("Total members") }, singleLine = true, modifier = Modifier.weight(1f))
+                        Box(Modifier.weight(1f)) {
+                            OutlinedButton(onClick = { expandedCycle = true }, modifier = Modifier.fillMaxWidth()) { Text("Cycle: $cycleMonths month(s)") }
+                            DropdownMenu(expanded = expandedCycle, onDismissRequest = { expandedCycle = false }) {
+                                (1..12).forEach { m -> DropdownMenuItem(text = { Text("$m month(s)") }, onClick = { cycleMonths = m.toString(); expandedCycle = false }) }
+                            }
+                        }
                     }
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        OutlinedTextField(actual, { actual = it.filter { c -> c.isDigit() || c == '.' } }, modifier = Modifier.weight(1f), label = { Text("Actual (₹)") }, singleLine = true)
-                        OutlinedTextField(interest, { interest = it.filter { c -> c.isDigit() || c == '.' } }, modifier = Modifier.weight(1f), label = { Text("Interest (₹)") }, singleLine = true)
-                    }
-                    OutlinedTextField(startDate, { startDate = it }, label = { Text("Start date (YYYY-MM-DD)") }, singleLine = true)
-                    OutlinedTextField(rosterText, { rosterText = it }, label = { Text("Members and lifting cycle (one per line: Name,1 or Name,-)") }, minLines = 4)
-                    Text("Use 1..N for the cycle in which each member lifts. Use - if the lifting cycle is not decided yet.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    OutlinedTextField(notes, { notes = it }, label = { Text("Notes (optional)") }, minLines = 2)
+                    OutlinedTextField(totalAmount, { totalAmount = amountInputFormat(it) }, label = { Text("Total chit amount (₹)") }, singleLine = true, modifier = Modifier.fillMaxWidth())
+                    Text("Per person: ${money(perPerson)}", style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold)
+                    Text("Interest pool: ${money(interestPool)}", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.tertiary)
+                    Text("Interest pool = (members ÷ 6) × amount per person. Only non-lifters share it equally.",
+                        style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    OutlinedTextField(startDate, { startDate = it }, label = { Text("Start date (DD/MM/YYYY)") }, singleLine = true, modifier = Modifier.fillMaxWidth())
+                    OutlinedTextField(rosterText, { rosterText = it }, label = { Text("Member names and lifting cycle (optional)") }, placeholder = { Text("Person 1,-\nPerson 2,1") }, minLines = 3, modifier = Modifier.fillMaxWidth())
+                    Text("One member per line: Name,cycle number. Use - if not lifted. Blank roster automatically creates Person 1, Person 2, etc.",
+                        style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    OutlinedTextField(notes, { notes = it }, label = { Text("Notes (optional)") }, minLines = 2, modifier = Modifier.fillMaxWidth())
                 }
             },
             confirmButton = {
-                TextButton(enabled = name.isNotBlank() && (members.toIntOrNull() ?: 0) > 0 &&
-                    (actual.toDoubleOrNull() ?: -1.0) >= 0.0 && (interest.toDoubleOrNull() ?: -1.0) >= 0.0 &&
-                    runCatching { LocalDate.parse(startDate) }.isSuccess &&
-                    rosterText.lines().count { it.isNotBlank() } == (members.toIntOrNull() ?: 0) &&
-                    rosterText.lines().filter { it.isNotBlank() }.all { line ->
-                        val parts = line.split(",", limit = 2)
-                        parts.size == 2 && parts[0].trim().isNotBlank() &&
-                            (parts[1].trim() == "-" || (parts[1].trim().toIntOrNull() ?: 0) in 1..(members.toIntOrNull() ?: 0))
-                    },
+                val parsedDate = runCatching { LocalDate.parse(startDate, dateFormatter) }.getOrNull()
+                val rosterLines = rosterText.lines().filter { it.isNotBlank() }
+                val rosterValid = rosterLines.isEmpty() || (rosterLines.size == count && rosterLines.all { line ->
+                    val p = line.split(",", limit = 2)
+                    p.size == 2 && p[0].trim().isNotBlank() &&
+                        (p[1].trim() == "-" || (p[1].trim().toIntOrNull() ?: 0) in 1..count)
+                })
+                TextButton(enabled = name.isNotBlank() && count > 0 && total > 0 && parsedDate != null && rosterValid,
                     onClick = {
-                        val date = LocalDate.parse(startDate).atStartOfDay(ZoneId.systemDefault()).toInstant().toEpochMilli()
-                        val roster = rosterText.lines().filter { it.isNotBlank() }.map { line ->
-                            val parts = line.split(",", limit = 2)
-                            ChitMemberEntity(chitId = editing?.id ?: 0L, memberName = parts[0].trim(),
-                                liftedInCycle = parts[1].trim().takeIf { it != "-" }?.toInt())
+                        val generated = if (rosterLines.isEmpty()) (1..count).map { "Person $it,-" } else rosterLines
+                        val roster = generated.map { line ->
+                            val p = line.split(",", limit = 2)
+                            ChitMemberEntity(chitId = editing?.id ?: 0L, memberName = p[0].trim(),
+                                liftedInCycle = p[1].trim().takeIf { it != "-" }?.toInt())
                         }
-                        onSave(ChitEntity(id = editing?.id ?: 0L, personName = name.trim(), memberCount = members.toInt(),
-                            actualAmount = actual.toDouble(), interestAmount = interest.toDouble(), cycle = cycle.trim(),
-                            startDate = date, notes = notes.trim()), roster)
+                        val millis = parsedDate!!.atStartOfDay(ZoneId.systemDefault()).toInstant().toEpochMilli()
+                        onSave(ChitEntity(id = editing?.id ?: 0L, personName = name.trim(), memberCount = count,
+                            actualAmount = total, interestAmount = interestPool, cycle = cycleMonths, startDate = millis, notes = notes.trim()), roster)
                         showEditor = false
                     }) { Text("Save chit") }
             },
-            dismissButton = { TextButton(onClick = { showEditor = false }) { Text("Cancel") } }
-        )
+            dismissButton = { TextButton(onClick = { showEditor = false }) { Text("Cancel") } })
     }
+
     paymentFor?.let { chit ->
-        AlertDialog(
-            onDismissRequest = { paymentFor = null },
-            title = { Text("Add contribution · ${chit.personName}") },
+        AlertDialog(onDismissRequest = { paymentFor = null }, title = { Text("Record payment") },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        OutlinedTextField(paymentAmount, { paymentAmount = it.filter { c -> c.isDigit() || c == '.' } }, modifier = Modifier.weight(1f), label = { Text("Amount (₹)") }, singleLine = true)
-                        OutlinedTextField(paymentDate, { paymentDate = it }, modifier = Modifier.weight(1.2f), label = { Text("Payment date") }, singleLine = true)
-                    }
-                    OutlinedTextField(paymentNote, { paymentNote = it }, label = { Text("Note (optional)") }, singleLine = true)
+                    OutlinedTextField(paymentAmount, { paymentAmount = amountInputFormat(it) }, label = { Text("Amount (₹)") }, singleLine = true, modifier = Modifier.fillMaxWidth())
+                    OutlinedTextField(paymentDate, { paymentDate = it }, label = { Text("Payment date (DD/MM/YYYY)") }, singleLine = true, modifier = Modifier.fillMaxWidth())
+                    OutlinedTextField(paymentNote, { paymentNote = it }, label = { Text("Note (optional)") }, singleLine = true, modifier = Modifier.fillMaxWidth())
                 }
             },
             confirmButton = {
-                TextButton(enabled = (paymentAmount.toDoubleOrNull() ?: 0.0) > 0.0 && runCatching { LocalDate.parse(paymentDate) }.isSuccess,
-                    onClick = {
-                        val date = LocalDate.parse(paymentDate).atStartOfDay(ZoneId.systemDefault()).toInstant().toEpochMilli()
-                        onAddPayment(ChitPaymentEntity(chitId = chit.id, amount = paymentAmount.toDouble(), paidAt = date, note = paymentNote.trim()))
-                        paymentFor = null
-                    }) { Text("Save contribution") }
-            },
-            dismissButton = { TextButton(onClick = { paymentFor = null }) { Text("Cancel") } }
-        )
+                val parsed = runCatching { LocalDate.parse(paymentDate, dateFormatter) }.getOrNull()
+                TextButton(enabled = (parseAmount(paymentAmount) ?: 0.0) > 0.0 && parsed != null, onClick = {
+                    val millis = parsed!!.atStartOfDay(ZoneId.systemDefault()).toInstant().toEpochMilli()
+                    onAddPayment(ChitPaymentEntity(chitId = chit.id, amount = parseAmount(paymentAmount)!!, paidAt = millis, note = paymentNote.trim()))
+                    paymentFor = null
+                }) { Text("Save payment") }
+            }, dismissButton = { TextButton(onClick = { paymentFor = null }) { Text("Cancel") } })
     }
     deleteTarget?.let { chit ->
-        AlertDialog(onDismissRequest = { deleteTarget = null },
-            title = { Text("Delete chit record?") },
-            text = { Text("Delete ${chit.personName} and its contribution history?") },
+        AlertDialog(onDismissRequest = { deleteTarget = null }, title = { Text("Delete chit?") },
+            text = { Text("Delete ${chit.personName} and its payment history?") },
             confirmButton = { TextButton(onClick = { onDelete(chit); deleteTarget = null }) { Text("Delete") } },
             dismissButton = { TextButton(onClick = { deleteTarget = null }) { Text("Cancel") } })
     }
 }
+
+private fun startDateLabel(millis: Long): String =
+    Instant.ofEpochMilli(millis).atZone(ZoneId.systemDefault()).toLocalDate()
+        .format(java.time.format.DateTimeFormatter.ofPattern("dd/MM/yyyy"))
 
 private fun loanScreenMoney(value: Double): String {
     val symbols = DecimalFormatSymbols(Locale("en", "IN")).apply {
