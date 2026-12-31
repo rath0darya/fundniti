@@ -51,8 +51,7 @@ jobs:
           echo "$KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/pranika-release.jks"
           test -s "$RUNNER_TEMP/pranika-release.jks"
 
-      - name: Build signed release APK
-        if: ${{ env.HAS_RELEASE_KEY == 'true' }}
+      - name: Build optimized release APK
         env:
           PRANIKA_KEYSTORE_PATH: ${{ runner.temp }}/pranika-release.jks
           PRANIKA_KEYSTORE_PASSWORD: ${{ secrets.PRANIKA_KEYSTORE_PASSWORD }}
@@ -67,12 +66,11 @@ jobs:
           set -euo pipefail
           version_name="$(grep -o 'versionName = "[^"]*"' app/build.gradle.kts | cut -d '"' -f 2 | head -n 1)"
           test -n "$version_name"
+          APK="app/build/outputs/apk/release/app-release.apk"
           if [[ "$HAS_RELEASE_KEY" == "true" ]]; then
-            APK="app/build/outputs/apk/release/app-release.apk"
             suffix="RELEASE"
           else
-            APK="app/build/outputs/apk/debug/app-debug.apk"
-            suffix="DEBUG"
+            suffix="RELEASE-DEBUG-SIGNED"
           fi
           test -s "$APK"
           APKSIGNER="$ANDROID_HOME/build-tools/$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -n 1)/apksigner"
@@ -108,9 +106,9 @@ jobs:
             - Build: ${{ steps.package.outputs.suffix }}
             - UI: Premium dark glassmorphism
 
-            If this is a DEBUG build, configure the PRANIKA_KEYSTORE_BASE64,
+            A RELEASE-DEBUG-SIGNED APK uses the temporary Android debug signing key and is for testing only. Configure the PRANIKA_KEYSTORE_BASE64,
             PRANIKA_KEYSTORE_PASSWORD, PRANIKA_KEY_ALIAS and PRANIKA_KEY_PASSWORD
-            repository secrets to publish a persistently signed release build.
+            repository secrets for a persistently signed release APK.
           files: ${{ steps.package.outputs.apk }}
           generate_release_notes: true
         env:

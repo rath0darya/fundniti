@@ -1192,10 +1192,10 @@ private fun LoanDetailsDialog(
                 }
                 Column(
                     Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 18.dp, vertical = 16.dp),
-                    verticalArrangement = Arrangement.spacedBy(14.dp)
+                    verticalArrangement = Arrangement.spacedBy(16.dp)
                 ) {
                     Card(shape = RoundedCornerShape(26.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primary) , elevation = CardDefaults.cardElevation(defaultElevation = 6.dp)) {
-                        Column(Modifier.fillMaxWidth().padding(22.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
+                        Column(Modifier.fillMaxWidth().padding(24.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
                             Text("CURRENT AMOUNT DUE", style = MaterialTheme.typography.labelMedium,
                                 color = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.78f), fontWeight = FontWeight.Bold)
                             Text(money(combinedOutstanding), style = MaterialTheme.typography.headlineMedium,
@@ -1204,7 +1204,7 @@ private fun LoanDetailsDialog(
                                 style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.86f))
                         }
                     }
-                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         ReportMetric("Combined principal", money(combinedPrincipal), Modifier.weight(1f))
                         ReportMetric("Accrued interest", money(combinedInterest), Modifier.weight(1f))
                     }
@@ -1213,7 +1213,7 @@ private fun LoanDetailsDialog(
                         shape = RoundedCornerShape(22.dp),
                         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer)
                      , elevation = CardDefaults.cardElevation(defaultElevation = 6.dp)) {
-                        Column(Modifier.fillMaxWidth().padding(18.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                        Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
                             Text("TOTAL AMOUNT  ·  PRINCIPAL + INTEREST", style = MaterialTheme.typography.labelMedium,
                                 fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onPrimaryContainer)
                             Text(money(totalAmount), style = MaterialTheme.typography.headlineSmall,
@@ -1372,10 +1372,10 @@ private fun DashboardScreen(
     val heroDecoration = Color(0xFF8ABFFF).copy(alpha = 0.13f)
     LazyColumn(modifier.fillMaxSize().padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
         item {
-            Column(Modifier.padding(top = 10.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+            Column(Modifier.padding(top = 8.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
                 Text("Good to see you", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
                 Text("Your finances, at a glance", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
-                Text("A calm, clear view of every loan and repayment.", style = MaterialTheme.typography.bodyMedium,
+                Text("A clear view of your financial activity.", style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
@@ -1461,14 +1461,24 @@ private fun DashboardScreen(
         }
         item {
             Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                Text("Recent activity · Loans", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
-                Text("Tap a record to open its complete statement.", style = MaterialTheme.typography.bodySmall,
+                Text("Recent activity", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+                Text("Recent loans and repayments across your records.", style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
         if (loans.isEmpty()) item { EmptyState("Your first loan starts here", "Tap the + button to add a clear, private record.") }
         items(loans.take(5), key = { it.id }) {
             loan -> LoanCard(loan, balance(loan), payments.filter { it.loanId == loan.id }.sumOf { it.amount }, {}, null, null, { onViewDetails(loan) }, compact = true)
+        }
+        item { Text("Recent repayments", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold) }
+        if (payments.isEmpty()) item { Text("No repayments recorded yet.", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+        items(payments.sortedByDescending { it.paidAt }.take(5), key = { "recent-payment-${it.id}" }) { payment ->
+            val relatedLoan = loans.firstOrNull { it.id == payment.loanId }
+            GlassPanel(money(payment.amount), "${formatDate(payment.paidAt)} · ${payment.paymentMethod}") {
+                DetailLine("Person", relatedLoan?.let { listOf(it.personName, it.personName2, it.personName3).filter(String::isNotBlank).joinToString(" · ") } ?: "Loan record")
+                if (payment.referenceNumber.isNotBlank()) DetailLine("Reference", payment.referenceNumber)
+                if (payment.note.isNotBlank()) Text(payment.note, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
         }
         item { androidx.compose.material3.OutlinedButton(onClick = onViewLoans, modifier = Modifier.fillMaxWidth()) { Text("View all loan records") } }
         item { Text("Repayments settle accrued interest first; future interest uses the remaining principal.",

@@ -14,7 +14,7 @@ android {
         minSdk = 26
         targetSdk = 35
         versionCode = 8
-        versionName = "1.4.2"
+        versionName = "1.5.0"
     }
 
     compileOptions {
@@ -23,19 +23,28 @@ android {
     }
     kotlinOptions { jvmTarget = "17" }
 
+    val releaseStorePath = System.getenv("PRANIKA_KEYSTORE_PATH")
+    val releaseStorePassword = System.getenv("PRANIKA_KEYSTORE_PASSWORD")
+    val releaseKeyAlias = System.getenv("PRANIKA_KEY_ALIAS")
+    val releaseKeyPassword = System.getenv("PRANIKA_KEY_PASSWORD")
+    val hasPersistentReleaseKey = !releaseStorePath.isNullOrBlank() &&
+        !releaseStorePassword.isNullOrBlank() && !releaseKeyAlias.isNullOrBlank() &&
+        !releaseKeyPassword.isNullOrBlank() && file(releaseStorePath).isFile
+
     signingConfigs {
         create("release") {
-            val keystorePath = System.getenv("PRANIKA_KEYSTORE_PATH") ?: "missing-release.keystore"
-            storeFile = file(keystorePath)
-            storePassword = System.getenv("PRANIKA_KEYSTORE_PASSWORD") ?: ""
-            keyAlias = System.getenv("PRANIKA_KEY_ALIAS") ?: ""
-            keyPassword = System.getenv("PRANIKA_KEY_PASSWORD") ?: ""
+            if (hasPersistentReleaseKey) {
+                storeFile = file(releaseStorePath!!)
+                storePassword = releaseStorePassword!!
+                keyAlias = releaseKeyAlias!!
+                keyPassword = releaseKeyPassword!!
+            }
         }
     }
 
     buildTypes {
         getByName("release") {
-            signingConfig = signingConfigs.getByName("release")
+            signingConfig = if (hasPersistentReleaseKey) signingConfigs.getByName("release") else signingConfigs.getByName("debug")
             // Legitimate release optimization: remove unused code/resources and improve runtime efficiency.
             // This does not bypass Android or Google Play security checks.
             isMinifyEnabled = true

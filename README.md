@@ -8,7 +8,7 @@ An elegant, offline-first Android loan ledger for money lent, money borrowed, an
 
 [**Browse the responsive HTML/CSS landing page ↗**](docs/index.html)
 
-[**Download latest release**](https://github.com/rath0darya/pranika/releases/latest) · [**View build status**](https://github.com/rath0darya/pranika/actions) · [**Browse source**](https://github.com/rath0darya/pranika)
+[**Download latest release**](https://github.com/rath0darya/fundniti/releases/latest) · [**View build status**](https://github.com/rath0darya/fundniti/actions) · [**Browse source**](https://github.com/rath0darya/fundniti)
 
 </div>
 
@@ -24,7 +24,9 @@ An elegant, offline-first Android loan ledger for money lent, money borrowed, an
 
 ## ✨ Features
 
-- **People & loans** — Track multiple people, loan direction, principal, monthly rate, dates, and notes.
+- **People & loans** — Track multiple people, loan direction, principal, monthly rate, dates, repayments and notes.
+- **Chits ledger** — Keep multiple chit records per person, member counts, actual amount, interest, cycle, start date and contribution history.
+- **Paddy ledger** — Track seasons, lots, harvest weight, cutting, storage, value and payments.
 - **Interest calculation** — Fixed monthly simple interest with daily proration for partial monthly periods.
 - **Repayment ledger** — Keep payment dates, methods, transaction references, and notes together.
 - **Balances & insights** — Review paid amounts, outstanding balances, portfolio totals, and monthly comparisons.
@@ -33,7 +35,7 @@ An elegant, offline-first Android loan ledger for money lent, money borrowed, an
 
 ## 🎨 Appearance
 
-- **System, Light, and Dark** modes.
+- **Premium dark appearance** with four typography sizes, an 8-point spacing rhythm, electric-blue and violet ambient lighting, and layered translucent cards.
 - A deep charcoal canvas, electric-blue and violet ambient light, layered glass cards, translucent borders, and restrained shadows create a premium financial workspace.
 - Android dynamic colours are intentionally disabled for a consistent ledger palette.
 - Native Jetpack Compose and Material 3 interface.
@@ -58,7 +60,7 @@ Pranika uses **reducing-principal simple interest**. Interest is not compounded.
 - Each backup run replaces the existing snapshot with the latest complete database state; it does not append to old data.
 - New backups include a SHA-256 integrity checksum. Pranika verifies it before restoring and continues to accept older backups without a checksum.
 - On a fresh installation, Pranika asks whether to load the automatic snapshot when the database is empty and a readable backup is present.
-- Every loan, repayment, and paddy add, edit, or delete refreshes the same snapshot, including when the last record is deleted.
+- Every loan, repayment, and paddy add, edit, or delete refreshes the same portable snapshot. Chits are stored in a dedicated Room database.
 - Open **Backup → Save portable backup to Drive / files** to pick Google Drive or another Android file provider. This portable JSON can be restored on another installation.
 - Open **Backup → Back up all data now** to write a fresh snapshot immediately.
 - Manual `.lendora` exports use AES-GCM encryption with Android Keystore and are generally tied to the original installation/device key. Use the portable JSON export for Drive or moving to another installation.
@@ -67,8 +69,8 @@ Pranika uses **reducing-principal simple interest**. Interest is not compounded.
 
 ## 🛠️ Download or build
 
-- **Install the APK:** [Get the latest Pranika release](https://github.com/rath0darya/pranika/releases/latest)
-- **Build status:** [Latest GitHub Actions runs](https://github.com/rath0darya/pranika/actions)
+- **Install the APK:** [Get the latest Pranika release](https://github.com/rath0darya/fundniti/releases/latest)
+- **Build status:** [Latest GitHub Actions runs](https://github.com/rath0darya/fundniti/actions)
 - Each successful main branch build publishes a versioned APK in GitHub Releases.
 - **Build from source:** Open the repository in Android Studio with JDK 17 and the Android SDK required by the project, sync Gradle, then run on a device or emulator.
 
@@ -84,7 +86,7 @@ Pranika uses **reducing-principal simple interest**. Interest is not compounded.
 
 - **App name:** Pranika
 - **Application ID:** `com.pranika`
-- **Current version:** `1.4.2`
+- **Current version:** `1.5.0`
 - **Data storage:** On-device Room database
 - **Upgrade note:** `com.pranika` installs as a separate Android app from earlier `com.rath0darya.loanmanager` builds. Keep the automatic `Pranika-Data.json` snapshot and restore it in the new app; encrypted `.lendora` exports are tied to the installation key.
 - **Network backend:** None required
