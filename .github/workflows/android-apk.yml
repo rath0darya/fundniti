@@ -20,7 +20,7 @@ jobs:
   build:
     runs-on: ubuntu-latest
     env:
-      HAS_RELEASE_KEY: ${{ secrets.PRANIKA_KEYSTORE_BASE64 != '' }}
+      HAS_RELEASE_KEY: ${{ secrets.PRANIKA_KEYSTORE_BASE64 != '' && secrets.PRANIKA_KEYSTORE_PASSWORD != '' && secrets.PRANIKA_KEY_ALIAS != '' && secrets.PRANIKA_KEY_PASSWORD != '' }}
     steps:
       - name: Check out source
         uses: actions/checkout@v4
@@ -89,7 +89,7 @@ jobs:
       - name: Verify CRUD persistence and install release APK on Android
         uses: reactivecircus/android-emulator-runner@v2
         with:
-          api-level: 35
+          api-level: 34
           arch: x86_64
           profile: pixel_2
           script: |
