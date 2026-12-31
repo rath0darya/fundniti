@@ -3893,7 +3893,7 @@ private fun ChitsScreen(
     var paymentDate by remember { mutableStateOf(LocalDate.now().toString()) }
     var paymentNote by remember { mutableStateOf("") }
     var rosterText by remember { mutableStateOf("") }
-    var selectedCycle by remember { mutableStateOf("1") }
+    var selectedCycle by remember { mutableStateOf("") }
     val totalValue = chits.sumOf { it.actualAmount + it.interestAmount }
     val totalPaid = payments.sumOf { it.amount }
     val outstanding = (totalValue - totalPaid).coerceAtLeast(0.0)
@@ -3924,11 +3924,15 @@ private fun ChitsScreen(
             val value = chit.actualAmount + chit.interestAmount
             val remaining = (value - paid).coerceAtLeast(0.0)
             val roster = allMembers.filter { it.chitId == chit.id }
-            val calculationCycle = (selectedCycle.toIntOrNull() ?: 1).coerceIn(1, chit.memberCount.coerceAtLeast(1))
+            val startLocalDate = Instant.ofEpochMilli(chit.startDate).atZone(ZoneId.systemDefault()).toLocalDate()
+            val currentCycle = (1..chit.memberCount.coerceAtLeast(1)).lastOrNull {
+                ChitCalculator.cycleDate(startLocalDate, chit.cycle, it) <= LocalDate.now()
+            } ?: 1
+            val calculationCycle = (selectedCycle.toIntOrNull() ?: currentCycle).coerceIn(1, chit.memberCount.coerceAtLeast(1))
             val calculation = if (roster.size == chit.memberCount && roster.isNotEmpty()) runCatching {
                 ChitCalculator.calculateCycle(BigDecimal.valueOf(chit.actualAmount), BigDecimal.valueOf(chit.interestAmount),
                     roster.map { ChitMemberPlan(it.id, it.memberName, it.liftedInCycle) }, calculationCycle,
-                    ChitCalculator.cycleDate(Instant.ofEpochMilli(chit.startDate).atZone(ZoneId.systemDefault()).toLocalDate(), chit.cycle, calculationCycle))
+                    ChitCalculator.cycleDate(startLocalDate, chit.cycle, calculationCycle))
             }.getOrNull() else null
             GlassPanel(title = chit.personName, subtitle = "${chit.memberCount} members · ${chit.cycle} cycle · Started ${formatDate(chit.startDate)}") {
                 DetailLine("Actual amount", money(chit.actualAmount))
@@ -3938,7 +3942,7 @@ private fun ChitsScreen(
                 DetailLine("Outstanding", money(remaining))
                 DetailLine("Member roster", "${roster.size}/${chit.memberCount} configured")
                 OutlinedTextField(selectedCycle, { selectedCycle = it.filter(Char::isDigit) },
-                    label = { Text("Calculation cycle (1–${chit.memberCount})") }, singleLine = true, modifier = Modifier.fillMaxWidth())
+                    label = { Text("Cycle to calculate (blank = current)") }, singleLine = true, modifier = Modifier.fillMaxWidth())
                 if (calculation != null) {
                     Text("Automatic calculation · Cycle ${calculation.cycleNumber} · ${calculation.dueDate}", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
                     DetailLine("Eligible non-lifters", calculation.eligibleNonLifterCount.toString())
