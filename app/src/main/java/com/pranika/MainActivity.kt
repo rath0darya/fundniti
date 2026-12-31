@@ -1351,7 +1351,6 @@ private fun DetailLine(label: String, value: String) {
     }
 }
 @Composable
-@Composable
 private fun DashboardScreen(
     modifier: Modifier, loans: List<LoanEntity>, outstanding: Double, principal: Double,
     paid: Double, monthlyInterest: Double, balance: (LoanEntity) -> Double, onViewLoans: () -> Unit,
