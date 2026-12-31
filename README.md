@@ -85,7 +85,7 @@ Pranika uses **reducing-principal simple interest**. Interest is not compounded.
 
 - **App name:** Pranika
 - **Application ID:** `com.pranika`
-- **Current version:** `1.10.0`
+- **Current version:** `1.10.1`
 - **Data storage:** On-device Room database
 - **Upgrade note:** `com.pranika` installs as a separate Android app from earlier `com.rath0darya.loanmanager` builds. Keep the automatic `Pranika-Data.json` snapshot and restore it in the new app; encrypted `.lendora` exports are tied to the installation key.
 - **Network backend:** None required
@@ -109,10 +109,12 @@ Pranika uses **reducing-principal simple interest**. Interest is not compounded.
 - APK builds automatically from updates pushed to `main`; pull-request build triggers are disabled.
 
 
-## Pranika 1.10.0 — Chit ledger
+## Pranika 1.10.1 — Chit ledger
 
 - Chit cycle interval is selectable from 1 to 12 months; future cycle dates are calculated from the start date.
 - Total chit amount and member count derive the contribution per member. The interest pool follows one per-member contribution for each six members and is shared equally by eligible non-lifters.
 - Current-cycle and previously lifted members pay the full per-member amount; non-lifters pay the per-member amount less their interest share.
 - Member names are optional; blank rosters are generated as Person 1, Person 2, and so on. Lifting cycle assignments can be edited.
 - Existing chit records can be edited, with their contribution history retained. Indian currency grouping and amount-in-words labels are used in the chit ledger.
+
+- Cycle selection uses the actual calculated due dates, including month-end dates such as January 31 → February 28/29.
