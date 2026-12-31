@@ -12,6 +12,13 @@ class ChitCalculatorTest {
         ChitMemberPlan(5, "E", 5), ChitMemberPlan(6, "F", 6)
     )
 
+    @Test fun unsetLiftingCyclesAutomaticallyFollowPersonOrder() {
+        assertEquals(1, ChitCalculator.effectiveLiftCycle(null, 0))
+        assertEquals(4, ChitCalculator.effectiveLiftCycle(null, 3))
+        assertEquals(5, ChitCalculator.effectiveLiftCycle(null, 4))
+        assertEquals(2, ChitCalculator.effectiveLiftCycle(2, 4))
+    }
+
     @Test fun eligibleRecipientsDecreaseAfterEachLiftingCycle() {
         val first = ChitCalculator.calculateCycle(BigDecimal("50000"), BigDecimal("50000"), sixMembers, 1, LocalDate.of(2026, 12, 24))
         assertEquals(5, first.eligibleNonLifterCount)

@@ -32,6 +32,12 @@ data class ChitCycleCalculation(
 object ChitCalculator {
     private val ZERO = BigDecimal.ZERO.setScale(2)
 
+    /** Null means automatic sequence: Person 1 lifts in cycle 1, Person 2 in cycle 2, etc. */
+    fun effectiveLiftCycle(savedLiftCycle: Int?, zeroBasedMemberIndex: Int): Int {
+        require(zeroBasedMemberIndex >= 0) { "Member index cannot be negative." }
+        return savedLiftCycle ?: (zeroBasedMemberIndex + 1)
+    }
+
     fun calculateCycle(
         actualAmount: BigDecimal,
         totalInterest: BigDecimal,

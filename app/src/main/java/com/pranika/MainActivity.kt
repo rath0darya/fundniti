@@ -3958,7 +3958,7 @@ private fun ChitsScreen(
                         BigDecimal.valueOf(perMember), BigDecimal.valueOf(pool),
                         roster.mapIndexed { index, member ->
                             ChitMemberPlan(if (member.id == 0L) (index + 1).toLong() else member.id,
-                                member.memberName, member.liftedInCycle)
+                                member.memberName, ChitCalculator.effectiveLiftCycle(member.liftedInCycle, index))
                         }, cycleNumber, cycleDate
                     )
                 }.getOrNull()
@@ -3976,18 +3976,16 @@ private fun ChitsScreen(
                 DetailLine("Remaining", money((chit.actualAmount - paid).coerceAtLeast(0.0)))
 
                 Text("Member names", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
-                roster.forEach { member ->
+                roster.forEachIndexed { memberIndex, member ->
                     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                         Column(Modifier.weight(1f)) {
                             Text(member.memberName, fontWeight = FontWeight.Medium)
-                            val liftDate = member.liftedInCycle?.let {
-                                ChitCalculator.cycleDate(startLocal, chit.cycle, it)
-                            }
+                            val assignedLiftCycle = ChitCalculator.effectiveLiftCycle(member.liftedInCycle, memberIndex)
+                            val liftDate = ChitCalculator.cycleDate(startLocal, chit.cycle, assignedLiftCycle)
                             val liftStatus = when {
-                                member.liftedInCycle == null -> "Not lifted"
-                                liftDate!!.isBefore(today) -> "Lifted · Cycle " + member.liftedInCycle
-                                liftDate.isEqual(today) -> "Lifts today · Cycle " + member.liftedInCycle
-                                else -> "Scheduled · Cycle " + member.liftedInCycle
+                                liftDate.isBefore(today) -> "Lifted · Cycle " + assignedLiftCycle
+                                liftDate.isEqual(today) -> "Lifts today · Cycle " + assignedLiftCycle
+                                else -> "Scheduled · Cycle " + assignedLiftCycle
                             }
                             Text(liftStatus, style = MaterialTheme.typography.labelSmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -4131,10 +4129,14 @@ private fun ChitsScreen(
                     OutlinedTextField(memberName, { memberName = it }, label = { Text("Member name") }, singleLine = true, modifier = Modifier.fillMaxWidth())
                     Box {
                         OutlinedButton(onClick = { liftMenuExpanded = true }, modifier = Modifier.fillMaxWidth()) {
-                            Text(memberLiftCycle?.let { "Lifted in cycle " + it } ?: "Not lifted yet")
+                            Text(memberLiftCycle?.let { "Lifted in cycle " + it }
+                                ?: "Automatic · Person " + (allMembers.filter { it.chitId == chit.id }.sortedBy { it.id }.indexOfFirst { it.id == member.id } + 1))
                         }
                         DropdownMenu(expanded = liftMenuExpanded, onDismissRequest = { liftMenuExpanded = false }) {
-                            DropdownMenuItem(text = { Text("Not lifted yet") }, onClick = { memberLiftCycle = null; liftMenuExpanded = false })
+                            DropdownMenuItem(
+                                text = { Text("Automatic · Person " + (allMembers.filter { it.chitId == chit.id }.sortedBy { it.id }.indexOfFirst { it.id == member.id } + 1)) },
+                                onClick = { memberLiftCycle = null; liftMenuExpanded = false }
+                            )
                             (1..chit.memberCount).forEach { cycle ->
                                 DropdownMenuItem(text = { Text("Lifted in cycle " + cycle) }, onClick = { memberLiftCycle = cycle; liftMenuExpanded = false })
                             }
