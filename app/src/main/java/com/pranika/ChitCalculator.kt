@@ -48,10 +48,12 @@ object ChitCalculator {
         require(members.all { it.liftedInCycle == null || it.liftedInCycle in 1..members.size }) {
             "A lifting cycle must be between 1 and the member count."
         }
+        val normalizedActual = actualAmount.setScale(2, RoundingMode.HALF_UP)
+        val normalizedInterest = totalInterest.setScale(2, RoundingMode.HALF_UP)
         val eligible = members.count { it.liftedInCycle == null || it.liftedInCycle > cycleNumber }
-        val share = if (eligible == 0) ZERO else totalInterest
+        val share = if (eligible == 0) ZERO else normalizedInterest
             .divide(BigDecimal(eligible), 2, RoundingMode.DOWN)
-        var remainder = if (eligible == 0) ZERO else totalInterest.subtract(share.multiply(BigDecimal(eligible)))
+        var remainder = if (eligible == 0) ZERO else normalizedInterest.subtract(share.multiply(BigDecimal(eligible)))
         val rows = members.map { member ->
             val liftedNow = member.liftedInCycle == cycleNumber
             val liftedBefore = member.liftedInCycle != null && member.liftedInCycle < cycleNumber
@@ -61,7 +63,7 @@ object ChitCalculator {
                 remainder = remainder.subtract(extraPaisa)
                 share.add(extraPaisa)
             } else ZERO
-            val due = if (isEligible) actualAmount.subtract(memberShare) else actualAmount
+            val due = if (isEligible) normalizedActual.subtract(memberShare) else normalizedActual
             ChitMemberCycleAmount(member.memberId, member.name, liftedNow, liftedBefore, memberShare, due)
         }
         return ChitCycleCalculation(cycleNumber, dueDate, totalInterest, eligible, share, rows)
