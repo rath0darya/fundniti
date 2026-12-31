@@ -85,7 +85,7 @@ Pranika uses **reducing-principal simple interest**. Interest is not compounded.
 
 - **App name:** Pranika
 - **Application ID:** `com.pranika`
-- **Current version:** `1.10.1`
+- **Current version:** `1.11.0`
 - **Data storage:** On-device Room database
 - **Upgrade note:** `com.pranika` installs as a separate Android app from earlier `com.rath0darya.loanmanager` builds. Keep the automatic `Pranika-Data.json` snapshot and restore it in the new app; encrypted `.lendora` exports are tied to the installation key.
 - **Network backend:** None required
@@ -109,7 +109,7 @@ Pranika uses **reducing-principal simple interest**. Interest is not compounded.
 - APK builds automatically from updates pushed to `main`; pull-request build triggers are disabled.
 
 
-## Pranika 1.10.1 — Chit ledger
+## Pranika 1.11.0 — Chit ledger
 
 - Chit cycle interval is selectable from 1 to 12 months; future cycle dates are calculated from the start date.
 - Total chit amount and member count derive the contribution per member. The interest pool follows one per-member contribution for each six members and is shared equally by eligible non-lifters.
@@ -118,3 +118,11 @@ Pranika uses **reducing-principal simple interest**. Interest is not compounded.
 - Existing chit records can be edited, with their contribution history retained. Indian currency grouping and amount-in-words labels are used in the chit ledger.
 
 - Cycle selection uses the actual calculated due dates, including month-end dates such as January 31 → February 28/29.
+
+
+## Pranika 1.11.0 — Member-wise chit schedule
+
+- Chit creation no longer asks for individual member names or lifting cycles. It creates Person 1, Person 2, etc. automatically.
+- Members can be renamed individually after creation; each member's lifting cycle is managed from that member's edit action.
+- The full schedule is displayed as a horizontally scrollable table: cycle dates are rows and each member has a Net Payment column.
+- Every cycle date is generated from the start date and selected 1–12 month interval using the backend date calculation. Lifting members receive no interest in their lifting cycle or later cycles; only members not yet lifted share the cycle interest pool equally.
