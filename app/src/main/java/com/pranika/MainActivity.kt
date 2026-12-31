@@ -203,6 +203,7 @@ private fun PranikaApp() {
     val chitDao = chitDatabase.chitDao()
     val chits by chitDao.observeChits().collectAsState(initial = emptyList())
     val chitPayments by chitDao.observePayments().collectAsState(initial = emptyList())
+    val chitMembers by chitDao.observeMembers().collectAsState(initial = emptyList())
     val scope = rememberCoroutineScope()
     var page by rememberSaveable { mutableStateOf(AppPage.Home) }
     var showExitConfirmation by remember { mutableStateOf(false) }
@@ -421,8 +422,13 @@ private fun PranikaApp() {
                     modifier = Modifier.padding(padding),
                     chits = chits,
                     payments = chitPayments,
-                    onSave = { chit -> scope.launch { if (chit.id == 0L) chitDao.addChit(chit) else chitDao.updateChit(chit) } },
-                    onDelete = { chit -> scope.launch { chitDao.deletePaymentsForChit(chit.id); chitDao.deleteChit(chit.id) } },
+                    allMembers = chitMembers,
+                    onSave = { chit, roster -> scope.launch {
+                        val chitId = if (chit.id == 0L) chitDao.addChit(chit) else { chitDao.updateChit(chit); chit.id }
+                        chitDao.deleteMembersForChit(chitId)
+                        if (roster.isNotEmpty()) chitDao.addMembers(roster.map { it.copy(id = 0L, chitId = chitId) })
+                    } },
+                    onDelete = { chit -> scope.launch { chitDao.deletePaymentsForChit(chit.id); chitDao.deleteMembersForChit(chit.id); chitDao.deleteChit(chit.id) } },
                     onAddPayment = { payment -> scope.launch { chitDao.addPayment(payment) } },
                     onDeletePayment = { payment -> scope.launch { chitDao.deletePayment(payment.id) } }
                 )
@@ -3866,7 +3872,8 @@ private fun ChitsScreen(
     modifier: Modifier,
     chits: List<ChitEntity>,
     payments: List<ChitPaymentEntity>,
-    onSave: (ChitEntity) -> Unit,
+    allMembers: List<ChitMemberEntity>,
+    onSave: (ChitEntity, List<ChitMemberEntity>) -> Unit,
     onDelete: (ChitEntity) -> Unit,
     onAddPayment: (ChitPaymentEntity) -> Unit,
     onDeletePayment: (ChitPaymentEntity) -> Unit
@@ -3885,6 +3892,8 @@ private fun ChitsScreen(
     var paymentAmount by remember { mutableStateOf("") }
     var paymentDate by remember { mutableStateOf(LocalDate.now().toString()) }
     var paymentNote by remember { mutableStateOf("") }
+    var rosterText by remember { mutableStateOf("") }
+    var selectedCycle by remember { mutableStateOf("") }
     val totalValue = chits.sumOf { it.actualAmount + it.interestAmount }
     val totalPaid = payments.sumOf { it.amount }
     val outstanding = (totalValue - totalPaid).coerceAtLeast(0.0)
@@ -3906,7 +3915,7 @@ private fun ChitsScreen(
         OutlinedButton(onClick = {
             editing = null
             name = ""; members = "1"; actual = ""; interest = ""; cycle = "Monthly"
-            startDate = LocalDate.now().toString(); notes = ""; showEditor = true
+            startDate = LocalDate.now().toString(); notes = ""; rosterText = ""; showEditor = true
         }, modifier = Modifier.fillMaxWidth()) { Icon(Icons.Filled.Add, null); Spacer(Modifier.width(8.dp)); Text("Add chit record") }
         if (chits.isEmpty()) EmptyState("No chit records yet", "Add a chit to track its actual amount, interest, members and contribution history.")
         chits.forEach { chit ->
@@ -3914,19 +3923,45 @@ private fun ChitsScreen(
             val paid = chitPayments.sumOf { it.amount }
             val value = chit.actualAmount + chit.interestAmount
             val remaining = (value - paid).coerceAtLeast(0.0)
+            val roster = allMembers.filter { it.chitId == chit.id }
+            val startLocalDate = Instant.ofEpochMilli(chit.startDate).atZone(ZoneId.systemDefault()).toLocalDate()
+            val currentCycle = (1..chit.memberCount.coerceAtLeast(1)).lastOrNull {
+                ChitCalculator.cycleDate(startLocalDate, chit.cycle, it) <= LocalDate.now()
+            } ?: 1
+            val calculationCycle = (selectedCycle.toIntOrNull() ?: currentCycle).coerceIn(1, chit.memberCount.coerceAtLeast(1))
+            val calculation = if (roster.size == chit.memberCount && roster.isNotEmpty()) runCatching {
+                ChitCalculator.calculateCycle(BigDecimal.valueOf(chit.actualAmount), BigDecimal.valueOf(chit.interestAmount),
+                    roster.map { ChitMemberPlan(it.id, it.memberName, it.liftedInCycle) }, calculationCycle,
+                    ChitCalculator.cycleDate(startLocalDate, chit.cycle, calculationCycle))
+            }.getOrNull() else null
             GlassPanel(title = chit.personName, subtitle = "${chit.memberCount} members · ${chit.cycle} cycle · Started ${formatDate(chit.startDate)}") {
                 DetailLine("Actual amount", money(chit.actualAmount))
                 DetailLine("Interest", money(chit.interestAmount))
                 DetailLine("Total chit value", money(value))
                 DetailLine("Contributions received", money(paid))
                 DetailLine("Outstanding", money(remaining))
+                DetailLine("Member roster", "${roster.size}/${chit.memberCount} configured")
+                OutlinedTextField(selectedCycle, { selectedCycle = it.filter(Char::isDigit) },
+                    label = { Text("Cycle to calculate (blank = current)") }, singleLine = true, modifier = Modifier.fillMaxWidth())
+                if (calculation != null) {
+                    Text("Automatic calculation · Cycle ${calculation.cycleNumber} · ${calculation.dueDate}", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+                    DetailLine("Eligible non-lifters", calculation.eligibleNonLifterCount.toString())
+                    DetailLine("Interest per non-lifter", money(calculation.interestPerNonLifter.toDouble()))
+                    calculation.members.forEach { row ->
+                        DetailLine(row.memberName + if (row.liftedThisCycle) " · Lifting now" else if (row.previouslyLifted) " · Already lifted" else " · Not lifted", "Due ${money(row.amountDue.toDouble())}  |  Interest ${money(row.interestShare.toDouble())}")
+                    }
+                } else {
+                    Text("Add all member names and lifting cycle numbers to activate automatic calculation.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
                 if (chit.notes.isNotBlank()) Text(chit.notes, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     TextButton(onClick = {
                         editing = chit; name = chit.personName; members = chit.memberCount.toString()
                         actual = chit.actualAmount.toString(); interest = chit.interestAmount.toString()
                         cycle = chit.cycle; startDate = Instant.ofEpochMilli(chit.startDate).atZone(ZoneId.systemDefault()).toLocalDate().toString()
-                        notes = chit.notes; showEditor = true
+                        notes = chit.notes
+                        rosterText = allMembers.filter { it.chitId == chit.id }.joinToString("\\n") { "${it.memberName},${it.liftedInCycle ?: "-"}" }
+                        showEditor = true
                     }) { Icon(Icons.Filled.Edit, null); Text("Edit") }
                     TextButton(onClick = { paymentFor = chit; paymentAmount = ""; paymentDate = LocalDate.now().toString(); paymentNote = "" }) {
                         Icon(Icons.Filled.Add, null); Text("Add contribution")
@@ -3960,18 +3995,31 @@ private fun ChitsScreen(
                     OutlinedTextField(interest, { interest = it.filter { c -> c.isDigit() || c == '.' } }, label = { Text("Interest amount (₹)") }, singleLine = true)
                     OutlinedTextField(cycle, { cycle = it }, label = { Text("Cycle (e.g. Monthly / 6 months / Yearly)") }, singleLine = true)
                     OutlinedTextField(startDate, { startDate = it }, label = { Text("Start date (YYYY-MM-DD)") }, singleLine = true)
+                    OutlinedTextField(rosterText, { rosterText = it }, label = { Text("Members and lifting cycle (one per line: Name,1 or Name,-)") }, minLines = 4)
+                    Text("Use 1..N for the cycle in which each member lifts. Use - if the lifting cycle is not decided yet.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     OutlinedTextField(notes, { notes = it }, label = { Text("Notes (optional)") }, minLines = 2)
                 }
             },
             confirmButton = {
                 TextButton(enabled = name.isNotBlank() && (members.toIntOrNull() ?: 0) > 0 &&
                     (actual.toDoubleOrNull() ?: -1.0) >= 0.0 && (interest.toDoubleOrNull() ?: -1.0) >= 0.0 &&
-                    runCatching { LocalDate.parse(startDate) }.isSuccess,
+                    runCatching { LocalDate.parse(startDate) }.isSuccess &&
+                    rosterText.lines().count { it.isNotBlank() } == (members.toIntOrNull() ?: 0) &&
+                    rosterText.lines().filter { it.isNotBlank() }.all { line ->
+                        val parts = line.split(",", limit = 2)
+                        parts.size == 2 && parts[0].trim().isNotBlank() &&
+                            (parts[1].trim() == "-" || (parts[1].trim().toIntOrNull() ?: 0) in 1..(members.toIntOrNull() ?: 0))
+                    },
                     onClick = {
                         val date = LocalDate.parse(startDate).atStartOfDay(ZoneId.systemDefault()).toInstant().toEpochMilli()
+                        val roster = rosterText.lines().filter { it.isNotBlank() }.map { line ->
+                            val parts = line.split(",", limit = 2)
+                            ChitMemberEntity(chitId = editing?.id ?: 0L, memberName = parts[0].trim(),
+                                liftedInCycle = parts[1].trim().takeIf { it != "-" }?.toInt())
+                        }
                         onSave(ChitEntity(id = editing?.id ?: 0L, personName = name.trim(), memberCount = members.toInt(),
                             actualAmount = actual.toDouble(), interestAmount = interest.toDouble(), cycle = cycle.trim(),
-                            startDate = date, notes = notes.trim()))
+                            startDate = date, notes = notes.trim()), roster)
                         showEditor = false
                     }) { Text("Save chit") }
             },
