@@ -3947,6 +3947,7 @@ private fun ChitsScreen(
                 }
             val chitPayments = payments.filter { it.chitId == chit.id }.sortedByDescending { it.paidAt }
             val startLocal = Instant.ofEpochMilli(chit.startDate).atZone(ZoneId.systemDefault()).toLocalDate()
+            val today = LocalDate.now()
             val perMember = if (chit.memberCount > 0) chit.actualAmount / chit.memberCount else 0.0
             val pool = perMember * (chit.memberCount / 6)
             val paid = chitPayments.sumOf { it.amount }
@@ -3979,8 +3980,17 @@ private fun ChitsScreen(
                     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                         Column(Modifier.weight(1f)) {
                             Text(member.memberName, fontWeight = FontWeight.Medium)
-                            Text(member.liftedInCycle?.let { "Lifter · Cycle " + it } ?: "Not lifted",
-                                style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            val liftDate = member.liftedInCycle?.let {
+                                ChitCalculator.cycleDate(startLocal, chit.cycle, it)
+                            }
+                            val liftStatus = when {
+                                member.liftedInCycle == null -> "Not lifted"
+                                liftDate!!.isBefore(today) -> "Lifted · Cycle " + member.liftedInCycle
+                                liftDate.isEqual(today) -> "Lifts today · Cycle " + member.liftedInCycle
+                                else -> "Scheduled · Cycle " + member.liftedInCycle
+                            }
+                            Text(liftStatus, style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
                         TextButton(onClick = {
                             memberEditor = chit to member
@@ -4011,10 +4021,22 @@ private fun ChitsScreen(
                         cycleRows.forEach { (cycleDate, calculation) ->
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 Box(Modifier.width(112.dp).padding(8.dp)) {
-                                    Text(cycleDate.format(dateFormatter), style = MaterialTheme.typography.labelMedium)
+                                    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                        Text(cycleDate.format(dateFormatter), style = MaterialTheme.typography.labelMedium)
+                                        Text(
+                                            when {
+                                                cycleDate.isBefore(today) -> "Lifted"
+                                                cycleDate.isEqual(today) -> "Today"
+                                                else -> "Upcoming"
+                                            },
+                                            style = MaterialTheme.typography.labelSmall,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                                        )
+                                    }
                                 }
                                 roster.forEachIndexed { index, member ->
-                                    val row = calculation?.members?.getOrNull(index)
+                                    val memberId = if (member.id == 0L) (index + 1).toLong() else member.id
+                                    val row = calculation?.members?.firstOrNull { it.memberId == memberId }
                                     Box(Modifier.width(132.dp).padding(8.dp)) {
                                         Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                                             Text(row?.let { money(it.amountDue.toDouble()).removePrefix("₹") } ?: "—",

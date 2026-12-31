@@ -57,6 +57,37 @@ class ChitCalculatorTest {
         assertEquals(BigDecimal("700.00"), cycleThree.members.first { it.memberId == 3L }.amountDue)
     }
 
+    @Test fun eachMemberPaysFullContributionStartingFromTheirOwnLiftCycle() {
+        val people = listOf(
+            ChitMemberPlan(1, "Person 1", 1),
+            ChitMemberPlan(2, "Person 2", 2),
+            ChitMemberPlan(3, "Person 3", 3),
+            ChitMemberPlan(4, "Person 4", 4),
+            ChitMemberPlan(5, "Person 5", 5),
+            ChitMemberPlan(6, "Person 6", 6)
+        )
+        val cycleThree = ChitCalculator.calculateCycle(
+            BigDecimal("8333.33"), BigDecimal("8333.33"), people, 3, LocalDate.of(2026, 10, 31)
+        )
+        assertEquals(BigDecimal("8333.33"), cycleThree.members.first { it.memberId == 1L }.amountDue)
+        assertEquals(BigDecimal("8333.33"), cycleThree.members.first { it.memberId == 2L }.amountDue)
+        assertEquals(BigDecimal("8333.33"), cycleThree.members.first { it.memberId == 3L }.amountDue)
+        assertEquals(BigDecimal("5555.56"), cycleThree.members.first { it.memberId == 4L }.amountDue)
+        assertEquals(BigDecimal("5555.55"), cycleThree.members.first { it.memberId == 5L }.amountDue)
+
+        val cycleFour = ChitCalculator.calculateCycle(
+            BigDecimal("8333.33"), BigDecimal("8333.33"), people, 4, LocalDate.of(2026, 11, 30)
+        )
+        assertEquals(BigDecimal("8333.33"), cycleFour.members.first { it.memberId == 4L }.amountDue)
+        assertEquals(BigDecimal("4166.67"), cycleFour.members.first { it.memberId == 5L }.amountDue)
+
+        val cycleFive = ChitCalculator.calculateCycle(
+            BigDecimal("8333.33"), BigDecimal("8333.33"), people, 5, LocalDate.of(2026, 12, 31)
+        )
+        assertEquals(BigDecimal("8333.33"), cycleFive.members.first { it.memberId == 5L }.amountDue)
+        assertEquals(BigDecimal("8333.33"), cycleFive.members.first { it.memberId == 4L }.amountDue)
+    }
+
     @Test fun membersWithoutLiftingCycleShareInterestEqually() {
         val people = listOf(ChitMemberPlan(1, "A", 1), ChitMemberPlan(2, "B", null), ChitMemberPlan(3, "C", null))
         val result = ChitCalculator.calculateCycle(BigDecimal("1000"), BigDecimal("100"), people, 1, LocalDate.of(2026, 1, 1))
