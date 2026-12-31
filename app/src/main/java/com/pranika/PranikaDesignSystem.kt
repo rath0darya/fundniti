@@ -213,12 +213,12 @@ internal fun TransactionItem(title: String, metadata: String, amount: String, po
 
 @Composable
 internal fun PrimaryButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true) {
-    Button(
+    OutlinedButton(
         onClick = onClick,
         modifier = modifier,
         enabled = enabled,
-        colors = ButtonDefaults.buttonColors(containerColor = PranikaPalette.amber, contentColor = PranikaPalette.background)
-    ) { Text(text, style = MaterialTheme.typography.labelLarge) }
+        border = BorderStroke(1.dp, PranikaPalette.hairline)
+    ) { Text(text, style = MaterialTheme.typography.labelLarge, color = PranikaPalette.amber) }
 }
 
 @Composable
