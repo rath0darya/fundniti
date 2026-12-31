@@ -3938,8 +3938,9 @@ private fun ChitsScreen(
             val chitPayments = payments.filter { it.chitId == chit.id }.sortedByDescending { it.paidAt }
             val startLocal = Instant.ofEpochMilli(chit.startDate).atZone(ZoneId.systemDefault()).toLocalDate()
             val interval = chit.cycle.toIntOrNull()?.coerceIn(1, 12) ?: 1
-            val currentCycle = ((java.time.temporal.ChronoUnit.MONTHS.between(startLocal, LocalDate.now()).coerceAtLeast(0) / interval) + 1)
-                .toInt().coerceIn(1, chit.memberCount.coerceAtLeast(1))
+            val currentCycle = (1..chit.memberCount.coerceAtLeast(1)).lastOrNull {
+                ChitCalculator.cycleDate(startLocal, chit.cycle, it) <= LocalDate.now()
+            } ?: 1
             val selected = (selectedCycle.toIntOrNull() ?: currentCycle).coerceIn(1, chit.memberCount.coerceAtLeast(1))
             val perMember = if (chit.memberCount > 0) chit.actualAmount / chit.memberCount else 0.0
             val pool = perMember * (chit.memberCount / 6)
