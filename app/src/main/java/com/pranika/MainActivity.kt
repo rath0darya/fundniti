@@ -3898,6 +3898,7 @@ private fun ChitsScreen(
     var cycleMonths by remember { mutableStateOf("1") }
     var startDate by remember { mutableStateOf(LocalDate.now().format(java.time.format.DateTimeFormatter.ofPattern("dd/MM/yyyy"))) }
     var rosterText by remember { mutableStateOf("") }
+    var selectedCycle by remember { mutableStateOf("") }
     var notes by remember { mutableStateOf("") }
     var expandedCycle by remember { mutableStateOf(false) }
     var paymentAmount by remember { mutableStateOf("") }
@@ -3939,7 +3940,7 @@ private fun ChitsScreen(
             val interval = chit.cycle.toIntOrNull()?.coerceIn(1, 12) ?: 1
             val currentCycle = ((java.time.temporal.ChronoUnit.MONTHS.between(startLocal, LocalDate.now()).coerceAtLeast(0) / interval) + 1)
                 .toInt().coerceIn(1, chit.memberCount.coerceAtLeast(1))
-            val selected = currentCycle
+            val selected = (selectedCycle.toIntOrNull() ?: currentCycle).coerceIn(1, chit.memberCount.coerceAtLeast(1))
             val perMember = if (chit.memberCount > 0) chit.actualAmount / chit.memberCount else 0.0
             val pool = perMember * (chit.memberCount / 6)
             val dueDate = ChitCalculator.cycleDate(startLocal, chit.cycle, selected)
@@ -3950,11 +3951,15 @@ private fun ChitsScreen(
             val paid = chitPayments.sumOf { it.amount }
             GlassPanel(title = chit.personName, subtitle = "${chit.memberCount} members · Every ${interval} month(s) · Starts ${startDateLabel(chit.startDate)}") {
                 DetailLine("Total chit amount", money(chit.actualAmount))
+                Text(amountInWords(chit.actualAmount), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 DetailLine("Chit amount per person", money(perMember))
+                Text(amountInWords(perMember), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 DetailLine("Total interest pool", money(pool))
+                Text(amountInWords(pool), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 DetailLine("Contributions received", money(paid))
                 DetailLine("Remaining", money((chit.actualAmount - paid).coerceAtLeast(0.0)))
-                DetailLine("Current cycle date", dueDate.format(dateFormatter))
+                DetailLine("Selected cycle date", dueDate.format(dateFormatter))
+                OutlinedTextField(selectedCycle, { selectedCycle = it.filter(Char::isDigit).take(3) }, label = { Text("Cycle number (blank = current)") }, singleLine = true, modifier = Modifier.fillMaxWidth())
                 if (calculation != null) {
                     DetailLine("Eligible non-lifters", calculation.eligibleNonLifterCount.toString())
                     DetailLine("Interest per non-lifter", money(calculation.interestPerNonLifter.toDouble()))
@@ -3964,6 +3969,7 @@ private fun ChitsScreen(
                             Text("${row.memberName} · $status", style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold)
                             Text("Payment ${money(row.amountDue.toDouble())} · Interest received ${money(row.interestShare.toDouble())}",
                                 style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            Text(amountInWords(row.amountDue.toDouble()), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
                     }
                 } else Text("Member roster is not configured.", color = MaterialTheme.colorScheme.onSurfaceVariant)
