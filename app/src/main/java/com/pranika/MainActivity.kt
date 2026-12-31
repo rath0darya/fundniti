@@ -31,6 +31,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.windowInsetsPadding
@@ -3967,11 +3968,8 @@ private fun ChitsScreen(
             GlassPanel(title = chit.personName,
                 subtitle = chit.memberCount.toString() + " members · Every " + chit.cycle + " month(s) · Starts " + startDateLabel(chit.startDate)) {
                 DetailLine("Total chit amount", money(chit.actualAmount))
-                Text(amountInWords(chit.actualAmount), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 DetailLine("Chit amount per person", money(perMember))
-                Text(amountInWords(perMember), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 DetailLine("Interest pool per cycle", money(pool))
-                Text(amountInWords(pool), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 DetailLine("Contributions received", money(paid))
                 DetailLine("Remaining", money((chit.actualAmount - paid).coerceAtLeast(0.0)))
 
@@ -4076,25 +4074,30 @@ private fun ChitsScreen(
     }
 
     if (showEditor) {
-        AlertDialog(onDismissRequest = { showEditor = false },
+        AlertDialog(
+            modifier = Modifier.fillMaxWidth(0.94f).widthIn(max = 560.dp),
+            properties = DialogProperties(usePlatformDefaultWidth = false),
+            onDismissRequest = { showEditor = false },
             title = { Text(if (editing == null) "Create chit" else "Edit chit") },
             text = {
                 Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     OutlinedTextField(name, { name = it }, label = { Text("Chit name") }, singleLine = true, modifier = Modifier.fillMaxWidth())
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        OutlinedTextField(members, { members = it.filter(Char::isDigit).take(3) }, label = { Text("Total members") }, singleLine = true, modifier = Modifier.weight(1f))
-                        Box(Modifier.weight(1f)) {
-                            OutlinedButton(onClick = { expandedCycle = true }, modifier = Modifier.fillMaxWidth()) { Text("Cycle: " + cycleMonths + " month(s)") }
-                            DropdownMenu(expanded = expandedCycle, onDismissRequest = { expandedCycle = false }) {
-                                (1..12).forEach { m -> DropdownMenuItem(text = { Text(m.toString() + " month(s)") }, onClick = { cycleMonths = m.toString(); expandedCycle = false }) }
+                    OutlinedTextField(members, { members = it.filter(Char::isDigit).take(3) },
+                        label = { Text("Total members") }, singleLine = true, modifier = Modifier.fillMaxWidth())
+                    Box(Modifier.fillMaxWidth()) {
+                        OutlinedButton(onClick = { expandedCycle = true }, modifier = Modifier.fillMaxWidth()) {
+                            Text("Cycle: " + cycleMonths + " month(s)")
+                        }
+                        DropdownMenu(expanded = expandedCycle, onDismissRequest = { expandedCycle = false }) {
+                            (1..12).forEach { m ->
+                                DropdownMenuItem(text = { Text(m.toString() + " month(s)") },
+                                    onClick = { cycleMonths = m.toString(); expandedCycle = false })
                             }
                         }
                     }
                     OutlinedTextField(totalAmount, { totalAmount = amountInputFormat(it) }, label = { Text("Total chit amount (₹)") }, singleLine = true, modifier = Modifier.fillMaxWidth())
                     Text("Per person: " + money(perPerson), style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold)
-                    Text(amountInWords(perPerson), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     Text("Interest pool: " + money(interestPool), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.tertiary)
-                    Text(amountInWords(interestPool), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     OutlinedTextField(startDate, { startDate = it }, label = { Text("Start date (DD/MM/YYYY)") }, singleLine = true, modifier = Modifier.fillMaxWidth())
                     OutlinedTextField(notes, { notes = it }, label = { Text("Notes (optional)") }, minLines = 2, modifier = Modifier.fillMaxWidth())
                     Text("Members are automatically created as Person 1, Person 2, etc. Rename each person from the member list after saving.",
