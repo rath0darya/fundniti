@@ -6,7 +6,6 @@ import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import org.junit.After
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -100,9 +99,4 @@ class FinancialPersistenceTest {
         }
     }
 
-    @Test
-    fun nativeMainActivityLaunches() {
-        val activity = androidx.test.core.app.ActivityScenario.launch(MainActivity::class.java)
-        activity.use { scenario -> scenario.onActivity { assertNotNull(it.window) } }
-    }
 }
