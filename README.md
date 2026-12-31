@@ -99,3 +99,11 @@ Pranika uses **reducing-principal simple interest**. Interest is not compounded.
 **Pranika — know what is lent, what is owed, and what comes next.**
 
 </div>
+
+
+## Pranika 1.8.0 — Calculator experience
+
+- Simplified calculator navigation with compact Interest, Date duration and Paddy selectors.
+- Streamlined calculator card spacing and result hierarchy.
+- Existing calculation formulas, validation rules, date handling and share/export behaviour are unchanged.
+- APK builds automatically from updates pushed to `main`; pull-request build triggers are disabled.
