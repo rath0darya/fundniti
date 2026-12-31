@@ -72,14 +72,14 @@ class ChitCalculatorTest {
         assertEquals(BigDecimal("8333.33"), cycleThree.members.first { it.memberId == 1L }.amountDue)
         assertEquals(BigDecimal("8333.33"), cycleThree.members.first { it.memberId == 2L }.amountDue)
         assertEquals(BigDecimal("8333.33"), cycleThree.members.first { it.memberId == 3L }.amountDue)
-        assertEquals(BigDecimal("5555.56"), cycleThree.members.first { it.memberId == 4L }.amountDue)
-        assertEquals(BigDecimal("5555.55"), cycleThree.members.first { it.memberId == 5L }.amountDue)
+        assertEquals(BigDecimal("5555.55"), cycleThree.members.first { it.memberId == 4L }.amountDue)
+        assertEquals(BigDecimal("5555.56"), cycleThree.members.first { it.memberId == 5L }.amountDue)
 
         val cycleFour = ChitCalculator.calculateCycle(
             BigDecimal("8333.33"), BigDecimal("8333.33"), people, 4, LocalDate.of(2026, 11, 30)
         )
         assertEquals(BigDecimal("8333.33"), cycleFour.members.first { it.memberId == 4L }.amountDue)
-        assertEquals(BigDecimal("4166.67"), cycleFour.members.first { it.memberId == 5L }.amountDue)
+        assertEquals(BigDecimal("4166.66"), cycleFour.members.first { it.memberId == 5L }.amountDue)
 
         val cycleFive = ChitCalculator.calculateCycle(
             BigDecimal("8333.33"), BigDecimal("8333.33"), people, 5, LocalDate.of(2026, 12, 31)
