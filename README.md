@@ -1,6 +1,6 @@
 <div align="center">
 
-# FundNiti
+# Pranika
 
 ### Private by design. Clear by nature.
 
@@ -8,7 +8,7 @@ An elegant, offline-first Android loan ledger for money lent, money borrowed, an
 
 [**Browse the responsive HTML/CSS landing page ↗**](docs/index.html)
 
-[**Download latest release**](https://github.com/rath0darya/fundniti/releases/latest) · [**View build status**](https://github.com/rath0darya/fundniti/actions) · [**Browse source**](https://github.com/rath0darya/fundniti)
+[**Download latest release**](https://github.com/rath0darya/pranika/releases/latest) · [**View build status**](https://github.com/rath0darya/pranika/actions) · [**Browse source**](https://github.com/rath0darya/pranika)
 
 </div>
 
@@ -34,13 +34,13 @@ An elegant, offline-first Android loan ledger for money lent, money borrowed, an
 ## 🎨 Appearance
 
 - **System, Light, and Dark** modes.
-- Warm ledger-paper surfaces, forest-green accents, brass highlights, serif display type, and raised cards create a tactile skeuomorphic finish.
+- A deep charcoal canvas, electric-blue and violet ambient light, layered glass cards, translucent borders, and restrained shadows create a premium financial workspace.
 - Android dynamic colours are intentionally disabled for a consistent ledger palette.
 - Native Jetpack Compose and Material 3 interface.
 
 ## 🧮 Interest method
 
-FundNiti uses **reducing-principal simple interest**. Interest is not compounded. Repayments are replayed chronologically and allocated to accrued interest first; any remainder reduces outstanding principal. Future interest is calculated only on that reduced principal.
+Pranika uses **reducing-principal simple interest**. Interest is not compounded. Repayments are replayed chronologically and allocated to accrued interest first; any remainder reduces outstanding principal. Future interest is calculated only on that reduced principal.
 
 - Full monthly period: one complete date-to-date anniversary (for example, Dec 24 → Jan 24) earns `outstanding principal × monthly rate ÷ 100`.
 - Partial monthly period: prorate the monthly interest by `elapsed days ÷ actual days in that specific date-to-date period` (including leap years).
@@ -49,15 +49,15 @@ FundNiti uses **reducing-principal simple interest**. Interest is not compounded
 
 **Example:** ₹10,000 at 2% per month earns ₹200 for one complete monthly period. A payment first settles accrued interest; the remainder reduces principal, and subsequent interest uses the new principal.
 
-> Interest conventions differ between agreements and lenders. Confirm the applicable method before using a result as a settlement figure. FundNiti is a tracking tool, not financial or legal advice.
+> Interest conventions differ between agreements and lenders. Confirm the applicable method before using a result as a settlement figure. Pranika is a tracking tool, not financial or legal advice.
 
 ## 🔐 Storage, privacy & recovery
 
 - The Room database is the app's working database and remains inside Android's app sandbox.
-- The current automatic snapshot is saved to `Download/FundNiti/Backup/Lendora-Data.json` in shared Downloads.
+- The current automatic snapshot is saved to `Download/Pranika/Backup/Pranika-Data.json` in shared Downloads.
 - Each backup run replaces the existing snapshot with the latest complete database state; it does not append to old data.
-- New backups include a SHA-256 integrity checksum. FundNiti verifies it before restoring and continues to accept older backups without a checksum.
-- On a fresh installation, FundNiti asks whether to load the automatic snapshot when the database is empty and a readable backup is present.
+- New backups include a SHA-256 integrity checksum. Pranika verifies it before restoring and continues to accept older backups without a checksum.
+- On a fresh installation, Pranika asks whether to load the automatic snapshot when the database is empty and a readable backup is present.
 - Every loan, repayment, and paddy add, edit, or delete refreshes the same snapshot, including when the last record is deleted.
 - Open **Backup → Save portable backup to Drive / files** to pick Google Drive or another Android file provider. This portable JSON can be restored on another installation.
 - Open **Backup → Back up all data now** to write a fresh snapshot immediately.
@@ -67,8 +67,8 @@ FundNiti uses **reducing-principal simple interest**. Interest is not compounded
 
 ## 🛠️ Download or build
 
-- **Install the APK:** [Get the latest FundNiti release](https://github.com/rath0darya/fundniti/releases/latest)
-- **Build status:** [Latest GitHub Actions runs](https://github.com/rath0darya/fundniti/actions)
+- **Install the APK:** [Get the latest Pranika release](https://github.com/rath0darya/pranika/releases/latest)
+- **Build status:** [Latest GitHub Actions runs](https://github.com/rath0darya/pranika/actions)
 - Each successful main branch build publishes a versioned APK in GitHub Releases.
 - **Build from source:** Open the repository in Android Studio with JDK 17 and the Android SDK required by the project, sync Gradle, then run on a device or emulator.
 
@@ -82,11 +82,11 @@ FundNiti uses **reducing-principal simple interest**. Interest is not compounded
 
 ## 📱 App details
 
-- **App name:** FundNiti
-- **Application ID:** `com.fundniti`
+- **App name:** Pranika
+- **Application ID:** `com.pranika`
 - **Current version:** `1.4.2`
 - **Data storage:** On-device Room database
-- **Upgrade note:** `com.fundniti` installs as a separate Android app from earlier `com.rath0darya.loanmanager` builds. Keep the automatic `Lendora-Data.json` snapshot and restore it in the new app; encrypted `.lendora` exports are tied to the installation key.
+- **Upgrade note:** `com.pranika` installs as a separate Android app from earlier `com.rath0darya.loanmanager` builds. Keep the automatic `Pranika-Data.json` snapshot and restore it in the new app; encrypted `.lendora` exports are tied to the installation key.
 - **Network backend:** None required
 - **Interest method:** Reducing-principal simple interest with daily proration
 
@@ -95,6 +95,6 @@ FundNiti uses **reducing-principal simple interest**. Interest is not compounded
 
 <div align="center">
 
-**FundNiti — know what is lent, what is owed, and what comes next.**
+**Pranika — know what is lent, what is owed, and what comes next.**
 
 </div>

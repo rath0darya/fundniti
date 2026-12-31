@@ -1,4 +1,4 @@
-package com.fundniti
+package com.pranika
 
 import android.content.Context
 import androidx.room.Dao

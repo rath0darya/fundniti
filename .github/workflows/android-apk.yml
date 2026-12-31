@@ -1,8 +1,8 @@
-name: Build and Release FundNiti APK
+name: Build and Release Pranika APK
 
 on:
   push:
-    branches: [main]
+    branches: [main, pranika-complete-redesign]
     paths-ignore:
       - "Download/**"
   pull_request:
@@ -13,12 +13,14 @@ permissions:
   contents: write
 
 concurrency:
-  group: fundniti-apk-${{ github.ref }}
+  group: pranika-apk-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
   build:
     runs-on: ubuntu-latest
+    env:
+      HAS_RELEASE_KEY: ${{ secrets.PRANIKA_KEYSTORE_BASE64 != '' }}
     steps:
       - name: Check out source
         uses: actions/checkout@v4
@@ -37,59 +39,78 @@ jobs:
       - name: Run Android unit tests
         run: gradle --no-daemon testDebugUnitTest
 
-      - name: Build installable debug APK
+      - name: Build debug APK
         run: gradle --no-daemon clean assembleDebug
 
-      - name: Verify APK exists and signature is valid
-        shell: bash
+      - name: Prepare release signing key
+        if: ${{ env.HAS_RELEASE_KEY == 'true' }}
+        env:
+          KEYSTORE_BASE64: ${{ secrets.PRANIKA_KEYSTORE_BASE64 }}
         run: |
           set -euo pipefail
-          APK="app/build/outputs/apk/debug/app-debug.apk"
-          test -s "$APK"
-          APKSIGNER="$ANDROID_HOME/build-tools/$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -n 1)/apksigner"
-          "$APKSIGNER" verify --verbose "$APK"
-          "$APKSIGNER" verify --print-certs "$APK"
+          echo "$KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/pranika-release.jks"
+          test -s "$RUNNER_TEMP/pranika-release.jks"
 
-      - name: Prepare FundNiti APK
+      - name: Build signed release APK
+        if: ${{ env.HAS_RELEASE_KEY == 'true' }}
+        env:
+          PRANIKA_KEYSTORE_PATH: ${{ runner.temp }}/pranika-release.jks
+          PRANIKA_KEYSTORE_PASSWORD: ${{ secrets.PRANIKA_KEYSTORE_PASSWORD }}
+          PRANIKA_KEY_ALIAS: ${{ secrets.PRANIKA_KEY_ALIAS }}
+          PRANIKA_KEY_PASSWORD: ${{ secrets.PRANIKA_KEY_PASSWORD }}
+        run: gradle --no-daemon assembleRelease
+
+      - name: Select and verify APK
         id: package
         shell: bash
         run: |
           set -euo pipefail
           version_name="$(grep -o 'versionName = "[^"]*"' app/build.gradle.kts | cut -d '"' -f 2 | head -n 1)"
-          if [[ -z "$version_name" ]]; then
-            echo "::error::Could not determine app versionName from app/build.gradle.kts"
-            exit 1
+          test -n "$version_name"
+          if [[ "$HAS_RELEASE_KEY" == "true" ]]; then
+            APK="app/build/outputs/apk/release/app-release.apk"
+            suffix="RELEASE"
+          else
+            APK="app/build/outputs/apk/debug/app-debug.apk"
+            suffix="DEBUG"
           fi
-          apk_name="FundNiti-${version_name}-${GITHUB_SHA::7}-DEBUG.apk"
-          cp app/build/outputs/apk/debug/app-debug.apk "$apk_name"
-          test -s "$apk_name"
+          test -s "$APK"
+          APKSIGNER="$ANDROID_HOME/build-tools/$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -n 1)/apksigner"
+          "$APKSIGNER" verify --verbose "$APK"
+          "$APKSIGNER" verify --print-certs "$APK"
+          apk_name="Pranika-${version_name}-${GITHUB_SHA::7}-${suffix}.apk"
+          cp "$APK" "$apk_name"
           echo "apk=$apk_name" >> "$GITHUB_OUTPUT"
           echo "version=$version_name" >> "$GITHUB_OUTPUT"
+          echo "suffix=$suffix" >> "$GITHUB_OUTPUT"
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: FundNiti-${{ steps.package.outputs.version }}-${{ github.sha }}-DEBUG
+          name: Pranika-${{ steps.package.outputs.version }}-${{ github.sha }}-${{ steps.package.outputs.suffix }}
           path: ${{ steps.package.outputs.apk }}
           if-no-files-found: error
           retention-days: 30
 
       - name: Publish APK to GitHub Releases
-        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        if: ${{ github.event_name == 'push' || github.event_name == 'workflow_dispatch' }}
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: pranika-debug-${{ steps.package.outputs.version }}-${{ github.sha }}
-          name: FundNiti ${{ steps.package.outputs.version }} — Debug APK
+          tag_name: pranika-v${{ steps.package.outputs.version }}-${{ github.sha }}
+          name: Pranika ${{ steps.package.outputs.version }} — ${{ steps.package.outputs.suffix }}
+          target_commitish: ${{ github.sha }}
           make_latest: true
           body: |
-            FundNiti Android debug build from commit ${{ github.sha }}.
+            Pranika Android build from commit ${{ github.sha }}.
 
-            - Package: com.fundniti
+            - Package: com.pranika
             - Version: ${{ steps.package.outputs.version }}
-            - Build: Debug
-            - Signing: Android-generated debug signing key
+            - Build: ${{ steps.package.outputs.suffix }}
+            - UI: Premium dark glassmorphism
 
-            This APK is installable for testing. Its debug signing certificate is not the persistent release certificate, so it may not install as an update over an APK signed with another key.
+            If this is a DEBUG build, configure the PRANIKA_KEYSTORE_BASE64,
+            PRANIKA_KEYSTORE_PASSWORD, PRANIKA_KEY_ALIAS and PRANIKA_KEY_PASSWORD
+            repository secrets to publish a persistently signed release build.
           files: ${{ steps.package.outputs.apk }}
           generate_release_notes: true
         env:

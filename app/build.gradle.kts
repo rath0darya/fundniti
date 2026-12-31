@@ -6,14 +6,14 @@ plugins {
 }
 
 android {
-    namespace = "com.fundniti"
+    namespace = "com.pranika"
     compileSdk = 35
 
     defaultConfig {
-        applicationId = "com.fundniti"
+        applicationId = "com.pranika"
         minSdk = 26
         targetSdk = 35
-        versionCode = 7
+        versionCode = 8
         versionName = "1.4.2"
     }
 
@@ -25,11 +25,11 @@ android {
 
     signingConfigs {
         create("release") {
-            val keystorePath = System.getenv("FUNDNITI_KEYSTORE_PATH") ?: "missing-release.keystore"
+            val keystorePath = System.getenv("PRANIKA_KEYSTORE_PATH") ?: "missing-release.keystore"
             storeFile = file(keystorePath)
-            storePassword = System.getenv("FUNDNITI_KEYSTORE_PASSWORD") ?: ""
-            keyAlias = System.getenv("FUNDNITI_KEY_ALIAS") ?: ""
-            keyPassword = System.getenv("FUNDNITI_KEY_PASSWORD") ?: ""
+            storePassword = System.getenv("PRANIKA_KEYSTORE_PASSWORD") ?: ""
+            keyAlias = System.getenv("PRANIKA_KEY_ALIAS") ?: ""
+            keyPassword = System.getenv("PRANIKA_KEY_PASSWORD") ?: ""
         }
     }
 
