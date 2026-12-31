@@ -3741,8 +3741,10 @@ private fun PaddyRecordDialog(
         title = { Text(if (existing == null) "Add paddy record" else "Edit paddy record") },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                OutlinedTextField(season, { season = it }, label = { Text("Season (Kharif or Rabi)") }, singleLine = true)
-                OutlinedTextField(farmer, { farmer = it }, label = { Text("Farmer / owner name") }, singleLine = true)
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        OutlinedTextField(season, { season = it }, modifier = Modifier.weight(1f), label = { Text("Season") }, singleLine = true)
+                        OutlinedTextField(farmer, { farmer = it }, modifier = Modifier.weight(1.4f), label = { Text("Farmer / owner") }, singleLine = true)
+                    }
                 OutlinedTextField(variety, { variety = it }, label = { Text("Paddy variety (optional)") }, singleLine = true)
                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Box(Modifier.fillMaxWidth()) {
@@ -3782,14 +3784,18 @@ private fun PaddyRecordDialog(
                         }
                     }
                 }
-                OutlinedTextField(cuttingPerBag, { cuttingPerBag = it.filter { c -> c.isDigit() || c == '.' } },
-                    label = { Text("Cutting per bag (kg, optional)") }, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), singleLine = true)
-                OutlinedTextField(cuttingPerQuintal, { cuttingPerQuintal = it.filter { c -> c.isDigit() || c == '.' } },
-                    label = { Text("Cutting per quintal (kg, optional)") }, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), singleLine = true)
-                OutlinedTextField(bags, { bags = it.filter(Char::isDigit) }, label = { Text("Number of bags") }, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number), singleLine = true)
-                OutlinedTextField(kgPerBag, { kgPerBag = it.filter { c -> c.isDigit() || c == '.' } }, label = { Text("Kg per bag") }, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), singleLine = true)
-                OutlinedTextField(rate, { rate = it.filter { c -> c.isDigit() || c == '.' } }, label = { Text("Price per quintal (₹)") }, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), singleLine = true)
-                OutlinedTextField(paid, { paid = it.filter { c -> c.isDigit() || c == '.' } }, label = { Text("Amount already paid (₹)") }, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), singleLine = true)
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    OutlinedTextField(cuttingPerBag, { cuttingPerBag = it.filter { c -> c.isDigit() || c == '.' } }, modifier = Modifier.weight(1f), label = { Text("Cut / bag (kg)") }, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), singleLine = true)
+                    OutlinedTextField(cuttingPerQuintal, { cuttingPerQuintal = it.filter { c -> c.isDigit() || c == '.' } }, modifier = Modifier.weight(1f), label = { Text("Cut / qtl (kg)") }, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), singleLine = true)
+                }
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    OutlinedTextField(bags, { bags = it.filter(Char::isDigit) }, modifier = Modifier.weight(1f), label = { Text("Bags") }, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number), singleLine = true)
+                    OutlinedTextField(kgPerBag, { kgPerBag = it.filter { c -> c.isDigit() || c == '.' } }, modifier = Modifier.weight(1f), label = { Text("Kg / bag") }, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), singleLine = true)
+                }
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    OutlinedTextField(rate, { rate = it.filter { c -> c.isDigit() || c == '.' } }, modifier = Modifier.weight(1f), label = { Text("Price / qtl (₹)") }, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), singleLine = true)
+                    OutlinedTextField(paid, { paid = it.filter { c -> c.isDigit() || c == '.' } }, modifier = Modifier.weight(1f), label = { Text("Paid (₹)") }, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), singleLine = true)
+                }
                 Text("Gross: ${paddyNumber(grossQuintals)} qtl · Cutting: ${paddyNumber(cuttingKg)} kg · Net: ${paddyNumber(quintals)} qtl\nValue after cutting: ${money(total)} · Remaining: ${money((total - (paid.toDoubleOrNull() ?: 0.0)).coerceAtLeast(0.0))}",
                     style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary)
                 OutlinedTextField(notes, { notes = it }, label = { Text("Notes (optional)") }, minLines = 2)
