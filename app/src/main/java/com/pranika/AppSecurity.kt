@@ -1,4 +1,4 @@
-package com.fundniti
+package com.pranika
 
 import androidx.biometric.BiometricManager
 import androidx.biometric.BiometricPrompt
@@ -47,7 +47,7 @@ internal fun requestFingerprintUnlock(
         }
     )
     val info = BiometricPrompt.PromptInfo.Builder()
-        .setTitle("Unlock FundNiti")
+        .setTitle("Unlock Pranika")
         .setSubtitle("Touch the fingerprint sensor")
         .setAllowedAuthenticators(BiometricManager.Authenticators.BIOMETRIC_STRONG)
         .setNegativeButtonText("Use PIN")

@@ -1,4 +1,4 @@
-package com.fundniti
+package com.pranika
 
 import android.content.Context
 import android.content.ContentValues
@@ -18,6 +18,8 @@ import javax.crypto.Cipher
 import javax.crypto.KeyGenerator
 import javax.crypto.SecretKey
 import javax.crypto.spec.GCMParameterSpec
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
 /**
  * Local encrypted backup storage. The AES key is held in Android Keystore and is
@@ -49,7 +51,7 @@ object EncryptedBackup {
             return cipher.doFinal(encrypted).toString(Charsets.UTF_8)
         } catch (e: Exception) {
             throw IOException(
-                "This encrypted backup cannot be opened with this installation's key. If this is from a reinstall or another phone, choose the portable Lendora-Data.json backup from Android/media/com.fundniti/Lendora/backup instead.",
+                "This encrypted backup cannot be opened with this installation's key. If this is from a reinstall or another phone, choose the portable Lendora-Data.json backup from the previous installation backup location instead.",
                 e
             )
         }
@@ -164,8 +166,10 @@ private fun backupChecksum(payload: String): String =
  * financial information and is therefore readable by anyone who can access the file.
  */
 object DurableBackup {
-    private const val BACKUP_NAME = "Lendora-Data.json"
-    private const val RELATIVE_PATH = "Download/FundNiti/Backup/"
+    private const val BACKUP_NAME = "Pranika-Data.json"
+    private const val RELATIVE_PATH = "Download/Pranika/Backup/"
+    private const val LEGACY_BACKUP_NAME = "Lendora-Data.json"
+    private const val LEGACY_RELATIVE_PATH = "Download/FundNiti/Backup/"
 
     // Android 10+ uses shared Downloads storage so the file is not removed with the app.
     // Older Android versions retain the previous app-specific fallback.
@@ -175,12 +179,12 @@ object DurableBackup {
         return File(root, "Lendora/backup/$BACKUP_NAME")
     }
 
-    private fun findSharedBackup(context: Context): Uri? {
+    private fun findSharedBackup(context: Context, backupName: String = BACKUP_NAME, relativePath: String = RELATIVE_PATH): Uri? {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) return null
         val collection = MediaStore.Downloads.EXTERNAL_CONTENT_URI
         val projection = arrayOf(MediaStore.Downloads._ID)
         val selection = "${MediaStore.Downloads.DISPLAY_NAME} = ? AND ${MediaStore.Downloads.RELATIVE_PATH} = ?"
-        context.contentResolver.query(collection, projection, selection, arrayOf(BACKUP_NAME, RELATIVE_PATH), null)?.use { cursor ->
+        context.contentResolver.query(collection, projection, selection, arrayOf(backupName, relativePath), null)?.use { cursor ->
             var first: Uri? = null
             val duplicates = mutableListOf<Uri>()
             while (cursor.moveToNext()) {
@@ -195,7 +199,9 @@ object DurableBackup {
     }
 
     private fun readShared(context: Context): String? {
-        val uri = findSharedBackup(context) ?: return null
+        val current = findSharedBackup(context)
+        val legacy = if (current == null) findSharedBackup(context, LEGACY_BACKUP_NAME, LEGACY_RELATIVE_PATH) else null
+        val uri = current ?: legacy ?: return null
         return context.contentResolver.openInputStream(uri)?.bufferedReader(Charsets.UTF_8)?.use { it.readText() }
     }
 
@@ -219,7 +225,7 @@ object DurableBackup {
                     put(MediaStore.Downloads.MIME_TYPE, "application/json")
                     put(MediaStore.Downloads.RELATIVE_PATH, RELATIVE_PATH)
                 }
-            ) ?: throw IOException("Could not create Download/FundNiti/Backup folder")
+            ) ?: throw IOException("Could not create Download/Pranika/Backup folder")
             try {
                 resolver.openOutputStream(uri, "wt")?.bufferedWriter(Charsets.UTF_8)?.use { writer ->
                     writer.write(plainText)
@@ -271,7 +277,7 @@ internal suspend fun restoreBackupJson(db: LoanDatabase, dao: LoanDao, text: Str
     val root = try {
         JSONObject(cleaned)
     } catch (e: Exception) {
-        throw IOException("This file is not a readable FundNiti backup. Choose the exported .lendora backup or the Lendora-Data.json device backup.", e)
+        throw IOException("This file is not a readable Pranika backup. Choose the exported encrypted backup or the Pranika-Data.json device backup.", e)
     }
     val expectedChecksum = root.optString("integrityChecksum", "")
     if (expectedChecksum.isNotBlank()) {
@@ -287,7 +293,7 @@ internal suspend fun restoreBackupJson(db: LoanDatabase, dao: LoanDao, text: Str
     // Accept both current portable JSON and older backup field names.
     val loanArray = root.optJSONArray("loans")
         ?: root.optJSONArray("loanRecords")
-        ?: throw IOException("Backup is missing its loans list. Choose FundNiti-Backup.lendora or Lendora-Data.json.")
+        ?: throw IOException("Backup is missing its loans list. Choose a Pranika encrypted backup or Pranika-Data.json.")
     val paymentArray = root.optJSONArray("payments") ?: root.optJSONArray("repayments") ?: JSONArray()
     val paddyArray = root.optJSONArray("seasonPaddy") ?: JSONArray()
     for (i in 0 until loanArray.length()) {
@@ -361,3 +367,18 @@ internal suspend fun restoreBackupJson(db: LoanDatabase, dao: LoanDao, text: Str
         }
     }
 }
+
+
+/**
+ * Refreshes the durable snapshot after a database mutation. Backup I/O is isolated
+ * from the UI dispatcher and failures are returned instead of escaping the save
+ * coroutine. A successful Room write is never reported as a failed record save
+ * merely because shared storage is unavailable.
+ */
+internal suspend fun refreshAutomaticBackup(context: Context, dao: LoanDao): Result<Unit> =
+    withContext(Dispatchers.IO) {
+        runCatching {
+            DurableBackup.writeAutomatic(context, createBackupJson(dao))
+            Unit
+        }
+    }
