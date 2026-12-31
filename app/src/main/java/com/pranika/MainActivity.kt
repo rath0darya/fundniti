@@ -4017,14 +4017,8 @@ private fun ChitsScreen(
                                     val row = calculation?.members?.getOrNull(index)
                                     Box(Modifier.width(132.dp).padding(8.dp)) {
                                         Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                                            Text(row?.let { money(it.amountDue.toDouble()) } ?: "—",
+                                            Text(row?.let { money(it.amountDue.toDouble()).removePrefix("₹") } ?: "—",
                                                 fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.bodySmall)
-                                            Text(row?.let { amountInWords(it.amountDue.toDouble()) } ?: "",
-                                                style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                                            if (row != null && row.interestShare > BigDecimal.ZERO) {
-                                                Text("Interest " + money(row.interestShare.toDouble()),
-                                                    style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.tertiary)
-                                            }
                                         }
                                     }
                                 }

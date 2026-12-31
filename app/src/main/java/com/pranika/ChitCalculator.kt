@@ -50,14 +50,16 @@ object ChitCalculator {
         }
         val normalizedActual = actualAmount.setScale(2, RoundingMode.HALF_UP)
         val normalizedInterest = totalInterest.setScale(2, RoundingMode.HALF_UP)
-        val eligible = members.count { it.liftedInCycle == null || it.liftedInCycle > cycleNumber }
+        // A member assigned any lifting cycle is never eligible for interest,
+        // including cycles before their lift and all cycles after it.
+        val eligible = members.count { it.liftedInCycle == null }
         val share = if (eligible == 0) ZERO else normalizedInterest
             .divide(BigDecimal(eligible), 2, RoundingMode.DOWN)
         var remainder = if (eligible == 0) ZERO else normalizedInterest.subtract(share.multiply(BigDecimal(eligible)))
         val rows = members.map { member ->
             val liftedNow = member.liftedInCycle == cycleNumber
             val liftedBefore = member.liftedInCycle != null && member.liftedInCycle < cycleNumber
-            val isEligible = !liftedNow && !liftedBefore
+            val isEligible = member.liftedInCycle == null
             val memberShare = if (isEligible) {
                 val extraPaisa = if (remainder >= BigDecimal("0.01")) BigDecimal("0.01") else ZERO
                 remainder = remainder.subtract(extraPaisa)
