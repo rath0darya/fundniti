@@ -2,7 +2,7 @@ name: Build and Release Pranika APK
 
 on:
   push:
-    branches: [main, pranika-native-amber-redesign]
+    branches: [main]
     paths-ignore:
       - "Download/**"
   pull_request:
