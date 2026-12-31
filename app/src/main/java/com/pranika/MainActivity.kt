@@ -1525,8 +1525,8 @@ private fun GroupedLoanCard(
         else -> "You borrowed money"
     }
     Card(
-        modifier = Modifier.fillMaxWidth().border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(22.dp)),
-        shape = RoundedCornerShape(22.dp),
+        modifier = Modifier.fillMaxWidth().border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(18.dp)),
+        shape = RoundedCornerShape(18.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
         elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
     ) {
@@ -1660,41 +1660,42 @@ private fun LoanCard(
 
 @Composable
 private fun CalculatorsScreen(modifier: Modifier) {
-    var selected by remember { mutableStateOf("INTEREST") }
-    Column(modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(14.dp)) {
-        Card(modifier = Modifier.fillMaxWidth().border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(26.dp)),
-            shape = RoundedCornerShape(26.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface) , elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)) {
-            Row(Modifier.fillMaxWidth().padding(20.dp), verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(15.dp)) {
-                Surface(shape = RoundedCornerShape(18.dp), color = MaterialTheme.colorScheme.primaryContainer) {
-                    Icon(Icons.Filled.Calculate, null, Modifier.padding(13.dp).size(26.dp),
-                        tint = MaterialTheme.colorScheme.onPrimaryContainer)
-                }
-                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Text("Calculators", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
-                    Text("Fast estimates for lending, dates and harvests.",
-                        style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                }
-            }
+    var selected by rememberSaveable { mutableStateOf("INTEREST") }
+    val tools = listOf(
+        Triple("INTEREST", "Interest", "₹"),
+        Triple("TENURE", "Date duration", "◷"),
+        Triple("PADDY", "Paddy", "kg")
+    )
+    Column(
+        modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 12.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
+        Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+            Text("Calculators", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+            Text("Choose a calculator. Results update as you enter values.",
+                style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
-        Text("CHOOSE A TOOL", style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold,
-            color = MaterialTheme.colorScheme.onSurfaceVariant)
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
-            androidx.compose.material3.FilterChip(selected = selected == "INTEREST",
-                onClick = { selected = "INTEREST" }, label = { Text("Interest") })
-            androidx.compose.material3.FilterChip(selected = selected == "TENURE",
-                onClick = { selected = "TENURE" }, label = { Text("Tenure") })
-            androidx.compose.material3.FilterChip(selected = selected == "PADDY",
-                onClick = { selected = "PADDY" }, label = { Text("Paddy") })
+        Row(
+            modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            tools.forEach { (key, label, hint) ->
+                androidx.compose.material3.FilterChip(
+                    selected = selected == key,
+                    onClick = { selected = key },
+                    label = { Text(label) },
+                    leadingIcon = if (selected == key) ({ Icon(Icons.Filled.Calculate, null, Modifier.size(16.dp)) }) else null
+                )
+            }
         }
         when (selected) {
             "INTEREST" -> InterestCalculatorCard()
             "TENURE" -> TenureCalculatorCard()
             else -> PaddyCalculatorCard()
         }
-        Text("Calculations are estimates only and do not change saved loan records.",
-            style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text("Estimates only · Saved financial records are not changed.",
+            style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.padding(horizontal = 2.dp, vertical = 2.dp))
     }
 }
 
@@ -1730,8 +1731,8 @@ private fun InterestCalculatorCard() {
         shape = RoundedCornerShape(22.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
      , elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)) {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Text("Interest Calculator", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+        Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text("Interest", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 androidx.compose.material3.FilterChip(selected = interestMode == "ACCRUED",
                     onClick = { interestMode = "ACCRUED" }, label = { Text("By duration") })
@@ -1808,7 +1809,7 @@ private fun TenureCalculatorCard() {
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
      , elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Text("Tenure Calculator", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+            Text("Date duration", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
             Text(
                 "Select only the From date and To date. Pranika calculates the exact calendar months and remaining days, plus the total number of days.",
                 style = MaterialTheme.typography.bodyMedium,
@@ -1934,8 +1935,8 @@ private fun PaddyCalculatorCard() {
         shape = RoundedCornerShape(22.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
      , elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)) {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Text("Paddy Calculator", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+        Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
+            Text("Paddy", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
             Text(
                 "Convert bag weights into quintals and optionally calculate the amount at your price per quintal.",
                 style = MaterialTheme.typography.bodyMedium,
