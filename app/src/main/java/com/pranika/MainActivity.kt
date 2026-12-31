@@ -4007,7 +4007,6 @@ private fun ChitsScreen(
                         OutlinedTextField(actual, { actual = it.filter { c -> c.isDigit() || c == '.' } }, modifier = Modifier.weight(1f), label = { Text("Actual (₹)") }, singleLine = true)
                         OutlinedTextField(interest, { interest = it.filter { c -> c.isDigit() || c == '.' } }, modifier = Modifier.weight(1f), label = { Text("Interest (₹)") }, singleLine = true)
                     }
-                    OutlinedTextField(cycle, { cycle = it }, label = { Text("Cycle (e.g. Monthly / 6 months / Yearly)") }, singleLine = true)
                     OutlinedTextField(startDate, { startDate = it }, label = { Text("Start date (YYYY-MM-DD)") }, singleLine = true)
                     OutlinedTextField(rosterText, { rosterText = it }, label = { Text("Members and lifting cycle (one per line: Name,1 or Name,-)") }, minLines = 4)
                     Text("Use 1..N for the cycle in which each member lifts. Use - if the lifting cycle is not decided yet.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
