@@ -86,11 +86,13 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.geometry.Offset
@@ -107,6 +109,7 @@ import androidx.compose.material.icons.filled.DarkMode
 import androidx.compose.material.icons.filled.LightMode
 import androidx.core.view.WindowInsetsControllerCompat
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
@@ -142,39 +145,16 @@ import java.time.ZoneId
 import java.time.Period
 import java.time.temporal.ChronoUnit
 
-private fun modernTypography(): androidx.compose.material3.Typography {
-    val base = androidx.compose.material3.Typography()
-    val font = FontFamily.SansSerif
-    val displayFont = FontFamily.Serif
-    return base.copy(
-        displayLarge = base.displayLarge.copy(fontFamily = displayFont, fontSize = 28.sp),
-        displayMedium = base.displayMedium.copy(fontFamily = displayFont, fontSize = 28.sp),
-        displaySmall = base.displaySmall.copy(fontFamily = displayFont, fontSize = 28.sp),
-        headlineLarge = base.headlineLarge.copy(fontFamily = displayFont, fontSize = 28.sp),
-        headlineMedium = base.headlineMedium.copy(fontFamily = displayFont, fontSize = 28.sp),
-        headlineSmall = base.headlineSmall.copy(fontFamily = displayFont, fontSize = 28.sp),
-        titleLarge = base.titleLarge.copy(fontFamily = font, fontSize = 20.sp),
-        titleMedium = base.titleMedium.copy(fontFamily = font, fontSize = 20.sp),
-        titleSmall = base.titleSmall.copy(fontFamily = font, fontSize = 20.sp),
-        bodyLarge = base.bodyLarge.copy(fontFamily = font, fontSize = 16.sp),
-        bodyMedium = base.bodyMedium.copy(fontFamily = font, fontSize = 16.sp),
-        bodySmall = base.bodySmall.copy(fontFamily = font, fontSize = 16.sp),
-        labelLarge = base.labelLarge.copy(fontFamily = font, fontSize = 12.sp),
-        labelMedium = base.labelMedium.copy(fontFamily = font, fontSize = 12.sp),
-        labelSmall = base.labelSmall.copy(fontFamily = font, fontSize = 12.sp)
-    )
-}
-
 private enum class AppPage(val label: String, val icon: ImageVector) {
     Home("Home", Icons.Filled.Home),
     Loans("Loans", Icons.Filled.AccountBalance),
-    People("People", Icons.Filled.People),
+    Paddy("Paddy", Icons.Filled.BarChart),
     Chits("Chits", Icons.Filled.Payments),
+    People("People", Icons.Filled.People),
     Calculators("Calculators", Icons.Filled.Calculate),
     Statistics("Stats", Icons.Filled.BarChart),
     Backup("Backup", Icons.Filled.Settings),
-    PaddySeasons("Paddy seasons", Icons.Filled.BarChart),
-    More("More", Icons.Filled.Apps)
+    Settings("Settings", Icons.Filled.Settings)
 }
 
 class MainActivity : androidx.fragment.app.FragmentActivity() {
@@ -203,16 +183,16 @@ private fun PranikaApp() {
     }
     val darkTheme = true
     val appColorScheme = androidx.compose.material3.darkColorScheme(
-        primary = Color(0xFF65A9FF), onPrimary = Color(0xFF071426),
-        primaryContainer = Color(0xFF173B67), onPrimaryContainer = Color(0xFFDCEBFF),
-        secondary = Color(0xFFB6A0FF), onSecondary = Color(0xFF21164A),
-        secondaryContainer = Color(0xFF392C66), onSecondaryContainer = Color(0xFFE9E1FF),
-        tertiary = Color(0xFF65D6B0), onTertiary = Color(0xFF06251D),
-        background = Color(0xFF080D18), onBackground = Color(0xFFF3F6FC),
-        surface = Color(0xE61A2231), onSurface = Color(0xFFF3F6FC),
-        surfaceVariant = Color(0xFF242F43), onSurfaceVariant = Color(0xFFAAB6C9),
-        outline = Color(0x667FA7D9), outlineVariant = Color(0x337FA7D9),
-        error = Color(0xFFFF6B78), onError = Color(0xFF2B0710)
+        primary = PranikaPalette.amber, onPrimary = PranikaPalette.background,
+        primaryContainer = Color(0xFF2A2118), onPrimaryContainer = PranikaPalette.text,
+        secondary = PranikaPalette.teal, onSecondary = PranikaPalette.text,
+        secondaryContainer = Color(0xFF172427), onSecondaryContainer = PranikaPalette.text,
+        tertiary = PranikaPalette.positive, onTertiary = PranikaPalette.background,
+        background = PranikaPalette.background, onBackground = PranikaPalette.text,
+        surface = PranikaPalette.elevated, onSurface = PranikaPalette.text,
+        surfaceVariant = PranikaPalette.raised, onSurfaceVariant = PranikaPalette.secondaryText,
+        outline = PranikaPalette.hairline, outlineVariant = PranikaPalette.hairline,
+        error = PranikaPalette.negative, onError = PranikaPalette.background
     )
     val db = remember { LoanDatabase.get(context) }
     val dao = db.loanDao()
@@ -224,7 +204,7 @@ private fun PranikaApp() {
     val chits by chitDao.observeChits().collectAsState(initial = emptyList())
     val chitPayments by chitDao.observePayments().collectAsState(initial = emptyList())
     val scope = rememberCoroutineScope()
-    var page by remember { mutableStateOf(AppPage.Home) }
+    var page by rememberSaveable { mutableStateOf(AppPage.Home) }
     var showExitConfirmation by remember { mutableStateOf(false) }
     var showAddLoan by remember { mutableStateOf(false) }
     var editLoan by remember { mutableStateOf<LoanEntity?>(null) }
@@ -245,8 +225,8 @@ private fun PranikaApp() {
             paymentFor != null -> paymentFor = null
             showAddLoan || editLoan != null -> { showAddLoan = false; editLoan = null }
             detailLoan != null -> detailLoan = null
-            page in listOf(AppPage.Calculators, AppPage.Statistics, AppPage.Backup, AppPage.PaddySeasons, AppPage.Chits) -> page = AppPage.More
-            page == AppPage.More -> page = AppPage.Home
+            page in listOf(AppPage.Calculators, AppPage.Statistics, AppPage.Backup) -> page = AppPage.Settings
+            page == AppPage.Settings -> page = AppPage.Home
             page != AppPage.Home -> page = AppPage.Home
             else -> showExitConfirmation = true
         }
@@ -363,17 +343,15 @@ private fun PranikaApp() {
         }
     }
 
-    MaterialTheme(colorScheme = appColorScheme, typography = modernTypography()) {
+    PranikaTheme {
         Scaffold(
-            modifier = Modifier.fillMaxSize()
-                .background(Brush.radialGradient(listOf(Color(0x33528FFF), Color.Transparent), center = Offset(820f, 100f), radius = 1050f))
-                .background(Brush.radialGradient(listOf(Color(0x222A1E5B), Color.Transparent), center = Offset(80f, 1500f), radius = 900f)),
+            modifier = Modifier.fillMaxSize(),
             contentWindowInsets = WindowInsets.safeDrawing,
-            containerColor = Color.Transparent,
+            containerColor = PranikaPalette.background,
             topBar = {
                 TopAppBar(
                     colors = androidx.compose.material3.TopAppBarDefaults.topAppBarColors(
-                        containerColor = Color(0xE6101725)
+                        containerColor = PranikaPalette.background
                     ),
                     title = {
                         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(11.dp)) {
@@ -388,6 +366,7 @@ private fun PranikaApp() {
                                 Text(page.label, style = MaterialTheme.typography.labelSmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant)
                             }
+                            Box(Modifier.size(6.dp).clip(RoundedCornerShape(50)).background(PranikaPalette.amber))
                         }
                     },
                     actions = {}
@@ -395,13 +374,20 @@ private fun PranikaApp() {
             },
             bottomBar = {
                 Column {
-                    NavigationBar(containerColor = Color(0xF20D1421)) {
-                        listOf(AppPage.Home, AppPage.Loans, AppPage.Chits, AppPage.People, AppPage.More).forEach { item ->
+                    NavigationBar(containerColor = PranikaPalette.elevated) {
+                        listOf(AppPage.Home, AppPage.Loans, AppPage.Paddy, AppPage.Chits, AppPage.Settings).forEach { item ->
                             NavigationBarItem(
-                                selected = if (item == AppPage.More) page in listOf(AppPage.More, AppPage.Calculators, AppPage.Statistics, AppPage.Backup, AppPage.PaddySeasons) else page == item,
+                                selected = if (item == AppPage.Settings) page in listOf(AppPage.Settings, AppPage.Calculators, AppPage.Statistics, AppPage.Backup) else page == item,
                                 onClick = { page = item },
                                 icon = { Icon(item.icon, contentDescription = item.label) },
-                                label = { Text(item.label) }
+                                label = { Text(item.label) },
+                                colors = androidx.compose.material3.NavigationBarItemDefaults.colors(
+                                    selectedIconColor = PranikaPalette.amber,
+                                    selectedTextColor = PranikaPalette.amber,
+                                    indicatorColor = Color(0xFF2A2118),
+                                    unselectedIconColor = PranikaPalette.muted,
+                                    unselectedTextColor = PranikaPalette.muted
+                                )
                             )
                         }
                     }
@@ -409,12 +395,14 @@ private fun PranikaApp() {
             },
             snackbarHost = { androidx.compose.material3.SnackbarHost(snackbarHostState) },
             floatingActionButton = {
-                FloatingActionButton(
-                    onClick = { showAddLoan = true },
-                    containerColor = MaterialTheme.colorScheme.primary,
-                    contentColor = MaterialTheme.colorScheme.onPrimary
-                ) {
-                    Icon(Icons.Filled.Add, contentDescription = "Add a new loan")
+                if (page == AppPage.Home || page == AppPage.Loans) {
+                    FloatingActionButton(
+                        onClick = { showAddLoan = true },
+                        containerColor = MaterialTheme.colorScheme.primary,
+                        contentColor = MaterialTheme.colorScheme.onPrimary
+                    ) {
+                        Icon(Icons.Filled.Add, contentDescription = "Add a new loan")
+                    }
                 }
             }
         ) { padding ->
@@ -442,7 +430,7 @@ private fun PranikaApp() {
                 AppPage.Statistics -> StatisticsScreen(
                     Modifier.padding(padding), loans, payments, ::balance, totalOutstanding, totalPrincipal, paddyRecords
                 )
-                AppPage.PaddySeasons -> PaddySeasonScreen(
+                AppPage.Paddy -> PaddySeasonScreen(
                     modifier = Modifier.padding(padding), records = paddyRecords,
                     onSave = { record -> scope.launch {
                         if (record.id == 0L) dao.addSeasonPaddy(record) else dao.updateSeasonPaddy(record)
@@ -453,7 +441,7 @@ private fun PranikaApp() {
                         refreshAutomaticBackup(context, dao)
                     } }
                 )
-                AppPage.More -> MoreScreen(
+                AppPage.Settings -> MoreScreen(
                     modifier = Modifier.padding(padding),
                     onNavigate = { destination -> page = destination }
                 )
@@ -1194,7 +1182,7 @@ private fun LoanDetailsDialog(
                     Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 18.dp, vertical = 16.dp),
                     verticalArrangement = Arrangement.spacedBy(16.dp)
                 ) {
-                    Card(shape = RoundedCornerShape(26.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primary) , elevation = CardDefaults.cardElevation(defaultElevation = 6.dp)) {
+                    Card(shape = RoundedCornerShape(26.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primary) , elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)) {
                         Column(Modifier.fillMaxWidth().padding(24.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
                             Text("CURRENT AMOUNT DUE", style = MaterialTheme.typography.labelMedium,
                                 color = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.78f), fontWeight = FontWeight.Bold)
@@ -1209,7 +1197,7 @@ private fun LoanDetailsDialog(
                         ReportMetric("Accrued interest", money(combinedInterest), Modifier.weight(1f))
                     }
                     Card(
-                        modifier = Modifier.fillMaxWidth().border(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.22f), RoundedCornerShape(22.dp)),
+                        modifier = Modifier.fillMaxWidth().border(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.22f), RoundedCornerShape(18.dp)),
                         shape = RoundedCornerShape(22.dp),
                         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer)
                      , elevation = CardDefaults.cardElevation(defaultElevation = 6.dp)) {
@@ -1286,7 +1274,7 @@ private fun LoanDetailsDialog(
                         }
                     }
                     Card(
-                        modifier = Modifier.fillMaxWidth().border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(24.dp)),
+                        modifier = Modifier.fillMaxWidth().border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(18.dp)),
                         shape = RoundedCornerShape(24.dp),
                         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
                      , elevation = CardDefaults.cardElevation(defaultElevation = 6.dp)) {
@@ -1363,127 +1351,105 @@ private fun DetailLine(label: String, value: String) {
     }
 }
 @Composable
+@Composable
 private fun DashboardScreen(
     modifier: Modifier, loans: List<LoanEntity>, outstanding: Double, principal: Double,
     paid: Double, monthlyInterest: Double, balance: (LoanEntity) -> Double, onViewLoans: () -> Unit,
     onViewDetails: (LoanEntity) -> Unit, payments: List<PaymentEntity>, paddyRecords: List<SeasonPaddyEntity>,
     chits: List<ChitEntity>, chitPayments: List<ChitPaymentEntity>
 ) {
-    val heroDecoration = Color(0xFF8ABFFF).copy(alpha = 0.13f)
-    LazyColumn(modifier.fillMaxSize().padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+    val interestNow = loans.sumOf { loan ->
+        loanBalance(loan, payments.filter { it.loanId == loan.id }, System.currentTimeMillis()).interestOutstanding
+    }
+    val paddyBags = paddyRecords.sumOf { it.bags }
+    val paddyQuintals = paddyRecords.sumOf { paddyNetQuintals(it) }
+    val paddyValue = paddyRecords.sumOf { paddyNetValue(it) }
+    val paddyPaid = paddyRecords.sumOf { it.paidAmount }
+    val chitValue = chits.sumOf { it.actualAmount + it.interestAmount }
+    val chitPaid = chitPayments.sumOf { it.amount }
+    val recentPayments = payments.sortedByDescending { it.paidAt }.take(5)
+    LazyColumn(modifier.fillMaxSize().background(PranikaPalette.background).padding(horizontal = 16.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp)) {
         item {
-            Column(Modifier.padding(top = 8.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                Text("Good to see you", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
-                Text("Your finances, at a glance", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
-                Text("A clear view of your financial activity.", style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Column(Modifier.fillMaxWidth().padding(top = 16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text("Your financial overview", style = MaterialTheme.typography.headlineSmall, color = PranikaPalette.text)
+                Text("A clear record of balances, activity and commitments.", style = MaterialTheme.typography.bodyMedium,
+                    color = PranikaPalette.secondaryText)
             }
         }
         item {
-            Card(colors = CardDefaults.cardColors(containerColor = Color(0xFF15345B)),
-                shape = RoundedCornerShape(28.dp), modifier = Modifier.fillMaxWidth() , elevation = CardDefaults.cardElevation(defaultElevation = 6.dp)) {
-                Box {
-                    Canvas(Modifier.align(Alignment.TopEnd).size(150.dp)) {
-                        drawCircle(heroDecoration, size.minDimension * 0.48f, androidx.compose.ui.geometry.Offset(size.width * 0.82f, size.height * 0.08f))
-                        drawCircle(heroDecoration, size.minDimension * 0.27f, androidx.compose.ui.geometry.Offset(size.width * 0.82f, size.height * 0.08f))
-                    }
-                    Column(Modifier.fillMaxWidth().padding(22.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Text("Pranika · FINANCIAL OVERVIEW", color = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.78f),
-                            style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold)
-                        Text("Current outstanding", color = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.92f),
-                            style = MaterialTheme.typography.bodyMedium)
-                        Text(money(outstanding), color = MaterialTheme.colorScheme.onPrimary,
-                            style = MaterialTheme.typography.headlineLarge, fontWeight = FontWeight.Bold)
-                        Text("${loans.size} active loan ${if (loans.size == 1) "record" else "records"}",
-                            color = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.78f), style = MaterialTheme.typography.bodySmall)
-                        Spacer(Modifier.height(2.dp))
-                        androidx.compose.material3.TextButton(onClick = onViewLoans) {
-                            Text("Review loans  →", color = MaterialTheme.colorScheme.onPrimary, fontWeight = FontWeight.Bold)
-                        }
+            FinancialSummaryCard("TOTAL LOAN OUTSTANDING", money(outstanding),
+                "${loans.size} loan records · ${money(interestNow)} accrued interest", Modifier.fillMaxWidth())
+        }
+        item {
+            SectionHeader("Loans", "Principal, interest and repayment position")
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                StatisticsCard("Principal", money(principal), Modifier.weight(1f))
+                StatisticsCard("Accrued interest", money(interestNow), Modifier.weight(1f))
+            }
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                StatisticsCard("Paid", money(paid), Modifier.weight(1f))
+                StatisticsCard("Outstanding", money(outstanding), Modifier.weight(1f))
+            }
+            if (loans.isNotEmpty()) {
+                FinancialCardDeck(items = loans.take(8), itemLabel = { it.personName }) { loan ->
+                    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        Text("LOAN RECORD", style = MaterialTheme.typography.labelMedium, color = PranikaPalette.amber)
+                        Text(listOf(loan.personName, loan.personName2, loan.personName3).filter { it.isNotBlank() }.joinToString(" · "),
+                            style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        Text(money(balance(loan)), style = MaterialTheme.typography.headlineMedium)
+                        Text("Outstanding · Principal ${money(loan.principal)}", style = MaterialTheme.typography.labelSmall, color = PranikaPalette.secondaryText)
+                        TextButton(onClick = { onViewDetails(loan) }) { Text("Open record", color = PranikaPalette.amber) }
                     }
                 }
-            }
-        }
-        if (paddyRecords.isNotEmpty()) item {
-            val bags = paddyRecords.sumOf { it.bags }
-            val quintals = paddyRecords.sumOf { paddyNetQuintals(it) }
-            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                StatCard("Paddy bags", bags.toString(), Modifier.weight(1f))
-                StatCard("Paddy stock", "${paddyNumber(quintals)} qtl", Modifier.weight(1f))
-            }
+            } else EmptyState("No loan records", "Create a loan to see its principal, interest and balance here.")
+            TextButton(onClick = onViewLoans) { Text("View all loans", color = PranikaPalette.amber) }
         }
         item {
-            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                StatCard("Principal", money(principal), Modifier.weight(1f))
-                StatCard("Payments", money(paid), Modifier.weight(1f))
-            }
-        }
-        item {
-            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                StatCard("Monthly interest", money(monthlyInterest), Modifier.weight(1f))
-                StatCard("People", loans.flatMap { listOf(it.personName, it.personName2, it.personName3) }.filter { it.isNotBlank() }.map { it.trim().lowercase() }.distinct().size.toString(), Modifier.weight(1f))
-            }
-        }
-        item {
-            GlassPanel("Loans", "Principal, accrued interest and current outstanding") {
-                val interestNow = loans.sumOf { loan ->
-                    loanBalance(loan, payments.filter { it.loanId == loan.id }, System.currentTimeMillis()).interestOutstanding
-                }
-                DetailLine("Principal", money(principal))
-                DetailLine("Accrued interest", money(interestNow))
-                DetailLine("Payments recorded", money(paid))
-                DetailLine("Current outstanding", money(outstanding))
-                DetailLine("Loan records", loans.size.toString())
-            }
-        }
-        item {
-            GlassPanel("Paddy", "Harvest and settlement totals") {
-                val bags = paddyRecords.sumOf { it.bags }
-                val quintals = paddyRecords.sumOf { paddyNetQuintals(it) }
-                val value = paddyRecords.sumOf { paddyNetValue(it) }
-                val paidPaddy = paddyRecords.sumOf { it.paidAmount }
+            SectionHeader("Paddy", "Harvest, stock and settlement")
+            CategorySummaryCard("Paddy records", "Independent paddy accounting") {
                 DetailLine("Recorded lots", paddyRecords.size.toString())
-                DetailLine("Bags / net weight", "$bags bags · ${paddyNumber(quintals)} qtl")
-                DetailLine("Estimated value", money(value))
-                DetailLine("Paid / remaining", "${money(paidPaddy)} / ${money((value - paidPaddy).coerceAtLeast(0.0))}")
+                DetailLine("Bags / net weight", "$paddyBags bags · ${paddyNumber(paddyQuintals)} qtl")
+                DetailLine("Estimated value", money(paddyValue))
+                DetailLine("Paid / remaining", "${money(paddyPaid)} / ${money((paddyValue - paddyPaid).coerceAtLeast(0.0))}")
             }
         }
         item {
-            GlassPanel("Chits", "Individual chit records and contributions") {
-                val value = chits.sumOf { it.actualAmount + it.interestAmount }
-                val contributed = chitPayments.sumOf { it.amount }
-                DetailLine("Chit records", chits.size.toString())
+            SectionHeader("Chits", "Individual records and contributions")
+            CategorySummaryCard("Chit portfolio", "${chits.size} individual records · ${chits.sumOf { it.memberCount }} total members") {
                 DetailLine("Actual amount", money(chits.sumOf { it.actualAmount }))
                 DetailLine("Interest", money(chits.sumOf { it.interestAmount }))
-                DetailLine("Contributions", money(contributed))
-                DetailLine("Outstanding", money((value - contributed).coerceAtLeast(0.0)))
+                DetailLine("Total value", money(chitValue))
+                DetailLine("Contributions", money(chitPaid))
+                DetailLine("Outstanding", money((chitValue - chitPaid).coerceAtLeast(0.0)))
+            }
+            if (chits.isNotEmpty()) {
+                FinancialCardDeck(items = chits.take(8), itemLabel = { it.personName }) { chit ->
+                    val contributed = chitPayments.filter { it.chitId == chit.id }.sumOf { it.amount }
+                    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        Text("CHIT RECORD", style = MaterialTheme.typography.labelMedium, color = PranikaPalette.teal)
+                        Text(chit.personName, style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        Text(money(chit.actualAmount + chit.interestAmount), style = MaterialTheme.typography.headlineMedium)
+                        Text("${chit.memberCount} members · ${chit.cycle}", style = MaterialTheme.typography.labelSmall, color = PranikaPalette.secondaryText)
+                        Text("Contributed ${money(contributed)}", style = MaterialTheme.typography.bodyMedium)
+                    }
+                }
             }
         }
         item {
-            Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                Text("Recent activity", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
-                Text("Recent loans and repayments across your records.", style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant)
+            SectionHeader("Recent activity", "Latest loan repayments")
+            if (recentPayments.isEmpty()) {
+                Text("No repayments recorded yet.", style = MaterialTheme.typography.bodyMedium, color = PranikaPalette.secondaryText)
+            } else recentPayments.forEach { payment ->
+                val related = loans.firstOrNull { it.id == payment.loanId }
+                TransactionItem(
+                    related?.personName?.let { "Repayment · $it" } ?: "Loan repayment",
+                    "${formatDate(payment.paidAt)} · ${payment.paymentMethod}",
+                    money(payment.amount), positive = true
+                )
             }
         }
-        if (loans.isEmpty()) item { EmptyState("Your first loan starts here", "Tap the + button to add a clear, private record.") }
-        items(loans.take(5), key = { it.id }) {
-            loan -> LoanCard(loan, balance(loan), payments.filter { it.loanId == loan.id }.sumOf { it.amount }, {}, null, null, { onViewDetails(loan) }, compact = true)
-        }
-        item { Text("Recent repayments", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold) }
-        if (payments.isEmpty()) item { Text("No repayments recorded yet.", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant) }
-        items(payments.sortedByDescending { it.paidAt }.take(5), key = { "recent-payment-${it.id}" }) { payment ->
-            val relatedLoan = loans.firstOrNull { it.id == payment.loanId }
-            GlassPanel(money(payment.amount), "${formatDate(payment.paidAt)} · ${payment.paymentMethod}") {
-                DetailLine("Person", relatedLoan?.let { listOf(it.personName, it.personName2, it.personName3).filter(String::isNotBlank).joinToString(" · ") } ?: "Loan record")
-                if (payment.referenceNumber.isNotBlank()) DetailLine("Reference", payment.referenceNumber)
-                if (payment.note.isNotBlank()) Text(payment.note, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            }
-        }
-        item { androidx.compose.material3.OutlinedButton(onClick = onViewLoans, modifier = Modifier.fillMaxWidth()) { Text("View all loan records") } }
-        item { Text("Repayments settle accrued interest first; future interest uses the remaining principal.",
-            style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.padding(bottom = 10.dp)) }
+        item { Spacer(Modifier.height(16.dp)) }
     }
 }
 
@@ -1557,7 +1523,7 @@ private fun GroupedLoanCard(
         modifier = Modifier.fillMaxWidth().border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(22.dp)),
         shape = RoundedCornerShape(22.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        elevation = CardDefaults.cardElevation(defaultElevation = 5.dp)
+        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
     ) {
         Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -3843,17 +3809,16 @@ private fun MoreScreen(
     onNavigate: (AppPage) -> Unit
 ) {
     val destinations = listOf(
-        Triple(AppPage.Chits, Icons.Filled.Payments, "Chits ledger" to "Track individual chit amounts, members, cycles and contributions"),
+        Triple(AppPage.People, Icons.Filled.People, "People & statements" to "Browse people, related loans and statements"),
         Triple(AppPage.Calculators, Icons.Filled.Calculate, "Calculators" to "Loan, interest and paddy calculations"),
         Triple(AppPage.Statistics, Icons.Filled.BarChart, "Statistics & reports" to "Portfolio totals, repayment trends and insights"),
-        Triple(AppPage.PaddySeasons, Icons.Filled.BarChart, "Paddy seasons & storage" to "Track farmers, bags, quintals, payments and storage"),
         Triple(AppPage.Backup, Icons.Filled.Settings, "Backup & security" to "Protect, export and restore your records")
     )
     Column(
         modifier = modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        Text("More tools", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+        Text("Settings & tools", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
         Text(
             "Calculations, insights and data protection in one place.",
             style = MaterialTheme.typography.bodyMedium,
