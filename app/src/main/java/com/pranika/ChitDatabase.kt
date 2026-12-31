@@ -10,6 +10,8 @@ import androidx.room.Query
 import androidx.room.Room
 import androidx.room.RoomDatabase
 import androidx.room.Update
+import androidx.room.migration.Migration
+import androidx.sqlite.db.SupportSQLiteDatabase
 import kotlinx.coroutines.flow.Flow
 
 @Entity(tableName = "chits")
@@ -33,6 +35,15 @@ data class ChitPaymentEntity(
     val note: String = ""
 )
 
+@Entity(tableName = "chit_members")
+data class ChitMemberEntity(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val chitId: Long,
+    val memberName: String,
+    /** 1-based cycle number; null means this member has not lifted yet. */
+    val liftedInCycle: Int?
+)
+
 @Dao
 interface ChitDao {
     @Query("SELECT * FROM chits ORDER BY startDate DESC, id DESC")
@@ -41,11 +52,20 @@ interface ChitDao {
     @Query("SELECT * FROM chit_payments ORDER BY paidAt DESC, id DESC")
     fun observePayments(): Flow<List<ChitPaymentEntity>>
 
+    @Query("SELECT * FROM chit_members ORDER BY chitId, id")
+    fun observeMembers(): Flow<List<ChitMemberEntity>>
+
     @Insert
     suspend fun addChit(chit: ChitEntity): Long
 
     @Update
     suspend fun updateChit(chit: ChitEntity)
+
+    @Query("DELETE FROM chit_members WHERE chitId = :chitId")
+    suspend fun deleteMembersForChit(chitId: Long)
+
+    @Insert
+    suspend fun addMembers(members: List<ChitMemberEntity>)
 
     @Query("DELETE FROM chit_payments WHERE chitId = :chitId")
     suspend fun deletePaymentsForChit(chitId: Long)
@@ -60,11 +80,17 @@ interface ChitDao {
     suspend fun deletePayment(paymentId: Long)
 }
 
-@Database(entities = [ChitEntity::class, ChitPaymentEntity::class], version = 1, exportSchema = false)
+@Database(entities = [ChitEntity::class, ChitPaymentEntity::class, ChitMemberEntity::class], version = 2, exportSchema = false)
 abstract class ChitDatabase : RoomDatabase() {
     abstract fun chitDao(): ChitDao
 
     companion object {
+        private val MIGRATION_1_2 = object : Migration(1, 2) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("CREATE TABLE IF NOT EXISTS chit_members (id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, chitId INTEGER NOT NULL, memberName TEXT NOT NULL, liftedInCycle INTEGER)")
+            }
+        }
+
         @Volatile private var INSTANCE: ChitDatabase? = null
 
         fun get(context: Context): ChitDatabase =
@@ -73,7 +99,7 @@ abstract class ChitDatabase : RoomDatabase() {
                     context.applicationContext,
                     ChitDatabase::class.java,
                     "pranika_chits.db"
-                ).build().also { INSTANCE = it }
+                ).addMigrations(MIGRATION_1_2).build().also { INSTANCE = it }
             }
     }
 }
