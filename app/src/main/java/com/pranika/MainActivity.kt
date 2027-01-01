@@ -1374,7 +1374,7 @@ private fun DashboardScreen(
     val paddyQuintals = paddyRecords.sumOf { paddyNetQuintals(it) }
     val paddyValue = paddyRecords.sumOf { paddyNetValue(it) }
     val paddyPaid = paddyRecords.sumOf { it.paidAmount }
-    val chitValue = chits.sumOf { it.actualAmount + it.interestAmount }
+    val chitValue = chits.sumOf { it.actualAmount }
     val chitPaid = chitPayments.sumOf { it.amount }
     val recentPayments = payments.sortedByDescending { it.paidAt }.take(5)
     LazyColumn(modifier.fillMaxSize().background(PranikaPalette.background).padding(horizontal = 16.dp),
@@ -1438,7 +1438,7 @@ private fun DashboardScreen(
                     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                         Text("CHIT RECORD", style = MaterialTheme.typography.labelMedium, color = PranikaPalette.teal)
                         Text(chit.personName, style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                        Text(money(chit.actualAmount + chit.interestAmount), style = MaterialTheme.typography.headlineMedium)
+                        Text(money(chit.actualAmount), style = MaterialTheme.typography.headlineMedium)
                         Text("${chit.memberCount} members · ${chit.cycle}", style = MaterialTheme.typography.labelSmall, color = PranikaPalette.secondaryText)
                         Text("Contributed ${money(contributed)}", style = MaterialTheme.typography.bodyMedium)
                     }
