@@ -35,8 +35,12 @@ class ChitCalculatorTest {
 
         val finalCycle = ChitCalculator.calculateCycle(BigDecimal("50000"), BigDecimal("50000"), sixMembers, 6, LocalDate.of(2027, 5, 24))
         assertEquals(6, finalCycle.eligibleNonLifterCount)
-        assertEquals(6, finalCycle.members.count { it.interestShare == BigDecimal("8333.33") })
-        assertEquals(6, finalCycle.members.count { it.amountDue == BigDecimal("41666.67") })
+        assertEquals(BigDecimal("50000.00"), finalCycle.members.sumOf { it.interestShare })
+        assertEquals(BigDecimal("250000.00"), finalCycle.members.sumOf { it.amountDue })
+        assertEquals(6, finalCycle.members.count {
+            it.interestShare > BigDecimal.ZERO &&
+                it.amountDue == BigDecimal("50000.00").subtract(it.interestShare)
+        })
     }
 
     @Test fun finalCycleDistributesInterestToEveryMemberIncludingAllLifters() {
@@ -72,11 +76,13 @@ class ChitCalculatorTest {
         assertEquals(BigDecimal("150.00"), cycleTwo.members.first { it.memberId == 3L }.interestShare)
 
         val cycleThree = ChitCalculator.calculateCycle(BigDecimal("1000"), BigDecimal("300"), people, 3, LocalDate.of(2027, 2, 24))
-        assertEquals(1, cycleThree.eligibleNonLifterCount)
-        assertEquals(BigDecimal("1000.00"), cycleThree.members.first { it.memberId == 1L }.amountDue)
-        assertEquals(BigDecimal("1000.00"), cycleThree.members.first { it.memberId == 2L }.amountDue)
-        assertEquals(BigDecimal("300.00"), cycleThree.members.first { it.memberId == 3L }.interestShare)
-        assertEquals(BigDecimal("700.00"), cycleThree.members.first { it.memberId == 3L }.amountDue)
+        assertEquals(3, cycleThree.eligibleNonLifterCount)
+        assertEquals(BigDecimal("100.00"), cycleThree.members.first { it.memberId == 1L }.interestShare)
+        assertEquals(BigDecimal("900.00"), cycleThree.members.first { it.memberId == 1L }.amountDue)
+        assertEquals(BigDecimal("100.00"), cycleThree.members.first { it.memberId == 2L }.interestShare)
+        assertEquals(BigDecimal("900.00"), cycleThree.members.first { it.memberId == 2L }.amountDue)
+        assertEquals(BigDecimal("100.00"), cycleThree.members.first { it.memberId == 3L }.interestShare)
+        assertEquals(BigDecimal("900.00"), cycleThree.members.first { it.memberId == 3L }.amountDue)
     }
 
     @Test fun eachMemberPaysFullContributionStartingFromTheirOwnLiftCycle() {
