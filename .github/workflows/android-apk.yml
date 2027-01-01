@@ -40,23 +40,74 @@ jobs:
         with:
           gradle-version: "8.9"
 
-      - name: Prepare and validate permanent release signing key
+      - name: Restore permanent release keystore
+        id: restore_keystore
+        shell: bash
         env:
           KEYSTORE_BASE64: ${{ secrets.PRANIKA_KEYSTORE_BASE64 }}
+        run: |
+          set -euo pipefail
+          set +x
+          KEYSTORE_B64_CLEAN="$(printf '%s' "$KEYSTORE_BASE64" | tr -d '[:space:]' | tr '_-' '/+')"
+          B64_LENGTH=${#KEYSTORE_B64_CLEAN}
+          echo "Keystore Base64 character count: $B64_LENGTH"
+          echo "Keystore Base64 length remainder: $((B64_LENGTH % 4))"
+          if [[ "$B64_LENGTH" -eq 0 ]]; then
+            echo "::error::The keystore secret is empty."
+            exit 1
+          fi
+          case $((B64_LENGTH % 4)) in
+            0) ;;
+            2) KEYSTORE_B64_CLEAN="${KEYSTORE_B64_CLEAN}==" ;;
+            3) KEYSTORE_B64_CLEAN="${KEYSTORE_B64_CLEAN}=" ;;
+            1)
+              echo "::error::The keystore secret has an impossible Base64 length (remainder 1)."
+              exit 1
+              ;;
+          esac
+          if ! printf '%s' "$KEYSTORE_B64_CLEAN" | base64 --decode > "$RUNNER_TEMP/pranika-release.jks"; then
+            echo "::error::Base64 decoding failed. The secret does not contain a valid encoded keystore."
+            exit 1
+          fi
+          if [[ ! -s "$RUNNER_TEMP/pranika-release.jks" ]]; then
+            echo "::error::Base64 decoding produced an empty keystore file."
+            exit 1
+          fi
+          echo "Restored keystore file size: $(wc -c < "$RUNNER_TEMP/pranika-release.jks") bytes"
+          echo "keystore_path=$RUNNER_TEMP/pranika-release.jks" >> "$GITHUB_OUTPUT"
+
+      - name: Validate keystore container, store password, and alias
+        shell: bash
+        env:
           KEYSTORE_PASSWORD: ${{ secrets.PRANIKA_KEYSTORE_PASSWORD }}
           KEY_ALIAS: ${{ secrets.PRANIKA_KEY_ALIAS }}
         run: |
           set -euo pipefail
-          KEYSTORE_B64_CLEAN="$(printf '%s' "$KEYSTORE_BASE64" | tr -d '[:space:]' | tr '_-' '/+')"
-          case $((${#KEYSTORE_B64_CLEAN} % 4)) in
-            0) ;;
-            2) KEYSTORE_B64_CLEAN="${KEYSTORE_B64_CLEAN}==" ;;
-            3) KEYSTORE_B64_CLEAN="${KEYSTORE_B64_CLEAN}=" ;;
-            *) echo "::error::The configured keystore secret is not valid Base64."; exit 1 ;;
-          esac
-          printf '%s' "$KEYSTORE_B64_CLEAN" | base64 --decode > "$RUNNER_TEMP/pranika-release.jks"
-          test -s "$RUNNER_TEMP/pranika-release.jks"
-          keytool -list -keystore "$RUNNER_TEMP/pranika-release.jks" -storepass "$KEYSTORE_PASSWORD" -alias "$KEY_ALIAS" >/dev/null
+          set +x
+          if ! keytool -list -keystore "$RUNNER_TEMP/pranika-release.jks" -storepass "$KEYSTORE_PASSWORD" -alias "$KEY_ALIAS" > "$RUNNER_TEMP/pranika-keytool-validation.log" 2>&1; then
+            echo "::error::Keystore validation failed. Check that the restored file is a valid keystore and that the store password and alias match the existing key."
+            sed -E 's/(password|storepass)[^:]*:.*/\1: [REDACTED]/I' "$RUNNER_TEMP/pranika-keytool-validation.log"
+            exit 1
+          fi
+          cat "$RUNNER_TEMP/pranika-keytool-validation.log"
+
+      - name: Validate permanent private-key password
+        shell: bash
+        env:
+          KEYSTORE_PASSWORD: ${{ secrets.PRANIKA_KEYSTORE_PASSWORD }}
+          KEY_PASSWORD: ${{ secrets.PRANIKA_KEY_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.PRANIKA_KEY_ALIAS }}
+        run: |
+          set -euo pipefail
+          set +x
+          if ! keytool -certreq -alias "$KEY_ALIAS" -keystore "$RUNNER_TEMP/pranika-release.jks" -storepass "$KEYSTORE_PASSWORD" -keypass "$KEY_PASSWORD" -file "$RUNNER_TEMP/pranika-signing-check.csr" > "$RUNNER_TEMP/pranika-keypass-validation.log" 2>&1; then
+            echo "::error::Private-key validation failed. The alias exists, but the configured key password could not unlock it."
+            cat "$RUNNER_TEMP/pranika-keypass-validation.log"
+            exit 1
+          fi
+          test -s "$RUNNER_TEMP/pranika-signing-check.csr"
+          echo "Permanent private key unlocked successfully."
+          rm -f "$RUNNER_TEMP/pranika-signing-check.csr" "$RUNNER_TEMP/pranika-keypass-validation.log"
 
       - name: Run Android unit tests
         env:
