@@ -34,9 +34,24 @@ class ChitCalculatorTest {
         assertEquals(BigDecimal("37500.00"), second.members.first { it.memberId == 3L }.amountDue)
 
         val finalCycle = ChitCalculator.calculateCycle(BigDecimal("50000"), BigDecimal("50000"), sixMembers, 6, LocalDate.of(2027, 5, 24))
-        assertEquals(0, finalCycle.eligibleNonLifterCount)
-        assertEquals(0, finalCycle.members.count { it.interestShare > BigDecimal.ZERO })
-        assertEquals(6, finalCycle.members.count { it.amountDue == BigDecimal("50000.00") })
+        assertEquals(6, finalCycle.eligibleNonLifterCount)
+        assertEquals(6, finalCycle.members.count { it.interestShare == BigDecimal("8333.33") })
+        assertEquals(6, finalCycle.members.count { it.amountDue == BigDecimal("41666.67") })
+    }
+
+    @Test fun finalCycleDistributesInterestToEveryMemberIncludingAllLifters() {
+        val people = listOf(
+            ChitMemberPlan(1, "A", 1), ChitMemberPlan(2, "B", 2),
+            ChitMemberPlan(3, "C", 3), ChitMemberPlan(4, "D", 4),
+            ChitMemberPlan(5, "E", 5), ChitMemberPlan(6, "F", 6)
+        )
+        val result = ChitCalculator.calculateCycle(
+            BigDecimal("8333.33"), BigDecimal("8333.33"), people, 6, LocalDate.of(2027, 5, 24)
+        )
+        assertEquals(6, result.eligibleNonLifterCount)
+        assertEquals(6, result.members.count { it.interestShare == BigDecimal("1388.88") || it.interestShare == BigDecimal("1388.89") })
+        assertEquals(BigDecimal("6944.44"), result.members.first { it.memberId == 1L }.amountDue)
+        assertEquals(BigDecimal("8333.33"), result.members.sumOf { it.interestShare })
     }
 
     @Test fun futureLiftersReceiveInterestUntilTheirOwnLiftThenPayFullAmount() {
