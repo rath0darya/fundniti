@@ -22,6 +22,9 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.weight
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -79,6 +82,10 @@ import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.rememberTopAppBarState
 import androidx.compose.runtime.Composable
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -95,6 +102,7 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.geometry.Offset
@@ -379,21 +387,83 @@ private fun PranikaApp() {
             },
             bottomBar = {
                 Column {
-                    NavigationBar(containerColor = PranikaPalette.elevated) {
-                        listOf(AppPage.Home, AppPage.Loans, AppPage.Paddy, AppPage.Chits, AppPage.Settings).forEach { item ->
-                            NavigationBarItem(
-                                selected = if (item == AppPage.Settings) page in listOf(AppPage.Settings, AppPage.Calculators, AppPage.Statistics, AppPage.Backup) else page == item,
-                                onClick = { page = item },
-                                icon = { Icon(item.icon, contentDescription = item.label) },
-                                label = { Text(item.label) },
-                                colors = androidx.compose.material3.NavigationBarItemDefaults.colors(
-                                    selectedIconColor = PranikaPalette.amber,
-                                    selectedTextColor = PranikaPalette.amber,
-                                    indicatorColor = Color(0xFF2A2118),
-                                    unselectedIconColor = PranikaPalette.muted,
-                                    unselectedTextColor = PranikaPalette.muted
-                                )
+                    val navItems = listOf(AppPage.Home, AppPage.Loans, AppPage.Paddy, AppPage.Chits, AppPage.Settings)
+                    val selectedIndex = navItems.indexOfFirst { item ->
+                        if (item == AppPage.Settings) page in listOf(AppPage.Settings, AppPage.Calculators, AppPage.Statistics, AppPage.Backup) else page == item
+                    }.coerceAtLeast(0)
+                    NavigationBar(containerColor = Color.Transparent) {
+                        BoxWithConstraints(Modifier.fillMaxWidth().height(72.dp)) {
+                            val itemWidth = maxWidth / navItems.size
+                            val lensWidth = 54.dp
+                            val lensOffset by animateDpAsState(
+                                targetValue = itemWidth * selectedIndex + (itemWidth - lensWidth) / 2,
+                                animationSpec = tween(durationMillis = 430, easing = FastOutSlowInEasing),
+                                label = "glass-lens-position"
                             )
+                            Box(
+                                Modifier.offset(x = lensOffset, y = 7.dp)
+                                    .size(width = lensWidth, height = 46.dp)
+                                    .clip(RoundedCornerShape(23.dp))
+                                    .background(
+                                        Brush.linearGradient(
+                                            listOf(
+                                                Color.White.copy(alpha = 0.25f),
+                                                Color.White.copy(alpha = 0.075f),
+                                                Color.White.copy(alpha = 0.16f)
+                                            )
+                                        )
+                                    )
+                                    .border(1.dp, Color.White.copy(alpha = 0.38f), RoundedCornerShape(23.dp))
+                            ) {
+                                Box(
+                                    Modifier.align(Alignment.TopCenter).padding(top = 1.dp)
+                                        .width(29.dp).height(1.dp)
+                                        .background(Color.White.copy(alpha = 0.72f), RoundedCornerShape(50))
+                                )
+                                Box(
+                                    Modifier.align(Alignment.BottomCenter).padding(bottom = 2.dp)
+                                        .fillMaxWidth(0.58f).height(1.dp)
+                                        .background(PranikaPalette.amber.copy(alpha = 0.24f), RoundedCornerShape(50))
+                                )
+                            }
+                            Row(Modifier.fillMaxSize()) {
+                                navItems.forEachIndexed { index, item ->
+                                    val selected = index == selectedIndex
+                                    val lensFocus by animateFloatAsState(
+                                        targetValue = if (selected) 1f else 0f,
+                                        animationSpec = tween(durationMillis = 360, easing = FastOutSlowInEasing),
+                                        label = "glass-icon-refraction"
+                                    )
+                                    Box(
+                                        Modifier.weight(1f).fillMaxHeight()
+                                            .clickable { page = item },
+                                        contentAlignment = Alignment.Center
+                                    ) {
+                                        Column(
+                                            horizontalAlignment = Alignment.CenterHorizontally,
+                                            verticalArrangement = Arrangement.Center
+                                        ) {
+                                            Icon(
+                                                item.icon,
+                                                contentDescription = item.label,
+                                                tint = if (selected) PranikaPalette.amber else PranikaPalette.muted,
+                                                modifier = Modifier.size(23.dp).graphicsLayer {
+                                                    scaleX = 1f + 0.17f * lensFocus
+                                                    scaleY = 1f - 0.11f * lensFocus
+                                                    rotationZ = 2.4f * lensFocus
+                                                }
+                                            )
+                                            Spacer(Modifier.height(3.dp))
+                                            Text(
+                                                item.label,
+                                                color = if (selected) PranikaPalette.amber else PranikaPalette.muted,
+                                                style = MaterialTheme.typography.labelSmall,
+                                                maxLines = 1
+                                            )
+                                        }
+                                    }
+                                }
+                            }
                         }
                     }
                 }
