@@ -23,6 +23,12 @@ jobs:
       - name: Check out source
         uses: actions/checkout@v4
 
+      - name: Require permanent release signing secrets
+        if: ${{ env.HAS_RELEASE_KEY != 'true' }}
+        run: |
+          echo "::error::Permanent Pranika release signing secrets are missing. Configure all four PRANIKA_* signing secrets."
+          exit 1
+
       - name: Set up JDK 17
         uses: actions/setup-java@v4
         with:
@@ -40,16 +46,18 @@ jobs:
       - name: Build debug APK
         run: gradle --no-daemon clean assembleDebug
 
-      - name: Prepare release signing key
-        if: ${{ env.HAS_RELEASE_KEY == 'true' }}
+      - name: Prepare and validate permanent release signing key
         env:
           KEYSTORE_BASE64: ${{ secrets.PRANIKA_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.PRANIKA_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.PRANIKA_KEY_ALIAS }}
         run: |
           set -euo pipefail
           echo "$KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/pranika-release.jks"
           test -s "$RUNNER_TEMP/pranika-release.jks"
+          keytool -list -keystore "$RUNNER_TEMP/pranika-release.jks" -storepass "$KEYSTORE_PASSWORD" -alias "$KEY_ALIAS" >/dev/null
 
-      - name: Build optimized release APK
+      - name: Build optimized permanently signed release APK
         env:
           PRANIKA_KEYSTORE_PATH: ${{ runner.temp }}/pranika-release.jks
           PRANIKA_KEYSTORE_PASSWORD: ${{ secrets.PRANIKA_KEYSTORE_PASSWORD }}
@@ -57,60 +65,62 @@ jobs:
           PRANIKA_KEY_PASSWORD: ${{ secrets.PRANIKA_KEY_PASSWORD }}
         run: gradle --no-daemon assembleRelease
 
-      - name: Select and verify APK
+      - name: Select and verify APK and permanent signing certificate
         id: package
         shell: bash
+        env:
+          KEYSTORE_PASSWORD: ${{ secrets.PRANIKA_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.PRANIKA_KEY_ALIAS }}
         run: |
           set -euo pipefail
           version_name="$(grep -o 'versionName = "[^"]*"' app/build.gradle.kts | cut -d '"' -f 2 | head -n 1)"
           test -n "$version_name"
           APK="app/build/outputs/apk/release/app-release.apk"
-          if [[ "$HAS_RELEASE_KEY" == "true" ]]; then
-            suffix="RELEASE"
-          else
-            suffix="RELEASE-DEBUG-SIGNED"
-          fi
           test -s "$APK"
           APKSIGNER="$ANDROID_HOME/build-tools/$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -n 1)/apksigner"
-          "$APKSIGNER" verify --verbose "$APK"
-          "$APKSIGNER" verify --print-certs "$APK"
+          SIGNATURE_INFO="$("$APKSIGNER" verify --verbose --print-certs "$APK")"
+          printf '%s\n' "$SIGNATURE_INFO"
+          APK_CERT="$(printf '%s\n' "$SIGNATURE_INFO" | sed -n 's/.*certificate SHA-256 digest: //p' | head -n 1 | tr '[:lower:]' '[:upper:]')"
+          KEY_CERT="$(keytool -exportcert -keystore "$RUNNER_TEMP/pranika-release.jks" -storepass "$KEYSTORE_PASSWORD" -alias "$KEY_ALIAS" | sha256sum | awk '{print toupper($1)}')"
+          test -n "$APK_CERT"
+          if [[ "$APK_CERT" != "$KEY_CERT" ]]; then
+            echo "::error::APK signer certificate does not match the configured permanent keystore."
+            exit 1
+          fi
           AAPT="$ANDROID_HOME/build-tools/$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -n 1)/aapt"
           BADGING="$("$AAPT" dump badging "$APK")"
           echo "$BADGING" | grep -q "package: name='com.pranika'"
           unzip -t "$APK" >/dev/null
-          apk_name="Pranika-${version_name}-${GITHUB_SHA::7}-${suffix}.apk"
+          apk_name="Pranika-${version_name}-${GITHUB_SHA::7}-PERMANENT-SIGNED.apk"
           cp "$APK" "$apk_name"
           echo "apk=$apk_name" >> "$GITHUB_OUTPUT"
           echo "version=$version_name" >> "$GITHUB_OUTPUT"
-          echo "suffix=$suffix" >> "$GITHUB_OUTPUT"
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: Pranika-${{ steps.package.outputs.version }}-${{ github.sha }}-${{ steps.package.outputs.suffix }}
+          name: Pranika-${{ steps.package.outputs.version }}-${{ github.sha }}-PERMANENT-SIGNED
           path: ${{ steps.package.outputs.apk }}
           if-no-files-found: error
           retention-days: 30
 
-      - name: Publish APK to GitHub Releases
+      - name: Publish permanently signed APK to GitHub Releases
         if: ${{ github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && github.ref == 'refs/heads/main') }}
         uses: softprops/action-gh-release@v2
         with:
           tag_name: pranika-v${{ steps.package.outputs.version }}-${{ github.sha }}
-          name: Pranika ${{ steps.package.outputs.version }} — ${{ steps.package.outputs.suffix }}
+          name: Pranika ${{ steps.package.outputs.version }} — PERMANENTLY SIGNED
           target_commitish: ${{ github.sha }}
           make_latest: true
           body: |
-            Pranika Android build from commit ${{ github.sha }}.
+            Pranika Android release from commit ${{ github.sha }}.
 
             - Package: com.pranika
             - Version: ${{ steps.package.outputs.version }}
-            - Build: ${{ steps.package.outputs.suffix }}
-            - UI: Simplified calculator navigation and compact input/result layouts
+            - Signing: Permanent repository keystore
+            - Certificate: Verified against the configured permanent keystore
 
-            A RELEASE-DEBUG-SIGNED APK uses the temporary Android debug signing key and is for testing only. Configure the PRANIKA_KEYSTORE_BASE64,
-            PRANIKA_KEYSTORE_PASSWORD, PRANIKA_KEY_ALIAS and PRANIKA_KEY_PASSWORD
-            repository secrets for a persistently signed release APK.
+            This release requires all four PRANIKA signing secrets. Debug-signed release fallback is disabled.
           files: ${{ steps.package.outputs.apk }}
           generate_release_notes: true
         env:

@@ -13,8 +13,8 @@ android {
         applicationId = "com.pranika"
         minSdk = 26
         targetSdk = 35
-        versionCode = 24
-        versionName = "1.11.9"
+        versionCode = 25
+        versionName = "1.12.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
@@ -25,27 +25,30 @@ android {
     kotlinOptions { jvmTarget = "17" }
 
     val releaseStorePath = System.getenv("PRANIKA_KEYSTORE_PATH")
+        ?: error("PRANIKA_KEYSTORE_PATH is required for release builds")
     val releaseStorePassword = System.getenv("PRANIKA_KEYSTORE_PASSWORD")
+        ?: error("PRANIKA_KEYSTORE_PASSWORD is required for release builds")
     val releaseKeyAlias = System.getenv("PRANIKA_KEY_ALIAS")
+        ?: error("PRANIKA_KEY_ALIAS is required for release builds")
     val releaseKeyPassword = System.getenv("PRANIKA_KEY_PASSWORD")
-    val hasPersistentReleaseKey = !releaseStorePath.isNullOrBlank() &&
-        !releaseStorePassword.isNullOrBlank() && !releaseKeyAlias.isNullOrBlank() &&
-        !releaseKeyPassword.isNullOrBlank() && file(releaseStorePath).isFile
+        ?: error("PRANIKA_KEY_PASSWORD is required for release builds")
+    require(releaseStorePassword.isNotBlank() && releaseKeyAlias.isNotBlank() &&
+        releaseKeyPassword.isNotBlank() && file(releaseStorePath).isFile) {
+        "A complete permanent Pranika release signing configuration is required"
+    }
 
     signingConfigs {
         create("release") {
-            if (hasPersistentReleaseKey) {
-                storeFile = file(releaseStorePath!!)
-                storePassword = releaseStorePassword!!
-                keyAlias = releaseKeyAlias!!
-                keyPassword = releaseKeyPassword!!
-            }
+            storeFile = file(releaseStorePath)
+            storePassword = releaseStorePassword
+            keyAlias = releaseKeyAlias
+            keyPassword = releaseKeyPassword
         }
     }
 
     buildTypes {
         getByName("release") {
-            signingConfig = if (hasPersistentReleaseKey) signingConfigs.getByName("release") else signingConfigs.getByName("debug")
+            signingConfig = signingConfigs.getByName("release")
             // Legitimate release optimization: remove unused code/resources and improve runtime efficiency.
             // This does not bypass Android or Google Play security checks.
             isMinifyEnabled = true
