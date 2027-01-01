@@ -48,7 +48,7 @@ jobs:
         run: |
           set -euo pipefail
           KEYSTORE_B64_CLEAN="$(printf '%s' "$KEYSTORE_BASE64" | tr -d '[:space:]' | tr '_-' '/+')"
-          case $(('${#KEYSTORE_B64_CLEAN}' % 4)) in
+          case $((${#KEYSTORE_B64_CLEAN} % 4)) in
             0) ;;
             2) KEYSTORE_B64_CLEAN="${KEYSTORE_B64_CLEAN}==" ;;
             3) KEYSTORE_B64_CLEAN="${KEYSTORE_B64_CLEAN}=" ;;
