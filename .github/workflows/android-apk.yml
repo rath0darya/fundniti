@@ -74,6 +74,7 @@ jobs:
             exit 1
           fi
           echo "Restored keystore file size: $(wc -c < "$RUNNER_TEMP/pranika-release.jks") bytes"
+          echo "Restored keystore SHA-256: $(sha256sum "$RUNNER_TEMP/pranika-release.jks" | awk '{print $1}')"
           echo "keystore_path=$RUNNER_TEMP/pranika-release.jks" >> "$GITHUB_OUTPUT"
 
       - name: Validate keystore container, store password, and alias
