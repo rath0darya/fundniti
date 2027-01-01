@@ -99,57 +99,16 @@ object EncryptedBackup {
     }
 }
 
-internal suspend fun createBackupJson(dao: LoanDao): String {
-    val root = JSONObject()
-    val loanArray = JSONArray()
-    dao.allLoans().forEach { loan ->
-        loanArray.put(JSONObject()
-            .put("id", loan.id)
-            .put("personName", loan.personName)
-            .put("personName2", loan.personName2)
-            .put("personName3", loan.personName3)
-            .put("direction", loan.direction)
-            .put("principal", loan.principal)
-            .put("monthlyRate", loan.monthlyRate)
-            .put("startDate", loan.startDate)
-            .put("dueDate", loan.dueDate ?: JSONObject.NULL)
-            .put("note", loan.note))
-    }
-    val paymentArray = JSONArray()
-    dao.allPayments().forEach { payment ->
-        paymentArray.put(JSONObject()
-            .put("id", payment.id)
-            .put("loanId", payment.loanId)
-            .put("amount", payment.amount)
-            .put("paidAt", payment.paidAt)
-            .put("note", payment.note)
-            .put("paymentMethod", payment.paymentMethod)
-            .put("referenceNumber", payment.referenceNumber))
-    }
-    val paddyArray = JSONArray()
-    dao.allSeasonPaddy().forEach { record ->
-        paddyArray.put(JSONObject()
-            .put("id", record.id)
-            .put("seasonName", record.seasonName)
-            .put("farmerName", record.farmerName)
-            .put("paddyVariety", record.paddyVariety)
-            .put("storageLocation", record.storageLocation)
-            .put("cuttingPerBagKg", record.cuttingPerBagKg ?: JSONObject.NULL)
-            .put("cuttingPerQuintalKg", record.cuttingPerQuintalKg ?: JSONObject.NULL)
-            .put("bags", record.bags)
-            .put("kgPerBag", record.kgPerBag)
-            .put("ratePerQuintal", record.ratePerQuintal)
-            .put("paidAmount", record.paidAmount)
-            .put("recordedAt", record.recordedAt)
-            .put("notes", record.notes))
-    }
-    root.put("formatVersion", 3)
-        .put("exportedAt", System.currentTimeMillis())
-        .put("loans", loanArray)
-        .put("payments", paymentArray)
-        .put("seasonPaddy", paddyArray)
-    root.put("integrityChecksum", backupChecksum(root.toString()))
-    return root.toString(2)
+internal suspend fun createBackupJson(dao: LoanDao, chitDao: ChitDao): String {
+ val root=JSONObject()
+ val loans=JSONArray();dao.allLoans().forEach{v->loans.put(JSONObject().put("id",v.id).put("personName",v.personName).put("personName2",v.personName2).put("personName3",v.personName3).put("direction",v.direction).put("principal",v.principal).put("monthlyRate",v.monthlyRate).put("startDate",v.startDate).put("dueDate",v.dueDate?:JSONObject.NULL).put("note",v.note))}
+ val payments=JSONArray();dao.allPayments().forEach{v->payments.put(JSONObject().put("id",v.id).put("loanId",v.loanId).put("amount",v.amount).put("paidAt",v.paidAt).put("note",v.note).put("paymentMethod",v.paymentMethod).put("referenceNumber",v.referenceNumber))}
+ val paddy=JSONArray();dao.allSeasonPaddy().forEach{v->paddy.put(JSONObject().put("id",v.id).put("seasonName",v.seasonName).put("farmerName",v.farmerName).put("paddyVariety",v.paddyVariety).put("storageLocation",v.storageLocation).put("cuttingPerBagKg",v.cuttingPerBagKg?:JSONObject.NULL).put("cuttingPerQuintalKg",v.cuttingPerQuintalKg?:JSONObject.NULL).put("bags",v.bags).put("kgPerBag",v.kgPerBag).put("ratePerQuintal",v.ratePerQuintal).put("paidAmount",v.paidAmount).put("recordedAt",v.recordedAt).put("notes",v.notes))}
+ val chits=JSONArray();chitDao.allChits().forEach{v->chits.put(JSONObject().put("id",v.id).put("personName",v.personName).put("memberCount",v.memberCount).put("actualAmount",v.actualAmount).put("interestAmount",v.interestAmount).put("cycle",v.cycle).put("startDate",v.startDate).put("notes",v.notes))}
+ val chitPayments=JSONArray();chitDao.allPayments().forEach{v->chitPayments.put(JSONObject().put("id",v.id).put("chitId",v.chitId).put("amount",v.amount).put("paidAt",v.paidAt).put("note",v.note))}
+ val members=JSONArray();chitDao.allMembers().forEach{v->members.put(JSONObject().put("id",v.id).put("chitId",v.chitId).put("memberName",v.memberName).put("liftedInCycle",v.liftedInCycle?:JSONObject.NULL))}
+ root.put("formatVersion",4).put("exportedAt",System.currentTimeMillis()).put("loans",loans).put("payments",payments).put("seasonPaddy",paddy).put("chits",chits).put("chitPayments",chitPayments).put("chitMembers",members)
+ root.put("integrityChecksum",backupChecksum(root.toString()));return root.toString(2)
 }
 
 private fun backupChecksum(payload: String): String =
@@ -272,102 +231,30 @@ object DurableBackup {
     }
 }
 
-internal suspend fun restoreBackupJson(db: LoanDatabase, dao: LoanDao, text: String) {
-    val cleaned = text.trim().removePrefix("\uFEFF").trim()
-    val root = try {
-        JSONObject(cleaned)
-    } catch (e: Exception) {
-        throw IOException("This file is not a readable Pranika backup. Choose the exported encrypted backup or the Pranika-Data.json device backup.", e)
-    }
-    val expectedChecksum = root.optString("integrityChecksum", "")
-    if (expectedChecksum.isNotBlank()) {
-        root.remove("integrityChecksum")
-        val actualChecksum = backupChecksum(root.toString())
-        val matches = java.security.MessageDigest.isEqual(
-            expectedChecksum.toByteArray(Charsets.US_ASCII),
-            actualChecksum.toByteArray(Charsets.US_ASCII)
-        )
-        if (!matches) throw IOException("Backup integrity check failed. The file may be incomplete or changed; no data was changed.")
-    }
-    // Backups created before checksums remain importable.
-    // Accept both current portable JSON and older backup field names.
-    val loanArray = root.optJSONArray("loans")
-        ?: root.optJSONArray("loanRecords")
-        ?: throw IOException("Backup is missing its loans list. Choose a Pranika encrypted backup or Pranika-Data.json.")
-    val paymentArray = root.optJSONArray("payments") ?: root.optJSONArray("repayments") ?: JSONArray()
-    val paddyArray = root.optJSONArray("seasonPaddy") ?: JSONArray()
-    for (i in 0 until loanArray.length()) {
-        val item = loanArray.optJSONObject(i) ?: throw IOException("Backup loan record " + (i + 1) + " is damaged. No data was changed.")
-        if (!item.has("personName") || !item.has("principal") || !item.has("startDate")) {
-            throw IOException("Backup loan record " + (i + 1) + " is missing required details. No data was changed.")
-        }
-    }
-    for (i in 0 until paymentArray.length()) {
-        val item = paymentArray.optJSONObject(i) ?: throw IOException("Backup payment record " + (i + 1) + " is damaged. No data was changed.")
-        if (!item.has("loanId") || !item.has("amount") || !item.has("paidAt")) {
-            throw IOException("Backup payment record " + (i + 1) + " is missing required details. No data was changed.")
-        }
-    }
-    for (i in 0 until paddyArray.length()) {
-        val item = paddyArray.optJSONObject(i) ?: throw IOException("Paddy record " + (i + 1) + " is damaged. No data was changed.")
-        if (item.optString("seasonName").isBlank() || item.optString("farmerName").isBlank() || item.optInt("bags") < 1) {
-            throw IOException("Paddy record " + (i + 1) + " is missing required details. No data was changed.")
-        }
-    }
-    db.withTransaction {
-        dao.clearPayments()
-        dao.clearLoans()
-        dao.allSeasonPaddy().forEach { dao.deleteSeasonPaddy(it.id) }
-        val ids = mutableMapOf<Long, Long>()
-        for (i in 0 until loanArray.length()) {
-            val o = loanArray.getJSONObject(i)
-            val oldId = o.getLong("id")
-            val due = o.opt("dueDate")
-            val newId = dao.addLoan(LoanEntity(
-                personName = o.getString("personName"),
-                personName2 = o.optString("personName2", ""),
-                personName3 = o.optString("personName3", ""),
-                direction = o.getString("direction"),
-                principal = o.getDouble("principal"),
-                monthlyRate = o.getDouble("monthlyRate"),
-                startDate = o.getLong("startDate"),
-                dueDate = if (due == null || due == JSONObject.NULL) null else (due as Number).toLong(),
-                note = o.optString("note", "")
-            ))
-            ids[oldId] = newId
-        }
-        for (i in 0 until paymentArray.length()) {
-            val o = paymentArray.getJSONObject(i)
-            val newLoanId = ids[o.getLong("loanId")] ?: continue
-            dao.addPayment(PaymentEntity(
-                loanId = newLoanId,
-                amount = o.getDouble("amount"),
-                paidAt = o.getLong("paidAt"),
-                note = o.optString("note", ""),
-                paymentMethod = o.optString("paymentMethod", "Cash"),
-                referenceNumber = o.optString("referenceNumber", "")
-            ))
-        }
-        for (i in 0 until paddyArray.length()) {
-            val o = paddyArray.getJSONObject(i)
-            dao.addSeasonPaddy(SeasonPaddyEntity(
-                seasonName = o.getString("seasonName"),
-                farmerName = o.getString("farmerName"),
-                paddyVariety = o.optString("paddyVariety", ""),
-                storageLocation = o.optString("storageLocation", ""),
-                cuttingPerBagKg = o.optDouble("cuttingPerBagKg").takeIf { o.has("cuttingPerBagKg") && !o.isNull("cuttingPerBagKg") },
-                cuttingPerQuintalKg = o.optDouble("cuttingPerQuintalKg").takeIf { o.has("cuttingPerQuintalKg") && !o.isNull("cuttingPerQuintalKg") },
-                bags = o.getInt("bags"),
-                kgPerBag = o.optDouble("kgPerBag", 75.0),
-                ratePerQuintal = o.optDouble("ratePerQuintal", 0.0),
-                paidAmount = o.optDouble("paidAmount", 0.0),
-                recordedAt = o.optLong("recordedAt", System.currentTimeMillis()),
-                notes = o.optString("notes", "")
-            ))
-        }
-    }
+internal suspend fun restoreBackupJson(db:LoanDatabase,dao:LoanDao,chitDb:ChitDatabase,chitDao:ChitDao,text:String){
+ val root=try{JSONObject(text.trim().removePrefix("\uFEFF").trim())}catch(e:Exception){throw IOException("This file is not a readable Pranika backup.",e)}
+ val expected=root.optString("integrityChecksum","");if(expected.isNotBlank()){root.remove("integrityChecksum");val actual=backupChecksum(root.toString());if(!java.security.MessageDigest.isEqual(expected.toByteArray(Charsets.US_ASCII),actual.toByteArray(Charsets.US_ASCII)))throw IOException("Backup integrity check failed. No data was changed.")}
+ val loans=root.optJSONArray("loans")?:root.optJSONArray("loanRecords")?:throw IOException("Backup is missing its loans list.")
+ val pays=root.optJSONArray("payments")?:root.optJSONArray("repayments")?:JSONArray();val paddy=root.optJSONArray("seasonPaddy")?:JSONArray()
+ val chits=root.optJSONArray("chits")?:JSONArray();val cpays=root.optJSONArray("chitPayments")?:JSONArray();val members=root.optJSONArray("chitMembers")?:JSONArray()
+ for(i in 0 until loans.length()){val o=loans.optJSONObject(i)?:throw IOException("Damaged loan ${i+1}.");if(!o.has("id")||!o.has("personName")||!o.has("principal")||!o.has("startDate"))throw IOException("Incomplete loan ${i+1}.")}
+ for(i in 0 until pays.length()){val o=pays.optJSONObject(i)?:throw IOException("Damaged loan payment ${i+1}.");if(!o.has("loanId")||!o.has("amount")||!o.has("paidAt"))throw IOException("Incomplete loan payment ${i+1}.")}
+ for(i in 0 until paddy.length()){val o=paddy.optJSONObject(i)?:throw IOException("Damaged paddy record ${i+1}.");if(o.optString("seasonName").isBlank()||o.optString("farmerName").isBlank()||o.optInt("bags")<1)throw IOException("Incomplete paddy record ${i+1}.")}
+ val ids=mutableSetOf<Long>()
+ for(i in 0 until chits.length()){val o=chits.optJSONObject(i)?:throw IOException("Damaged chit ${i+1}.");if(!o.has("id")||o.optString("personName").isBlank()||o.optInt("memberCount")<1||!o.has("actualAmount")||!o.has("interestAmount")||o.optString("cycle").isBlank()||!o.has("startDate"))throw IOException("Incomplete chit ${i+1}.");if(!ids.add(o.getLong("id")))throw IOException("Duplicate chit IDs.")}
+ for(i in 0 until cpays.length()){val o=cpays.optJSONObject(i)?:throw IOException("Damaged chit payment ${i+1}.");if(!o.has("id")||!o.has("chitId")||!o.has("amount")||!o.has("paidAt")||o.getLong("chitId") !in ids)throw IOException("Invalid chit payment ${i+1}.")}
+ for(i in 0 until members.length()){val o=members.optJSONObject(i)?:throw IOException("Damaged chit member ${i+1}.");if(!o.has("id")||!o.has("chitId")||o.optString("memberName").isBlank()||o.getLong("chitId") !in ids)throw IOException("Invalid chit member ${i+1}.")}
+ db.withTransaction{dao.clearPayments();dao.clearLoans();dao.allSeasonPaddy().forEach{dao.deleteSeasonPaddy(it.id)}
+  val remap=mutableMapOf<Long,Long>();for(i in 0 until loans.length()){val o=loans.getJSONObject(i);val due=o.opt("dueDate");val id=dao.addLoan(LoanEntity(personName=o.getString("personName"),personName2=o.optString("personName2",""),personName3=o.optString("personName3",""),direction=o.optString("direction","LENT"),principal=o.getDouble("principal"),monthlyRate=o.optDouble("monthlyRate",0.0),startDate=o.getLong("startDate"),dueDate=if(due==null||due==JSONObject.NULL)null else(due as Number).toLong(),note=o.optString("note","")));remap[o.getLong("id")]=id}
+  for(i in 0 until pays.length()){val o=pays.getJSONObject(i);val id=remap[o.getLong("loanId")]?:continue;dao.addPayment(PaymentEntity(loanId=id,amount=o.getDouble("amount"),paidAt=o.getLong("paidAt"),note=o.optString("note",""),paymentMethod=o.optString("paymentMethod","Cash"),referenceNumber=o.optString("referenceNumber","")))}
+  for(i in 0 until paddy.length()){val o=paddy.getJSONObject(i);dao.addSeasonPaddy(SeasonPaddyEntity(seasonName=o.getString("seasonName"),farmerName=o.getString("farmerName"),paddyVariety=o.optString("paddyVariety",""),storageLocation=o.optString("storageLocation",""),cuttingPerBagKg=o.optDouble("cuttingPerBagKg").takeIf{o.has("cuttingPerBagKg")&&!o.isNull("cuttingPerBagKg")},cuttingPerQuintalKg=o.optDouble("cuttingPerQuintalKg").takeIf{o.has("cuttingPerQuintalKg")&&!o.isNull("cuttingPerQuintalKg")},bags=o.getInt("bags"),kgPerBag=o.optDouble("kgPerBag",75.0),ratePerQuintal=o.optDouble("ratePerQuintal",0.0),paidAmount=o.optDouble("paidAmount",0.0),recordedAt=o.optLong("recordedAt",System.currentTimeMillis()),notes=o.optString("notes","")))}
+ }
+ chitDb.withTransaction{chitDao.clearPayments();chitDao.clearMembers();chitDao.clearChits()
+  if(chits.length()>0)chitDao.insertChits((0 until chits.length()).map{i->val o=chits.getJSONObject(i);ChitEntity(id=o.getLong("id"),personName=o.getString("personName"),memberCount=o.getInt("memberCount"),actualAmount=o.getDouble("actualAmount"),interestAmount=o.getDouble("interestAmount"),cycle=o.getString("cycle"),startDate=o.getLong("startDate"),notes=o.optString("notes",""))})
+  if(cpays.length()>0)chitDao.insertPayments((0 until cpays.length()).map{i->val o=cpays.getJSONObject(i);ChitPaymentEntity(id=o.getLong("id"),chitId=o.getLong("chitId"),amount=o.getDouble("amount"),paidAt=o.getLong("paidAt"),note=o.optString("note",""))})
+  if(members.length()>0)chitDao.insertMembers((0 until members.length()).map{i->val o=members.getJSONObject(i);ChitMemberEntity(id=o.getLong("id"),chitId=o.getLong("chitId"),memberName=o.getString("memberName"),liftedInCycle=if(!o.has("liftedInCycle")||o.isNull("liftedInCycle"))null else o.getInt("liftedInCycle"))})
+ }
 }
-
 
 /**
  * Refreshes the durable snapshot after a database mutation. Backup I/O is isolated
@@ -375,10 +262,10 @@ internal suspend fun restoreBackupJson(db: LoanDatabase, dao: LoanDao, text: Str
  * coroutine. A successful Room write is never reported as a failed record save
  * merely because shared storage is unavailable.
  */
-internal suspend fun refreshAutomaticBackup(context: Context, dao: LoanDao): Result<Unit> =
+internal suspend fun refreshAutomaticBackup(context: Context, dao: LoanDao, chitDao: ChitDao): Result<Unit> =
     withContext(Dispatchers.IO) {
         runCatching {
-            DurableBackup.writeAutomatic(context, createBackupJson(dao))
+            DurableBackup.writeAutomatic(context, createBackupJson(dao, chitDao))
             Unit
         }
     }

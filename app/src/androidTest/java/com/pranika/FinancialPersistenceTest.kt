@@ -99,4 +99,30 @@ class FinancialPersistenceTest {
         }
     }
 
+    @Test
+    fun backupAndRestorePreserveChitsMembersAndPaymentHistory() = runBlocking {
+        val l1="backup_loan_${System.nanoTime()}.db"; val c1="backup_chit_${System.nanoTime()}.db"
+        val l2="restore_loan_${System.nanoTime()}.db"; val c2="restore_chit_${System.nanoTime()}.db"
+        val sourceLoan=Room.databaseBuilder(context,LoanDatabase::class.java,l1).build()
+        val sourceChit=Room.databaseBuilder(context,ChitDatabase::class.java,c1).build()
+        val targetLoan=Room.databaseBuilder(context,LoanDatabase::class.java,l2).build()
+        val targetChit=Room.databaseBuilder(context,ChitDatabase::class.java,c2).build()
+        try {
+            val dao=sourceChit.chitDao()
+            val id=dao.addChit(ChitEntity(personName="Backup chit",memberCount=2,actualAmount=10000.0,interestAmount=1000.0,cycle="1",startDate=1_798_761_600_000))
+            dao.addMembers(listOf(ChitMemberEntity(chitId=id,memberName="Person 1",liftedInCycle=1),ChitMemberEntity(chitId=id,memberName="Person 2",liftedInCycle=null)))
+            dao.addPayment(ChitPaymentEntity(chitId=id,amount=500.0,paidAt=1_799_020_800_000,note="Cycle contribution"))
+            val json=createBackupJson(sourceLoan.loanDao(),dao);val root=org.json.JSONObject(json)
+            assertEquals(1,root.getJSONArray("chits").length());assertEquals(1,root.getJSONArray("chitPayments").length());assertEquals(2,root.getJSONArray("chitMembers").length())
+            restoreBackupJson(targetLoan,targetLoan.loanDao(),targetChit,targetChit.chitDao(),json)
+            val restored=targetChit.chitDao()
+            assertEquals(id,restored.allChits().single().id);assertEquals("Backup chit",restored.allChits().single().personName)
+            assertEquals(500.0,restored.allPayments().single().amount,0.0)
+            assertEquals(listOf(1,null),restored.allMembers().sortedBy{it.memberName}.map{it.liftedInCycle})
+        } finally {
+            sourceLoan.close();sourceChit.close();targetLoan.close();targetChit.close()
+            context.deleteDatabase(l1);context.deleteDatabase(c1);context.deleteDatabase(l2);context.deleteDatabase(c2)
+        }
+    }
+
 }

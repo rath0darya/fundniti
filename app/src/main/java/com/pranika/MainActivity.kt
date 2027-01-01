@@ -9,6 +9,7 @@ import android.os.Build
 import android.net.Uri
 import android.os.Bundle
 import android.widget.Toast
+import androidx.room.withTransaction
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
@@ -252,7 +253,7 @@ private fun PranikaApp() {
     ) { uri: Uri? ->
         if (uri != null) scope.launch {
             try {
-                val json = createBackupJson(dao)
+                val json = createBackupJson(dao, chitDao)
                 val encrypted = EncryptedBackup.encrypt(json)
                 context.contentResolver.openOutputStream(uri)?.use { it.write(encrypted) }
                     ?: error("Could not write the backup file")
@@ -268,7 +269,7 @@ private fun PranikaApp() {
     ) { uri: Uri? ->
         if (uri != null) scope.launch {
             runCatching {
-                val json = createBackupJson(dao)
+                val json = createBackupJson(dao, chitDao)
                 withContext(Dispatchers.IO) {
                     context.contentResolver.openOutputStream(uri, "wt")?.bufferedWriter(Charsets.UTF_8)?.use { it.write(json) }
                         ?: error("Could not write the backup file")
@@ -288,9 +289,9 @@ private fun PranikaApp() {
                         ?.let { EncryptedBackup.decrypt(it) }
                         ?: error("Could not read the selected file")
                 }
-                restoreBackupJson(db, dao, text)
-                refreshAutomaticBackup(context, dao)
-                backupStatus = "Restored ${dao.allLoans().size} loans, ${dao.allPayments().size} repayments and ${dao.allSeasonPaddy().size} paddy records. Device backup refreshed."
+                restoreBackupJson(db, dao, chitDatabase, chitDao, text)
+                refreshAutomaticBackup(context, dao, chitDao)
+                backupStatus = "Restored loans, repayments, paddy, ${chitDao.allChits().size} chits, ${chitDao.allMembers().size} members and ${chitDao.allPayments().size} chit payments. Device backup refreshed."
                 snackbarHostState.showSnackbar("Backup restored and Android folder copy refreshed")
             } catch (e: Exception) {
                 snackbarHostState.showSnackbar("Restore failed: ${e.localizedMessage ?: "invalid backup"}")
@@ -305,7 +306,9 @@ private fun PranikaApp() {
                 val existingLoans = dao.allLoans()
                 val existingPayments = dao.allPayments()
                 val existingPaddy = dao.allSeasonPaddy()
-                val status = if (existingLoans.isEmpty() && existingPayments.isEmpty() && existingPaddy.isEmpty()) {
+                val existingChits = chitDao.allChits(); val existingChitPayments = chitDao.allPayments(); val existingMembers = chitDao.allMembers()
+                val hasLocalData = existingLoans.isNotEmpty() || existingPayments.isNotEmpty() || existingPaddy.isNotEmpty() || existingChits.isNotEmpty() || existingChitPayments.isNotEmpty() || existingMembers.isNotEmpty()
+                val status = if (!hasLocalData) {
                     val saved = DurableBackup.readAutomatic(context)
                     if (saved != null) {
                         restoreCandidate = saved
@@ -316,8 +319,8 @@ private fun PranikaApp() {
                 } else {
                     "Found ${existingLoans.size} loans, ${existingPayments.size} repayments and ${existingPaddy.size} paddy records on this device."
                 }
-                if (existingLoans.isNotEmpty() || existingPayments.isNotEmpty() || existingPaddy.isNotEmpty()) {
-                    refreshAutomaticBackup(context, dao)
+                if (hasLocalData) {
+                    refreshAutomaticBackup(context, dao, chitDao)
                 }
                 status
             }
@@ -425,13 +428,12 @@ private fun PranikaApp() {
                     payments = chitPayments,
                     allMembers = chitMembers,
                     onSave = { chit, roster -> scope.launch {
-                        val chitId = if (chit.id == 0L) chitDao.addChit(chit) else { chitDao.updateChit(chit); chit.id }
-                        chitDao.deleteMembersForChit(chitId)
-                        if (roster.isNotEmpty()) chitDao.addMembers(roster.map { it.copy(id = 0L, chitId = chitId) })
+                        chitDatabase.withTransaction { val chitId = if (chit.id == 0L) chitDao.addChit(chit) else { chitDao.updateChit(chit); chit.id }; chitDao.deleteMembersForChit(chitId); if (roster.isNotEmpty()) chitDao.addMembers(roster.map { it.copy(id = 0L, chitId = chitId) }) }
+                        refreshAutomaticBackup(context, dao, chitDao)
                     } },
-                    onDelete = { chit -> scope.launch { chitDao.deletePaymentsForChit(chit.id); chitDao.deleteMembersForChit(chit.id); chitDao.deleteChit(chit.id) } },
-                    onAddPayment = { payment -> scope.launch { chitDao.addPayment(payment) } },
-                    onDeletePayment = { payment -> scope.launch { chitDao.deletePayment(payment.id) } }
+                    onDelete = { chit -> scope.launch { chitDatabase.withTransaction { chitDao.deletePaymentsForChit(chit.id); chitDao.deleteMembersForChit(chit.id); chitDao.deleteChit(chit.id) }; refreshAutomaticBackup(context, dao, chitDao) } },
+                    onAddPayment = { payment -> scope.launch { chitDao.addPayment(payment); refreshAutomaticBackup(context, dao, chitDao) } },
+                    onDeletePayment = { payment -> scope.launch { chitDao.deletePayment(payment.id); refreshAutomaticBackup(context, dao, chitDao) } }
                 )
                 AppPage.Calculators -> CalculatorsScreen(Modifier.padding(padding))
                 AppPage.Statistics -> StatisticsScreen(
@@ -441,11 +443,11 @@ private fun PranikaApp() {
                     modifier = Modifier.padding(padding), records = paddyRecords,
                     onSave = { record -> scope.launch {
                         if (record.id == 0L) dao.addSeasonPaddy(record) else dao.updateSeasonPaddy(record)
-                        refreshAutomaticBackup(context, dao)
+                        refreshAutomaticBackup(context, dao, chitDao)
                     } },
                     onDelete = { record -> scope.launch {
                         dao.deleteSeasonPaddy(record.id)
-                        refreshAutomaticBackup(context, dao)
+                        refreshAutomaticBackup(context, dao, chitDao)
                     } }
                 )
                 AppPage.Settings -> MoreScreen(
@@ -478,12 +480,12 @@ private fun PranikaApp() {
                         scope.launch {
                             try {
                                 val result = withContext(Dispatchers.IO) {
-                                    val json = createBackupJson(dao)
+                                    val json = createBackupJson(dao, chitDao)
                                     val file = DurableBackup.writeAutomatic(context, json)
                                     val root = JSONObject(json)
-                                    Triple(file.toString(), root.getJSONArray("loans").length(), root.getJSONArray("payments").length() + (root.optJSONArray("seasonPaddy")?.length() ?: 0))
+                                    Triple(file.toString(), root.getJSONArray("loans").length(), root.getJSONArray("payments").length() + (root.optJSONArray("seasonPaddy")?.length() ?: 0) + (root.optJSONArray("chits")?.length() ?: 0) + (root.optJSONArray("chitPayments")?.length() ?: 0) + (root.optJSONArray("chitMembers")?.length() ?: 0))
                                 }
-                                backupStatus = "Backup refreshed with ${result.second} loans and ${result.third} repayments + paddy records. File: ${result.first}"
+                                backupStatus = "Backup refreshed with ${result.second} loans and ${result.third} additional financial records, including Chits and their payment history. File: ${result.first}"
                                 snackbarHostState.showSnackbar("All data backed up to the Android folder")
                             } catch (e: Exception) {
                                 backupStatus = "Backup failed: ${e.localizedMessage ?: "storage unavailable"}"
@@ -498,14 +500,15 @@ private fun PranikaApp() {
                                     val existingLoans = dao.allLoans()
                                     val existingPayments = dao.allPayments()
                                     val existingPaddy = dao.allSeasonPaddy()
-                                    if (existingLoans.isNotEmpty() || existingPayments.isNotEmpty() || existingPaddy.isNotEmpty()) {
+                                    val existingChits = chitDao.allChits(); val existingChitPayments = chitDao.allPayments(); val existingMembers = chitDao.allMembers()
+                                    if (existingLoans.isNotEmpty() || existingPayments.isNotEmpty() || existingPaddy.isNotEmpty() || existingChits.isNotEmpty() || existingChitPayments.isNotEmpty() || existingMembers.isNotEmpty()) {
                                         "Recovery skipped: this app already has ${existingLoans.size} loans, ${existingPayments.size} repayments and ${existingPaddy.size} paddy records. Current records were not replaced."
                                     } else {
                                         val saved = DurableBackup.readAutomatic(context)
                                             ?: error("No Android folder backup was found")
-                                        restoreBackupJson(db, dao, saved)
-                                        refreshAutomaticBackup(context, dao)
-                                        "Recovered ${dao.allLoans().size} loans and ${dao.allPayments().size} repayments from the Android folder."
+                                        restoreBackupJson(db, dao, chitDatabase, chitDao, saved)
+                                        refreshAutomaticBackup(context, dao, chitDao)
+                                        "Recovered ${dao.allLoans().size} loans, ${chitDao.allChits().size} chits, ${chitDao.allMembers().size} members and ${chitDao.allPayments().size} chit payments from the Android folder."
                                     }
                                 }
                                 snackbarHostState.showSnackbar(backupStatus)
@@ -548,7 +551,7 @@ private fun PranikaApp() {
                         dao.updateLoan(savedLoan)
                         editing.id
                     }
-                    refreshAutomaticBackup(context, dao)
+                    refreshAutomaticBackup(context, dao, chitDao)
                     if (due != null) {
                         val delay = (due - System.currentTimeMillis()).coerceAtLeast(0L)
                         val request = OneTimeWorkRequestBuilder<LoanReminderWorker>()
@@ -574,7 +577,7 @@ private fun PranikaApp() {
             scope.launch {
                 dao.addPayment(PaymentEntity(loanId = loan.id, amount = amount,
                     paidAt = paidAt, note = note.trim(), paymentMethod = method, referenceNumber = reference.trim()))
-                refreshAutomaticBackup(context, dao)
+                refreshAutomaticBackup(context, dao, chitDao)
                 paymentFor = null
                 if (reopenStatementAfterPayment) { detailLoan = loan; reopenStatementAfterPayment = false }
                 snackbarHostState.showSnackbar("Payment recorded")
@@ -586,7 +589,7 @@ private fun PranikaApp() {
             scope.launch {
                 dao.updatePayment(payment.copy(amount = amount, paidAt = paidAt, paymentMethod = method,
                     referenceNumber = reference.trim(), note = note.trim()))
-                refreshAutomaticBackup(context, dao)
+                refreshAutomaticBackup(context, dao, chitDao)
                 editingPayment = null
                 snackbarHostState.showSnackbar("Payment updated")
             }
@@ -619,7 +622,7 @@ private fun PranikaApp() {
                 if (!confirmPaymentDeleteFinal) confirmPaymentDeleteFinal = true
                 else scope.launch {
                     dao.deletePayment(payment.id)
-                    refreshAutomaticBackup(context, dao)
+                    refreshAutomaticBackup(context, dao, chitDao)
                     deleteConfirmPayment = null
                     confirmPaymentDeleteFinal = false
                     snackbarHostState.showSnackbar("Payment deleted and balance updated")
@@ -637,7 +640,7 @@ private fun PranikaApp() {
                 if (!confirmLoanDeleteFinal) confirmLoanDeleteFinal = true
                 else scope.launch {
                     dao.deletePaymentsForLoan(loan.id); dao.deleteLoan(loan.id)
-                    refreshAutomaticBackup(context, dao)
+                    refreshAutomaticBackup(context, dao, chitDao)
                     deleteConfirmLoan = null
                     confirmLoanDeleteFinal = false
                     snackbarHostState.showSnackbar("Loan and its payment records deleted")
@@ -650,12 +653,12 @@ private fun PranikaApp() {
         AlertDialog(
             onDismissRequest = { restoreCandidate = null },
             title = { Text("Backup found") },
-            text = { Text("A Pranika backup is available. Load its loans, repayments, and paddy records into this app now?") },
+            text = { Text("A Pranika backup is available. Load loans, paddy, chits, members and all payment history into this app now?") },
             confirmButton = { TextButton(onClick = {
                 scope.launch {
                     runCatching {
-                        restoreBackupJson(db, dao, backup)
-                        refreshAutomaticBackup(context, dao)
+                        restoreBackupJson(db, dao, chitDatabase, chitDao, backup)
+                        refreshAutomaticBackup(context, dao, chitDao)
                         backupStatus = "Backup loaded into the app. Future changes update the same backup file."
                         snackbarHostState.showSnackbar("Backup restored")
                     }.onFailure {
@@ -3117,7 +3120,7 @@ private fun BackupScreen(
             Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Icon(Icons.Filled.FileDownload, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
                 Text("Back up records", style = MaterialTheme.typography.titleMedium)
-                Text("One tap updates the single snapshot at Download/Pranika/Backup/Lendora-Data.json. On reinstall, Pranika asks whether to load the snapshot when the app database is empty.")
+                Text("One tap updates Download/Pranika/Backup/Pranika-Data.json, including loans, paddy, chits, members and all payment histories.")
                 OutlinedButton(onClick = onBackupNow, modifier = Modifier.fillMaxWidth()) { Text("Back up all data now") }
                 OutlinedButton(onClick = onExport, modifier = Modifier.fillMaxWidth()) { Text("Export encrypted backup file") }
                 OutlinedButton(onClick = onExportPortable, modifier = Modifier.fillMaxWidth()) { Text("Save portable backup to Drive / files") }
@@ -3164,7 +3167,7 @@ private fun BackupScreen(
                 Text("Interest method", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
                 Text("Simple interest on the original principal at the fixed monthly rate. Full monthly anniversary periods receive the full monthly rate; partial periods are prorated by elapsed calendar days divided by the actual days in that monthly period. Recorded payments are deducted from accrued interest plus principal in the displayed outstanding balance.", style = MaterialTheme.typography.bodySmall)
                 Text("Privacy by design", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
-                Text("No account, external server, or cloud sync is required. Pranika keeps a portable JSON snapshot in Android/media/com.pranika/Lendora/backup and restores it on a fresh install when the local database is empty. This automatic snapshot is not encrypted so reinstalling can read it; protect the file because it contains financial records. Manual encrypted exports use this installation's Android Keystore key and generally cannot be restored after reinstalling or on another device.", style = MaterialTheme.typography.bodySmall)
+                Text("No account, external server, or cloud sync is required. Pranika keeps a portable JSON snapshot in Download/Pranika/Backup and restores loans, paddy, chits, members and payment history on a fresh install when local databases are empty. This automatic snapshot is not encrypted so reinstalling can read it; protect the file because it contains financial records. Manual encrypted exports use this installation's Android Keystore key and generally cannot be restored after reinstalling or on another device.", style = MaterialTheme.typography.bodySmall)
                 Text("Pranika · Native Android · Kotlin + Jetpack Compose · Version 1.2.0", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }

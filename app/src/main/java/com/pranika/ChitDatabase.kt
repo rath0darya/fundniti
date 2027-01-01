@@ -67,6 +67,16 @@ interface ChitDao {
     @Insert
     suspend fun addMembers(members: List<ChitMemberEntity>)
 
+    @Insert suspend fun insertChits(chits: List<ChitEntity>)
+    @Insert suspend fun insertPayments(payments: List<ChitPaymentEntity>)
+    @Insert suspend fun insertMembers(members: List<ChitMemberEntity>)
+    @Query("SELECT * FROM chits ORDER BY id") suspend fun allChits(): List<ChitEntity>
+    @Query("SELECT * FROM chit_payments ORDER BY id") suspend fun allPayments(): List<ChitPaymentEntity>
+    @Query("SELECT * FROM chit_members ORDER BY id") suspend fun allMembers(): List<ChitMemberEntity>
+    @Query("DELETE FROM chit_payments") suspend fun clearPayments()
+    @Query("DELETE FROM chit_members") suspend fun clearMembers()
+    @Query("DELETE FROM chits") suspend fun clearChits()
+
     @Query("DELETE FROM chit_payments WHERE chitId = :chitId")
     suspend fun deletePaymentsForChit(chitId: Long)
 
