@@ -610,8 +610,8 @@ private fun PranikaApp() {
                             }
                         }
                     },
-                    onExport = { exportLauncher.launch("Pranika-Backup.lendora") },
-                    onExportPortable = { portableBackupLauncher.launch("Pranika-Backup.json") },
+                    onExport = { exportLauncher.launch("PRANITHYA-Backup.lendora") },
+                    onExportPortable = { portableBackupLauncher.launch("PRANITHYA-Backup.json") },
                     onImport = { importLauncher.launch(arrayOf("application/octet-stream", "application/json", "text/*")) }
                 )
                 }
