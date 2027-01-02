@@ -199,11 +199,11 @@ jobs:
 
             ## Languages
 
-            English is the default. Telugu interface strings use on-device ML Kit translation. The Telugu model can be downloaded over any available internet connection (Wi-Fi, mobile data, hotspot or Ethernet); after download, translation runs offline. Telugu UI uses the Gautami Bold system font family when available, with Android Telugu fallback otherwise. User-entered names, notes, phone numbers and financial values are not translated or modified. Selecting Telugu queues a persistent WorkManager model download over any connected network. The saved language is restored on startup, and if Telugu is selected the app queues the download automatically. The app remains usable during the background task and WorkManager retries transient failures. ML Kit does not expose the model transfer byte count, so exact percentage, measured network speed and ETA are not available.
+            English is the default. A Telugu language option is present, but complete Telugu localization is not implemented yet. Not all screens, dialogs, validation messages, notifications, statements, PDFs or dynamically generated labels are translated, and successful offline model preparation has not been reliably verified on devices. Do not treat Telugu mode as a complete translation. User-entered names, notes, phone numbers and financial values remain unchanged.
 
             ## Loan statements
 
-            The loan statement header keeps borrower details and actions aligned in the responsive statement layout.
+            The Loan Statement layout and UX remain unchanged; this update aligns its colours and typography with the core PRANITHYA design system. Record Payment uses a responsive glass-finished dialog and wrapping payment-method choices. Image sharing attaches ClipData so Android Sharesheet can identify and preview the shared image.
 
             ## Install
 
