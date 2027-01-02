@@ -50,7 +50,7 @@ Interest conventions can differ between agreements. Check the applicable terms b
 
 ## Made for everyday use
 
-- English and Telugu app language selection in **Settings → Appearance & Language**. English remains the default, and the selection is saved on the device.
+- English (default) and Telugu language selection in **Settings → Appearance & Language**. The selected language is saved on the device. Interface translation coverage is being expanded; names and other user-entered records remain unchanged when switching languages.
 
 
 - Native Android interface built with Kotlin, Jetpack Compose and Material 3.
