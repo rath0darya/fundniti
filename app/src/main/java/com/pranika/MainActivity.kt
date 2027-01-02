@@ -751,7 +751,7 @@ private fun PranikaApp() {
         AlertDialog(
             onDismissRequest = { restoreCandidate = null },
             title = { Text("Backup found") },
-            text = { Text("A Pranika backup is available. Load loans, paddy, chits, members and all payment history into this app now?") },
+            text = { Text("A PRANITHYA backup is available. Load loans, paddy, chits, members and all payment history into this app now?") },
             confirmButton = { TextButton(onClick = {
                 scope.launch {
                     runCatching {
@@ -772,7 +772,7 @@ private fun PranikaApp() {
     if (showExitConfirmation) {
         AlertDialog(
             onDismissRequest = { showExitConfirmation = false },
-            title = { Text("Close Pranika?") },
+            title = { Text("Close PRANITHYA?") },
             text = { Text("Your saved records are safe. You can return to this screen anytime.") },
             confirmButton = { TextButton(onClick = {
                 showExitConfirmation = false
@@ -982,7 +982,7 @@ private fun shareLoanReport(context: android.content.Context, loans: List<LoanEn
         paint.color = white
         paint.typeface = android.graphics.Typeface.create("sans-serif", android.graphics.Typeface.BOLD)
         paint.textSize = 40f
-        canvas.drawText("Pranika", 150f, 66f, paint)
+        canvas.drawText("PRANITHYA", 150f, 66f, paint)
         paint.textSize = 19f
         paint.typeface = android.graphics.Typeface.create("sans-serif-medium", android.graphics.Typeface.NORMAL)
         canvas.drawText("LOAN ACCOUNT STATEMENT", 150f, 98f, paint)
@@ -1109,13 +1109,13 @@ private fun shareLoanReport(context: android.content.Context, loans: List<LoanEn
         paint.color = white
         paint.textSize = 17f
         paint.typeface = android.graphics.Typeface.DEFAULT_BOLD
-        canvas.drawText("Pranika · Consolidated loan account statement", left + 16f, imageHeight - 33f, paint)
+        canvas.drawText("PRANITHYA · Consolidated loan account statement", left + 16f, imageHeight - 33f, paint)
         paint.textSize = 12f
         paint.typeface = android.graphics.Typeface.DEFAULT
         canvas.drawText("For reference only. Verify details before sharing.", left + 16f, imageHeight - 17f, paint)
 
         val dir = java.io.File(context.cacheDir, "shared_reports").apply { mkdirs() }
-        val file = java.io.File(dir, if (asPdf) "Pranika-Consolidated-Loan-Statement.pdf" else "Pranika-Consolidated-Loan-Statement.png")
+        val file = java.io.File(dir, if (asPdf) "PRANITHYA-Consolidated-Loan-Statement.pdf" else "PRANITHYA-Consolidated-Loan-Statement.png")
         if (asPdf) {
             val doc = android.graphics.pdf.PdfDocument()
             val pageWidth = 595
@@ -1145,7 +1145,7 @@ private fun shareLoanReport(context: android.content.Context, loans: List<LoanEn
                 paint.color = white
                 paint.textSize = 17f
                 paint.typeface = android.graphics.Typeface.DEFAULT
-                pageCanvas.drawText("Pranika  ·  Verify details before use", 56f, logicalPageHeight - 46f, paint)
+                pageCanvas.drawText("PRANITHYA  ·  Verify details before use", 56f, logicalPageHeight - 46f, paint)
                 paint.textAlign = android.graphics.Paint.Align.RIGHT
                 pageCanvas.drawText("PAGE $pageNo", width - 56f, logicalPageHeight - 46f, paint)
                 paint.textAlign = android.graphics.Paint.Align.LEFT
@@ -1167,8 +1167,8 @@ private fun shareLoanReport(context: android.content.Context, loans: List<LoanEn
         val intent = android.content.Intent(android.content.Intent.ACTION_SEND).apply {
             type = if (asPdf) "application/pdf" else "image/png"
             putExtra(android.content.Intent.EXTRA_STREAM, uri)
-            putExtra(android.content.Intent.EXTRA_SUBJECT, "Pranika — Consolidated loan account statement")
-            putExtra(android.content.Intent.EXTRA_TEXT, "Pranika consolidated loan account statement · ${orderedLoans.size} loan records · Principal plus accrued interest: ${money(grossTotal)} · Payments: ${money(paidTotal)} · Current amount due: ${money(outstanding)}. Please verify the records before use.")
+            putExtra(android.content.Intent.EXTRA_SUBJECT, "PRANITHYA — Consolidated loan account statement")
+            putExtra(android.content.Intent.EXTRA_TEXT, "PRANITHYA consolidated loan account statement · ${orderedLoans.size} loan records · Principal plus accrued interest: ${money(grossTotal)} · Payments: ${money(paidTotal)} · Current amount due: ${money(outstanding)}. Please verify the records before use.")
             addFlags(android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION)
         }
         context.startActivity(android.content.Intent.createChooser(intent, if (asPdf) "Share consolidated loan statement PDF" else "Share consolidated loan statement image"))
@@ -1961,7 +1961,7 @@ private fun TenureCalculatorCard() {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Text("Date duration", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
             Text(
-                "Select only the From date and To date. Pranika calculates the exact calendar months and remaining days, plus the total number of days.",
+                "Select only the From date and To date. PRANITHYA calculates the exact calendar months and remaining days, plus the total number of days.",
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -2241,7 +2241,7 @@ private fun shareCalculatorResult(context: android.content.Context, title: Strin
         p.color = canvasWhite
         p.typeface = android.graphics.Typeface.create("sans-serif", android.graphics.Typeface.BOLD)
         p.textSize = 54f
-        canvas.drawText("Pranika", 100f, 180f, p)
+        canvas.drawText("PRANITHYA", 100f, 180f, p)
         p.textSize = 32f
         p.typeface = android.graphics.Typeface.create("sans-serif-medium", android.graphics.Typeface.NORMAL)
         canvas.drawText(title, 100f, 228f, p)
@@ -2288,12 +2288,12 @@ private fun shareCalculatorResult(context: android.content.Context, title: Strin
         p.color = canvasWhite
         p.textSize = 22f
         p.typeface = android.graphics.Typeface.DEFAULT_BOLD
-        canvas.drawText("Pranika  •  Personal finance, clearly organised", 94f, footerTop + 45f, p)
+        canvas.drawText("PRANITHYA  •  Personal finance, clearly organised", 94f, footerTop + 45f, p)
         p.textSize = 18f
         p.typeface = android.graphics.Typeface.DEFAULT
         canvas.drawText("For reference only  •  Please verify figures before use", 94f, footerTop + 78f, p)
         val directory = java.io.File(context.cacheDir, "shared_reports").apply { mkdirs() }
-        val file = java.io.File(directory, "Pranika-Calculator-Result.png")
+        val file = java.io.File(directory, "PRANITHYA-Calculator-Result.png")
         java.io.FileOutputStream(file).use { bitmap.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it) }
         shareCalculatorFile(context, title, file, false)
     } catch (e: Exception) {
@@ -2312,7 +2312,7 @@ private fun shareCalculatorResultPdf(context: android.content.Context, title: St
     val pale = android.graphics.Color.rgb(244, 248, 252)
     val rows = result.lines().filter { it.isNotBlank() }.drop(1)
     val directory = java.io.File(context.cacheDir, "shared_reports").apply { mkdirs() }
-    val file = java.io.File(directory, "Pranika-Calculator-Result.pdf")
+    val file = java.io.File(directory, "PRANITHYA-Calculator-Result.pdf")
     val doc = android.graphics.pdf.PdfDocument()
     try {
         val pageWidth = 595
@@ -2341,7 +2341,7 @@ private fun shareCalculatorResultPdf(context: android.content.Context, title: St
             p.color = android.graphics.Color.WHITE
             p.typeface = android.graphics.Typeface.DEFAULT_BOLD
             p.textSize = 23f
-            canvas.drawText("Pranika", 96f, 53f, p)
+            canvas.drawText("PRANITHYA", 96f, 53f, p)
             p.textSize = 14f
             p.typeface = android.graphics.Typeface.create("sans-serif-medium", android.graphics.Typeface.NORMAL)
             canvas.drawText(title.take(48), 52f, 84f, p)
@@ -2381,7 +2381,7 @@ private fun shareCalculatorResultPdf(context: android.content.Context, title: St
             p.color = android.graphics.Color.WHITE
             p.textSize = 8f
             p.typeface = android.graphics.Typeface.DEFAULT
-            canvas.drawText("Pranika  •  Verify figures before use", 30f, pageHeight - 29f, p)
+            canvas.drawText("PRANITHYA  •  Verify figures before use", 30f, pageHeight - 29f, p)
             p.textAlign = android.graphics.Paint.Align.RIGHT
             canvas.drawText("Page $pageNo", pageWidth - 30f, pageHeight - 29f, p)
             p.textAlign = android.graphics.Paint.Align.LEFT
@@ -2401,8 +2401,8 @@ private fun shareCalculatorFile(context: android.content.Context, title: String,
     val uri = androidx.core.content.FileProvider.getUriForFile(context, context.packageName + ".fileprovider", file)
     val intent = android.content.Intent(android.content.Intent.ACTION_SEND).apply {
         type = if (asPdf) "application/pdf" else "image/png"
-        putExtra(android.content.Intent.EXTRA_STREAM, uri); putExtra(android.content.Intent.EXTRA_SUBJECT, "Pranika — " + title)
-        putExtra(android.content.Intent.EXTRA_TEXT, "Pranika " + title + " result. For reference only; no saved loan records changed.")
+        putExtra(android.content.Intent.EXTRA_STREAM, uri); putExtra(android.content.Intent.EXTRA_SUBJECT, "PRANITHYA — " + title)
+        putExtra(android.content.Intent.EXTRA_TEXT, "PRANITHYA " + title + " result. For reference only; no saved loan records changed.")
         addFlags(android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION)
     }
     context.startActivity(android.content.Intent.createChooser(intent, if (asPdf) "Share calculator PDF" else "Share calculator image"))
@@ -3057,7 +3057,7 @@ private fun AppLockSettings(
             title = { Text(if (pinConfigured) "Change app PIN" else "Set app PIN") },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text("Choose a 6-digit number. You will need it to open Pranika.")
+                    Text("Choose a 6-digit number. You will need it to open PRANITHYA.")
                     OutlinedTextField(
                         value = pin,
                         onValueChange = { if (it.all(Char::isDigit) && it.length <= 6) pin = it },
@@ -3271,38 +3271,49 @@ private fun BackupScreen(
     onExportPortable: () -> Unit,
     onImport: () -> Unit
 ) {
-    Column(modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(20.dp),
-        verticalArrangement = Arrangement.spacedBy(14.dp)) {
-        Text("Your data stays on this device", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
-        Text("Your local snapshot is kept as one replaceable file. Export a portable JSON copy to Google Drive or another file provider when you want off-device protection.")
-        Card(Modifier.fillMaxWidth().border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(22.dp)),
-            shape = RoundedCornerShape(22.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-            elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)) {
-            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                Icon(Icons.Filled.FileDownload, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
-                Text("Back up records", style = MaterialTheme.typography.titleMedium)
-                Text("One tap updates Download/Pranika/Backup/Pranika-Data.json, including loans, paddy, chits, members and all payment histories.")
-                OutlinedButton(onClick = onBackupNow, modifier = Modifier.fillMaxWidth()) { Text("Back up all data now") }
-                OutlinedButton(onClick = onExport, modifier = Modifier.fillMaxWidth()) { Text("Export encrypted backup file") }
-                OutlinedButton(onClick = onExportPortable, modifier = Modifier.fillMaxWidth()) { Text("Save portable backup to Drive / files") }
+    Column(
+        modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(20.dp),
+        verticalArrangement = Arrangement.spacedBy(14.dp)
+    ) {
+        Text("Backup & Security", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+        Text("Keep your records backed up and protect access to the app.",
+            style = MaterialTheme.typography.bodyMedium, color = PranikaPalette.secondaryText)
+        Card(
+            Modifier.fillMaxWidth().border(1.dp, PranikaPalette.hairline, RoundedCornerShape(22.dp)),
+            shape = RoundedCornerShape(22.dp),
+            colors = CardDefaults.cardColors(containerColor = PranikaPalette.elevated),
+            elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
+        ) {
+            Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(9.dp)) {
+                    Icon(Icons.Filled.FileDownload, contentDescription = null, tint = PranikaPalette.amber)
+                    Text("Backup", style = MaterialTheme.typography.titleMedium, color = PranikaPalette.text)
+                }
+                Text("Save a copy of your records or export one to a location you choose.",
+                    style = MaterialTheme.typography.bodySmall, color = PranikaPalette.secondaryText)
+                OutlinedButton(onClick = onBackupNow, modifier = Modifier.fillMaxWidth()) { Text("Back up now") }
+                OutlinedButton(onClick = onExport, modifier = Modifier.fillMaxWidth()) { Text("Export protected backup") }
+                OutlinedButton(onClick = onExportPortable, modifier = Modifier.fillMaxWidth()) { Text("Save a portable copy") }
+                HorizontalDivider(color = PranikaPalette.hairline)
+                Text("Backup status", style = MaterialTheme.typography.labelLarge, color = PranikaPalette.text)
+                Text(backupStatus, style = MaterialTheme.typography.bodySmall, color = PranikaPalette.secondaryText)
             }
         }
-        Card(Modifier.fillMaxWidth() , elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)) {
-            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                Icon(Icons.Filled.FileUpload, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
-                Text("Restore records", style = MaterialTheme.typography.titleMedium)
-                Text("Load the saved Android folder snapshot directly into the app when the local database is empty. Existing records are never replaced by this one-tap recovery action.")
-                OutlinedButton(onClick = onRecoverDeviceBackup, modifier = Modifier.fillMaxWidth()) { Text("Load device backup into app") }
-                Text("Or choose a separate backup file. Restoring a selected file replaces current records.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Card(
+            Modifier.fillMaxWidth().border(1.dp, PranikaPalette.hairline, RoundedCornerShape(22.dp)),
+            shape = RoundedCornerShape(22.dp),
+            colors = CardDefaults.cardColors(containerColor = PranikaPalette.elevated),
+            elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
+        ) {
+            Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(9.dp)) {
+                    Icon(Icons.Filled.FileUpload, contentDescription = null, tint = PranikaPalette.amber)
+                    Text("Restore", style = MaterialTheme.typography.titleMedium, color = PranikaPalette.text)
+                }
+                Text("Recover a saved copy or choose a backup file.",
+                    style = MaterialTheme.typography.bodySmall, color = PranikaPalette.secondaryText)
+                OutlinedButton(onClick = onRecoverDeviceBackup, modifier = Modifier.fillMaxWidth()) { Text("Restore saved backup") }
                 OutlinedButton(onClick = onImport, modifier = Modifier.fillMaxWidth()) { Text("Choose backup file") }
-            }
-        }
-        Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant) , elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)) {
-            Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                Text("Device backup status", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
-                Text(backupStatus, style = MaterialTheme.typography.bodySmall)
-                Text("The automatic JSON copy is readable in your phone's file manager so it can survive app reinstall. It contains personal financial records; protect your phone and do not share this file. Android and file managers can still delete files—the app simply does not offer a delete-backup button.",
-                    style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
         AppLockSettings(
@@ -3312,26 +3323,6 @@ private fun BackupScreen(
             onDisablePin = onDisablePin,
             onFingerprintChange = onFingerprintChange
         )
-        Spacer(Modifier.height(8.dp))
-        Card(Modifier.fillMaxWidth().border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(24.dp)),
-            shape = RoundedCornerShape(24.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-            elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)) {
-            Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Icon(Icons.Filled.AccountBalance, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(30.dp))
-                    Column {
-                        Text("About Pranika", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
-                        Text("Personal lending, clearly organised", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary)
-                    }
-                }
-                Text("Pranika is an offline-first loan ledger for tracking money lent and borrowed, people, repayments, due dates and portfolio trends. Your records are stored locally on this device.", style = MaterialTheme.typography.bodyMedium)
-                Text("Interest method", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
-                Text("Simple interest on the original principal at the fixed monthly rate. Full monthly anniversary periods receive the full monthly rate; partial periods are prorated by elapsed calendar days divided by the actual days in that monthly period. Recorded payments are deducted from accrued interest plus principal in the displayed outstanding balance.", style = MaterialTheme.typography.bodySmall)
-                Text("Privacy by design", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
-                Text("No account, external server, or cloud sync is required. Pranika keeps a portable JSON snapshot in Download/Pranika/Backup and restores loans, paddy, chits, members and payment history on a fresh install when local databases are empty. This automatic snapshot is not encrypted so reinstalling can read it; protect the file because it contains financial records. Manual encrypted exports use this installation's Android Keystore key and generally cannot be restored after reinstalling or on another device.", style = MaterialTheme.typography.bodySmall)
-                Text("Pranika · Native Android · Kotlin + Jetpack Compose · Version 1.2.0", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            }
-        }
     }
 }
 

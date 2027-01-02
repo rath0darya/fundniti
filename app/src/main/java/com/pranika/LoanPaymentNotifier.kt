@@ -28,7 +28,7 @@ internal object LoanPaymentNotifier {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             manager.createNotificationChannel(
                 NotificationChannel(CHANNEL_ID, "Loan payment activity", NotificationManager.IMPORTANCE_DEFAULT).apply {
-                    description = "Confirmation when a loan payment is recorded in Pranika"
+                    description = "Confirmation when a loan payment is recorded in PRANITHYA"
                 }
             )
         }
