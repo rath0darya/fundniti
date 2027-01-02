@@ -858,7 +858,7 @@ private fun PranikaApp() {
                     snackbarHostState.showSnackbar("Payment deleted and balance updated")
                 }
             }) { Text(if (confirmPaymentDeleteFinal) "Delete permanently" else "Continue") } },
-            dismissButton = { TextButton(onClick = { deleteConfirmPayment = null; confirmPaymentDeleteFinal = false }) { Text(uiText("Cancel"))) } }
+            dismissButton = { TextButton(onClick = { deleteConfirmPayment = null; confirmPaymentDeleteFinal = false }) { Text(uiText("Cancel")) } }
         )
     }
     deleteConfirmLoan?.let { loan ->
@@ -876,14 +876,14 @@ private fun PranikaApp() {
                     snackbarHostState.showSnackbar("Loan and its payment records deleted")
                 }
             }) { Text(if (confirmLoanDeleteFinal) "Delete permanently" else "Continue") } },
-            dismissButton = { TextButton(onClick = { deleteConfirmLoan = null; confirmLoanDeleteFinal = false }) { Text(uiText("Cancel"))) } }
+            dismissButton = { TextButton(onClick = { deleteConfirmLoan = null; confirmLoanDeleteFinal = false }) { Text(uiText("Cancel")) } }
         )
     }
     restoreCandidate?.let { backup ->
         AlertDialog(
             onDismissRequest = { restoreCandidate = null },
-            title = { Text(uiText("Backup found"))) },
-            text = { Text(uiText("A PRANITHYA backup is available. Load loans, paddy, chits, members and all payment history into this app now?"))) },
+            title = { Text(uiText("Backup found")) },
+            text = { Text(uiText("A PRANITHYA backup is available. Load loans, paddy, chits, members and all payment history into this app now?")) },
             confirmButton = { TextButton(onClick = {
                 scope.launch {
                     runCatching {
@@ -897,20 +897,20 @@ private fun PranikaApp() {
                     }
                     restoreCandidate = null
                 }
-            }) { Text(uiText("Load backup"))) } },
-            dismissButton = { TextButton(onClick = { restoreCandidate = null }) { Text(uiText("Not now"))) } }
+            }) { Text(uiText("Load backup")) } },
+            dismissButton = { TextButton(onClick = { restoreCandidate = null }) { Text(uiText("Not now")) } }
         )
     }
     if (showExitConfirmation) {
         AlertDialog(
             onDismissRequest = { showExitConfirmation = false },
-            title = { Text(uiText("Close PRANITHYA?"))) },
-            text = { Text(uiText("Your saved records are safe. You can return to this screen anytime."))) },
+            title = { Text(uiText("Close PRANITHYA?")) },
+            text = { Text(uiText("Your saved records are safe. You can return to this screen anytime.")) },
             confirmButton = { TextButton(onClick = {
                 showExitConfirmation = false
                 (context as? Activity)?.finish()
-            }) { Text(uiText("Close app"))) } },
-            dismissButton = { TextButton(onClick = { showExitConfirmation = false }) { Text(uiText("Stay"))) } }
+            }) { Text(uiText("Close app")) } },
+            dismissButton = { TextButton(onClick = { showExitConfirmation = false }) { Text(uiText("Stay")) } }
         )
     }
     if (pinConfigured && appLocked) {
@@ -1416,7 +1416,7 @@ private fun LoanDetailsDialog(
                         Text(people.ifBlank { "Loan details" }, style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
                     }
-                    TextButton(onClick = onDismiss) { Text(uiText("Close"))) }
+                    TextButton(onClick = onDismiss) { Text(uiText("Close")) }
                 }
                 Column(
                     Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 18.dp, vertical = 16.dp),
@@ -1553,8 +1553,8 @@ private fun LoanDetailsDialog(
                                         if (payment.referenceNumber.isNotBlank()) DetailLine(if (payment.paymentMethod == "UPI") "UPI UTR" else "Reference", payment.referenceNumber)
                                         if (payment.note.isNotBlank()) DetailLine("Note", payment.note)
                                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                            TextButton(onClick = { onEditPayment(payment) }) { Text(uiText("Edit payment"))) }
-                                            TextButton(onClick = { onDeletePayment(payment) }) { Text(uiText("Delete"))) }
+                                            TextButton(onClick = { onEditPayment(payment) }) { Text(uiText("Edit payment")) }
+                                            TextButton(onClick = { onDeletePayment(payment) }) { Text(uiText("Delete")) }
                                         }
                                     }
                                 }
@@ -1567,13 +1567,13 @@ private fun LoanDetailsDialog(
                     horizontalArrangement = Arrangement.spacedBy(9.dp), verticalAlignment = Alignment.CenterVertically
                 ) {
                     OutlinedButton(onClick = onRecordPayment, modifier = Modifier.weight(1f)) {
-                        Icon(Icons.Filled.Payments, null, Modifier.size(16.dp)); Spacer(Modifier.width(4.dp)); Text(uiText("Record")))
+                        Icon(Icons.Filled.Payments, null, Modifier.size(16.dp)); Spacer(Modifier.width(4.dp)); Text(uiText("Record"))
                     }
                     androidx.compose.material3.OutlinedButton(onClick = { shareLoanReport(context, statementLoans, payments, balanceFor, true) }, modifier = Modifier.weight(1f)) {
-                        Text(uiText("Share PDF")))
+                        Text(uiText("Share PDF"))
                     }
                     androidx.compose.material3.OutlinedButton(onClick = { shareLoanReport(context, statementLoans, payments, balanceFor, false) }, modifier = Modifier.weight(1f)) {
-                        Text(uiText("Share image")))
+                        Text(uiText("Share image"))
                     }
                 }
             }
@@ -1745,7 +1745,7 @@ private fun LoansScreen(
 
     Column(modifier.fillMaxSize().padding(horizontal = 16.dp)) {
         OutlinedTextField(value = search, onValueChange = onSearch, modifier = Modifier.fillMaxWidth(),
-            label = { Text(uiText("Search loans or people"))) }, leadingIcon = { Icon(Icons.Filled.Search, null) },
+            label = { Text(uiText("Search loans or people")) }, leadingIcon = { Icon(Icons.Filled.Search, null) },
             singleLine = true)
         Spacer(Modifier.height(10.dp))
         Text(uiText("${groups.size} people / loan groups · ${filtered.size} individual records")),
@@ -1858,7 +1858,7 @@ private fun GroupedLoanCard(
                             Text(uiText("Rate: ${entry.monthlyRate}% / month · Balance: ${loanScreenMoney(balanceFor(entry))}")),
                                 style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
-                        TextButton(onClick = { onRecordPayment(entry) }) { Text(uiText("Record"))) }
+                        TextButton(onClick = { onRecordPayment(entry) }) { Text(uiText("Record")) }
                         IconButton(onClick = { onEdit(entry) }) { Icon(Icons.Filled.Edit, contentDescription = "Edit loan entry") }
                         IconButton(onClick = { onDelete(entry) }) { Icon(Icons.Filled.Delete, contentDescription = "Delete loan entry") }
                     }
@@ -1925,7 +1925,7 @@ private fun LoanCard(
             if (onDelete != null) {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                     OutlinedButton(onClick = onAddPayment) {
-                        Icon(Icons.Filled.Payments, null, Modifier.size(18.dp)); Spacer(Modifier.width(6.dp)); Text(uiText("Record payment")))
+                        Icon(Icons.Filled.Payments, null, Modifier.size(18.dp)); Spacer(Modifier.width(6.dp)); Text(uiText("Record payment"))
                     }
                     if (onEdit != null) IconButton(onClick = onEdit) { Icon(Icons.Filled.Edit, contentDescription = "Edit loan") }
                     IconButton(onClick = onDelete) {
@@ -2015,31 +2015,31 @@ private fun InterestCalculatorCard() {
             Text(uiText("Interest")), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 androidx.compose.material3.FilterChip(selected = interestMode == "ACCRUED",
-                    onClick = { interestMode = "ACCRUED" }, label = { Text(uiText("By duration"))) })
+                    onClick = { interestMode = "ACCRUED" }, label = { Text(uiText("By duration")) })
                 androidx.compose.material3.FilterChip(selected = interestMode == "PERIOD",
-                    onClick = { interestMode = "PERIOD" }, label = { Text(uiText("Per month / year"))) })
+                    onClick = { interestMode = "PERIOD" }, label = { Text(uiText("Per month / year")) })
             }
             OutlinedTextField(principalText, { principalText = amountInputFormat(it) },
-                modifier = Modifier.fillMaxWidth(), label = { Text(uiText("Principal amount (₹)"))) },
+                modifier = Modifier.fillMaxWidth(), label = { Text(uiText("Principal amount (₹)")) },
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), singleLine = true)
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 listOf("Monthly", "Annual").forEach { period ->
                     androidx.compose.material3.FilterChip(selected = ratePeriod == period,
-                        onClick = { ratePeriod = period }, label = { Text(uiText("$period rate"))) })
+                        onClick = { ratePeriod = period }, label = { Text(uiText("$period rate")) })
                 }
             }
             OutlinedTextField(rateText, { rateText = it.filter { c -> c.isDigit() || c == '.' }.take(8) },
-                modifier = Modifier.fillMaxWidth(), label = { Text(uiText("${ratePeriod} interest rate (%)"))) },
+                modifier = Modifier.fillMaxWidth(), label = { Text(uiText("${ratePeriod} interest rate (%)")) },
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), singleLine = true)
             if (interestMode == "ACCRUED") Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 OutlinedTextField(yearsText, { yearsText = it.filter(Char::isDigit).take(4) },
-                    modifier = Modifier.weight(1f), label = { Text(uiText("Years"))) },
+                    modifier = Modifier.weight(1f), label = { Text(uiText("Years")) },
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number), singleLine = true)
                 OutlinedTextField(monthsText, { monthsText = it.filter(Char::isDigit).take(5) },
-                    modifier = Modifier.weight(1f), label = { Text(uiText("Months"))) },
+                    modifier = Modifier.weight(1f), label = { Text(uiText("Months")) },
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number), singleLine = true)
                 OutlinedTextField(daysText, { daysText = it.filter(Char::isDigit).take(5) },
-                    modifier = Modifier.weight(1f), label = { Text(uiText("Extra days"))) },
+                    modifier = Modifier.weight(1f), label = { Text(uiText("Extra days")) },
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number), singleLine = true)
             }
             if (interestMode == "PERIOD") {
@@ -2055,8 +2055,8 @@ private fun InterestCalculatorCard() {
                 HorizontalResultLine("Principal + interest", money(principal!! + interest))
                 HorizontalResultLine("Duration", "${yearsText.toLongOrNull() ?: 0} years, ${monthsText.toLongOrNull() ?: 0} months, ${daysText.toLongOrNull() ?: 0} days")
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    OutlinedButton(onClick = { shareCalculatorResult(context, "Interest Calculator", "INTEREST CALCULATION RESULT\nPrincipal: ${money(principal!!)}\n${ratePeriod} interest rate: ${enteredRate}%\nDuration: ${yearsText.toLongOrNull() ?: 0} years, ${monthsText.toLongOrNull() ?: 0} months, ${daysText.toLongOrNull() ?: 0} days\nInterest amount: ${money(interest)}\nInterest per month: ${money(principal!! * rate!! / 100.0)}\nInterest per year: ${money(principal * rate * 12.0 / 100.0)}\nPrincipal + interest: ${money(principal + interest)}") }, modifier = Modifier.weight(1f)) { Text(uiText("Share image"))) }
-                    OutlinedButton(onClick = { shareCalculatorResultPdf(context, "Interest Calculator", "INTEREST CALCULATION RESULT\nPrincipal: ${money(principal!!)}\n${ratePeriod} interest rate: ${enteredRate}%\nDuration: ${yearsText.toLongOrNull() ?: 0} years, ${monthsText.toLongOrNull() ?: 0} months, ${daysText.toLongOrNull() ?: 0} days\nInterest amount: ${money(interest)}\nInterest per month: ${money(principal!! * rate!! / 100.0)}\nInterest per year: ${money(principal * rate * 12.0 / 100.0)}\nPrincipal + interest: ${money(principal + interest)}") }, modifier = Modifier.weight(1f)) { Text(uiText("Share PDF"))) }
+                    OutlinedButton(onClick = { shareCalculatorResult(context, "Interest Calculator", "INTEREST CALCULATION RESULT\nPrincipal: ${money(principal!!)}\n${ratePeriod} interest rate: ${enteredRate}%\nDuration: ${yearsText.toLongOrNull() ?: 0} years, ${monthsText.toLongOrNull() ?: 0} months, ${daysText.toLongOrNull() ?: 0} days\nInterest amount: ${money(interest)}\nInterest per month: ${money(principal!! * rate!! / 100.0)}\nInterest per year: ${money(principal * rate * 12.0 / 100.0)}\nPrincipal + interest: ${money(principal + interest)}") }, modifier = Modifier.weight(1f)) { Text(uiText("Share image")) }
+                    OutlinedButton(onClick = { shareCalculatorResultPdf(context, "Interest Calculator", "INTEREST CALCULATION RESULT\nPrincipal: ${money(principal!!)}\n${ratePeriod} interest rate: ${enteredRate}%\nDuration: ${yearsText.toLongOrNull() ?: 0} years, ${monthsText.toLongOrNull() ?: 0} months, ${daysText.toLongOrNull() ?: 0} days\nInterest amount: ${money(interest)}\nInterest per month: ${money(principal!! * rate!! / 100.0)}\nInterest per year: ${money(principal * rate * 12.0 / 100.0)}\nPrincipal + interest: ${money(principal + interest)}") }, modifier = Modifier.weight(1f)) { Text(uiText("Share PDF")) }
                 }
             } else if (interestMode == "ACCRUED") {
                 Text(uiText("Enter a positive principal, a non-negative rate, and a valid duration.")),
@@ -2143,8 +2143,8 @@ private fun TenureCalculatorCard() {
                     }
                 }
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    OutlinedButton(onClick = { shareCalculatorResult(context, "Tenure Calculator", "DATE DURATION RESULT\nFrom: ${formatDate(fromDateMillis)}\nTo: ${formatDate(toDateMillis)}\nDuration: $totalMonths months, ${period.days} days\nTotal days: $totalDays") }, modifier = Modifier.weight(1f)) { Text(uiText("Share image"))) }
-                    OutlinedButton(onClick = { shareCalculatorResultPdf(context, "Tenure Calculator", "DATE DURATION RESULT\nFrom: ${formatDate(fromDateMillis)}\nTo: ${formatDate(toDateMillis)}\nDuration: $totalMonths months, ${period.days} days\nTotal days: $totalDays") }, modifier = Modifier.weight(1f)) { Text(uiText("Share PDF"))) }
+                    OutlinedButton(onClick = { shareCalculatorResult(context, "Tenure Calculator", "DATE DURATION RESULT\nFrom: ${formatDate(fromDateMillis)}\nTo: ${formatDate(toDateMillis)}\nDuration: $totalMonths months, ${period.days} days\nTotal days: $totalDays") }, modifier = Modifier.weight(1f)) { Text(uiText("Share image")) }
+                    OutlinedButton(onClick = { shareCalculatorResultPdf(context, "Tenure Calculator", "DATE DURATION RESULT\nFrom: ${formatDate(fromDateMillis)}\nTo: ${formatDate(toDateMillis)}\nDuration: $totalMonths months, ${period.days} days\nTotal days: $totalDays") }, modifier = Modifier.weight(1f)) { Text(uiText("Share PDF")) }
                 }
                 Text(uiText("Calendar months follow the selected dates, including different month lengths and leap years. This calculation does not change saved loan records.")),
                     style = MaterialTheme.typography.bodySmall,
@@ -2225,19 +2225,19 @@ private fun PaddyCalculatorCard() {
                 androidx.compose.material3.FilterChip(
                     selected = calculationType == "TYPE1",
                     onClick = { calculationType = "TYPE1" },
-                    label = { Text(uiText("Type 1 · Total"))) }
+                    label = { Text(uiText("Type 1 · Total")) }
                 )
                 androidx.compose.material3.FilterChip(
                     selected = calculationType == "TYPE2",
                     onClick = { calculationType = "TYPE2" },
-                    label = { Text(uiText("Type 2 · Cutting"))) }
+                    label = { Text(uiText("Type 2 · Cutting")) }
                 )
             }
             OutlinedTextField(
                 value = bagsText,
                 onValueChange = { bagsText = it.filter(Char::isDigit).take(10) },
                 modifier = Modifier.fillMaxWidth(),
-                label = { Text(uiText("Total bags"))) },
+                label = { Text(uiText("Total bags")) },
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                 singleLine = true
             )
@@ -2245,7 +2245,7 @@ private fun PaddyCalculatorCard() {
                 value = bagWeightText,
                 onValueChange = { bagWeightText = it.filter { c -> c.isDigit() || c == '.' }.take(12) },
                 modifier = Modifier.fillMaxWidth(),
-                label = { Text(uiText("Weight of single bag (kg)"))) },
+                label = { Text(uiText("Weight of single bag (kg)")) },
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                 singleLine = true
             )
@@ -2255,12 +2255,12 @@ private fun PaddyCalculatorCard() {
                     androidx.compose.material3.FilterChip(
                         selected = cuttingMode == "BAG",
                         onClick = { cuttingMode = "BAG" },
-                        label = { Text(uiText("Per bag (kg)"))) }
+                        label = { Text(uiText("Per bag (kg)")) }
                     )
                     androidx.compose.material3.FilterChip(
                         selected = cuttingMode == "QUINTAL",
                         onClick = { cuttingMode = "QUINTAL" },
-                        label = { Text(uiText("Per quintal (kg)"))) }
+                        label = { Text(uiText("Per quintal (kg)")) }
                     )
                 }
                 OutlinedTextField(
@@ -2276,7 +2276,7 @@ private fun PaddyCalculatorCard() {
                 value = priceText,
                 onValueChange = { priceText = it.filter { c -> c.isDigit() || c == '.' || c == ',' }.take(16) },
                 modifier = Modifier.fillMaxWidth(),
-                label = { Text(uiText("Price per quintal (₹, optional)"))) },
+                label = { Text(uiText("Price per quintal (₹, optional)")) },
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                 singleLine = true
             )
@@ -2319,11 +2319,11 @@ private fun PaddyCalculatorCard() {
                     OutlinedButton(
                         onClick = { shareCalculatorResult(context, "Paddy Calculator", resultText) },
                         modifier = Modifier.weight(1f)
-                    ) { Text(uiText("Share image"))) }
+                    ) { Text(uiText("Share image")) }
                     OutlinedButton(
                         onClick = { shareCalculatorResultPdf(context, "Paddy Calculator", resultText) },
                         modifier = Modifier.weight(1f)
-                    ) { Text(uiText("Share PDF"))) }
+                    ) { Text(uiText("Share PDF")) }
                 }
             } else {
                 Text(uiText("Enter a positive bag count and bag weight. Cutting must be non-negative, and the final paddy weight cannot be negative. Price is optional.")),
@@ -2591,7 +2591,7 @@ private fun PeopleScreen(modifier: Modifier, loans: List<LoanEntity>, payments: 
         }
         item {
             OutlinedTextField(searchQuery, { searchQuery = it }, modifier = Modifier.fillMaxWidth(),
-                label = { Text(uiText("Search people"))) }, leadingIcon = { Icon(Icons.Filled.Search, null) },
+                label = { Text(uiText("Search people")) }, leadingIcon = { Icon(Icons.Filled.Search, null) },
                 singleLine = true)
         }
         if (visiblePeople.isEmpty()) item {
@@ -2654,7 +2654,7 @@ private fun PeopleScreen(modifier: Modifier, loans: List<LoanEntity>, payments: 
                             Text(uiText("${selectedLoans.size} related loan records")), style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
-                        TextButton(onClick = { selectedPersonKey = null }) { Text(uiText("Close"))) }
+                        TextButton(onClick = { selectedPersonKey = null }) { Text(uiText("Close")) }
                     }
                     Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(16.dp),
                         verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -2875,7 +2875,7 @@ private fun StatisticsScreen(
         selectedDetail?.let { (title, detail) ->
             AlertDialog(onDismissRequest = { selectedDetail = null }, title = { Text(title) },
                 text = { Text(detail, style = MaterialTheme.typography.bodyMedium) },
-                confirmButton = { TextButton(onClick = { selectedDetail = null }) { Text(uiText("Done"))) } })
+                confirmButton = { TextButton(onClick = { selectedDetail = null }) { Text(uiText("Done")) } })
         }
         Spacer(Modifier.height(12.dp))
     }
@@ -3168,11 +3168,11 @@ private fun AppLockSettings(
                     }
                     Switch(checked = fingerprintEnabled, onCheckedChange = onFingerprintChange)
                 }
-                TextButton(onClick = { pin = ""; confirmPin = ""; error = ""; showPinSetup = true }) { Text(uiText("Change 6-digit PIN"))) }
-                TextButton(onClick = onDisablePin) { Text(uiText("Turn off app lock"))) }
+                TextButton(onClick = { pin = ""; confirmPin = ""; error = ""; showPinSetup = true }) { Text(uiText("Change 6-digit PIN")) }
+                TextButton(onClick = onDisablePin) { Text(uiText("Turn off app lock")) }
             } else {
                 OutlinedButton(onClick = { pin = ""; confirmPin = ""; error = ""; showPinSetup = true }, modifier = Modifier.fillMaxWidth()) {
-                    Text(uiText("Set 6-digit PIN")))
+                    Text(uiText("Set 6-digit PIN"))
                 }
             }
         }
@@ -3183,7 +3183,7 @@ private fun AppLockSettings(
             title = { Text(if (pinConfigured) "Change app PIN" else "Set app PIN") },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text(uiText("Choose a 6-digit number. You will need it to open PRANITHYA.")))
+                    Text(uiText("Choose a 6-digit number. You will need it to open PRANITHYA."))
                     OutlinedTextField(
                         value = pin,
                         onValueChange = { if (it.all(Char::isDigit) && it.length <= 6) pin = it },
@@ -3195,7 +3195,7 @@ private fun AppLockSettings(
                     OutlinedTextField(
                         value = confirmPin,
                         onValueChange = { if (it.all(Char::isDigit) && it.length <= 6) confirmPin = it },
-                        label = { Text(uiText("Enter PIN again"))) },
+                        label = { Text(uiText("Enter PIN again")) },
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword),
                         visualTransformation = PasswordVisualTransformation(),
                         singleLine = true
@@ -3208,9 +3208,9 @@ private fun AppLockSettings(
                     if (pin.length != 6) error = "PIN must contain exactly 6 digits."
                     else if (pin != confirmPin) error = "The PINs do not match."
                     else { onSetPin(pin); showPinSetup = false }
-                }) { Text(uiText("Save PIN"))) }
+                }) { Text(uiText("Save PIN")) }
             },
-            dismissButton = { TextButton(onClick = { showPinSetup = false }) { Text(uiText("Cancel"))) } }
+            dismissButton = { TextButton(onClick = { showPinSetup = false }) { Text(uiText("Cancel")) } }
         )
     }
 }
@@ -3331,7 +3331,7 @@ private fun PinUnlockDialog(
                             }
                         },
                         modifier = Modifier.fillMaxWidth().focusRequester(pinFocus),
-                        label = { Text(uiText("6-digit PIN"))) },
+                        label = { Text(uiText("6-digit PIN")) },
                         placeholder = { Text(uiText("••••••")), color = PranikaPalette.muted, style = MaterialTheme.typography.bodyLarge) },
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword),
                         visualTransformation = PasswordVisualTransformation(),
@@ -3415,9 +3415,9 @@ private fun BackupScreen(
                 }
                 Text(uiText("Save a copy of your records or export one to a location you choose.")),
                     style = MaterialTheme.typography.bodySmall, color = PranikaPalette.secondaryText)
-                OutlinedButton(onClick = onBackupNow, modifier = Modifier.fillMaxWidth()) { Text(uiText("Back up now"))) }
-                OutlinedButton(onClick = onExport, modifier = Modifier.fillMaxWidth()) { Text(uiText("Export protected backup"))) }
-                OutlinedButton(onClick = onExportPortable, modifier = Modifier.fillMaxWidth()) { Text(uiText("Save a portable copy"))) }
+                OutlinedButton(onClick = onBackupNow, modifier = Modifier.fillMaxWidth()) { Text(uiText("Back up now")) }
+                OutlinedButton(onClick = onExport, modifier = Modifier.fillMaxWidth()) { Text(uiText("Export protected backup")) }
+                OutlinedButton(onClick = onExportPortable, modifier = Modifier.fillMaxWidth()) { Text(uiText("Save a portable copy")) }
                 Box(Modifier.fillMaxWidth().height(1.dp).background(PranikaPalette.hairline))
                 Text(uiText("Backup status")), style = MaterialTheme.typography.labelLarge, color = PranikaPalette.text)
                 Text(backupStatus, style = MaterialTheme.typography.bodySmall, color = PranikaPalette.secondaryText)
@@ -3436,8 +3436,8 @@ private fun BackupScreen(
                 }
                 Text(uiText("Recover a saved copy or choose a backup file.")),
                     style = MaterialTheme.typography.bodySmall, color = PranikaPalette.secondaryText)
-                OutlinedButton(onClick = onRecoverDeviceBackup, modifier = Modifier.fillMaxWidth()) { Text(uiText("Restore saved backup"))) }
-                OutlinedButton(onClick = onImport, modifier = Modifier.fillMaxWidth()) { Text(uiText("Choose backup file"))) }
+                OutlinedButton(onClick = onRecoverDeviceBackup, modifier = Modifier.fillMaxWidth()) { Text(uiText("Restore saved backup")) }
+                OutlinedButton(onClick = onImport, modifier = Modifier.fillMaxWidth()) { Text(uiText("Choose backup file")) }
             }
         }
         AppLockSettings(
@@ -3544,7 +3544,7 @@ private fun LoanDialog(
                         Text(uiText("A clear record, ready when you need it")), style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
-                    TextButton(onClick = onDismiss) { Text(uiText("Cancel"))) }
+                    TextButton(onClick = onDismiss) { Text(uiText("Cancel")) }
                 }
                 Column(
                     Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 18.dp, vertical = 16.dp),
@@ -3578,8 +3578,8 @@ private fun LoanDialog(
                             if (direction == "BORROWED_FOR_OTHER") {
                                 OutlinedTextField(
                                     value = name3, onValueChange = { name3 = it }, modifier = Modifier.fillMaxWidth(),
-                                    label = { Text(uiText("Person you gave the money to"))) },
-                                    supportingText = { Text(uiText("The person who asked you for money"))) }, singleLine = true,
+                                    label = { Text(uiText("Person you gave the money to")) },
+                                    supportingText = { Text(uiText("The person who asked you for money")) }, singleLine = true,
                                     shape = RoundedCornerShape(16.dp)
                                 )
                             }
@@ -3591,13 +3591,13 @@ private fun LoanDialog(
                             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                                 OutlinedTextField(
                                     value = principal, onValueChange = { principal = amountInputFormat(it) },
-                                    modifier = Modifier.weight(1.35f), label = { Text(uiText("Principal (₹)"))) },
+                                    modifier = Modifier.weight(1.35f), label = { Text(uiText("Principal (₹)")) },
                                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), singleLine = true,
                                     shape = RoundedCornerShape(16.dp)
                                 )
                                 OutlinedTextField(
                                     value = rate, onValueChange = { rate = it.filter { ch -> ch.isDigit() || ch == '.' }.take(8) },
-                                    modifier = Modifier.weight(1f), label = { Text(uiText("Rate / month (%)"))) },
+                                    modifier = Modifier.weight(1f), label = { Text(uiText("Rate / month (%)")) },
                                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), singleLine = true,
                                     shape = RoundedCornerShape(16.dp)
                                 )
@@ -3619,7 +3619,7 @@ private fun LoanDialog(
                             LoanFormHeading("04", "Dates and reminder", "Use the actual loan date and set a reminder if needed")
                             OutlinedTextField(
                                 value = startDateText, onValueChange = { startDateText = it }, modifier = Modifier.fillMaxWidth(),
-                                label = { Text(uiText("Loan date"))) }, supportingText = { Text(uiText("Choose a date today or earlier"))) },
+                                label = { Text(uiText("Loan date")) }, supportingText = { Text(uiText("Choose a date today or earlier")) },
                                 trailingIcon = {
                                     TextButton(onClick = {
                                         val date = parsedDate ?: LocalDate.now()
@@ -3628,7 +3628,7 @@ private fun LoanDialog(
                                             { _, year, month, day -> startDateText = LocalDate.of(year, month + 1, day).toString() },
                                             date.year, date.monthValue - 1, date.dayOfMonth
                                         ).apply { datePicker.maxDate = System.currentTimeMillis() }.show()
-                                    }) { Text(uiText("Choose date"))) }
+                                    }) { Text(uiText("Choose date")) }
                                 },
                                 isError = !validStartDate, singleLine = true, shape = RoundedCornerShape(16.dp)
                             )
@@ -3636,8 +3636,8 @@ private fun LoanDialog(
                                 style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
                             OutlinedTextField(
                                 value = dueDays, onValueChange = { dueDays = it.filter(Char::isDigit).take(4) },
-                                modifier = Modifier.fillMaxWidth(), label = { Text(uiText("Reminder after (days)"))) },
-                                supportingText = { Text(uiText("Enter 0 if you do not want a reminder"))) },
+                                modifier = Modifier.fillMaxWidth(), label = { Text(uiText("Reminder after (days)")) },
+                                supportingText = { Text(uiText("Enter 0 if you do not want a reminder")) },
                                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                                 singleLine = true, shape = RoundedCornerShape(16.dp)
                             )
@@ -3647,7 +3647,7 @@ private fun LoanDialog(
                             )
                             OutlinedTextField(
                                 value = note, onValueChange = { note = it }, modifier = Modifier.fillMaxWidth(),
-                                label = { Text(uiText("Note (optional)"))) }, minLines = 2, maxLines = 4,
+                                label = { Text(uiText("Note (optional)")) }, minLines = 2, maxLines = 4,
                                 shape = RoundedCornerShape(16.dp)
                             )
                         }
@@ -3657,7 +3657,7 @@ private fun LoanDialog(
                     Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surface).padding(horizontal = 16.dp, vertical = 12.dp),
                     horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically
                 ) {
-                    androidx.compose.material3.OutlinedButton(onClick = onDismiss, modifier = Modifier.weight(1f)) { Text(uiText("Cancel"))) }
+                    androidx.compose.material3.OutlinedButton(onClick = onDismiss, modifier = Modifier.weight(1f)) { Text(uiText("Cancel")) }
                     OutlinedButton(
                         onClick = {
                             if (canSave && amount != null && interestRate != null && startMillis != null) {
@@ -3699,7 +3699,7 @@ private fun PaymentDialog(existing: PaymentEntity?, onDismiss: () -> Unit, onSav
                         Text(uiText("Capture the amount, method and payment reference.")),
                             style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
-                    TextButton(onClick = onDismiss) { Text(uiText("Close"))) }
+                    TextButton(onClick = onDismiss) { Text(uiText("Close")) }
                 }
                 Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(18.dp),
                     verticalArrangement = Arrangement.spacedBy(14.dp)) {
@@ -3709,7 +3709,7 @@ private fun PaymentDialog(existing: PaymentEntity?, onDismiss: () -> Unit, onSav
                             Text(uiText("PAYMENT AMOUNT")), style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold,
                                 color = MaterialTheme.colorScheme.onPrimaryContainer)
                             OutlinedTextField(value = amountText, onValueChange = { amountText = amountInputFormat(it) },
-                                modifier = Modifier.fillMaxWidth(), label = { Text(uiText("Amount (₹)"))) },
+                                modifier = Modifier.fillMaxWidth(), label = { Text(uiText("Amount (₹)")) },
                                 supportingText = { amount?.takeIf { it > 0 }?.let { Text(amountInWords(it)) } },
                                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), singleLine = true)
                         }
@@ -3765,12 +3765,12 @@ private fun PaymentDialog(existing: PaymentEntity?, onDismiss: () -> Unit, onSav
                         }
                     }
                     OutlinedTextField(note, { note = it }, modifier = Modifier.fillMaxWidth(),
-                        label = { Text(uiText("Notes (optional)"))) }, minLines = 2)
+                        label = { Text(uiText("Notes (optional)")) }, minLines = 2)
                 }
                 Row(Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surface)
                     .padding(horizontal = 16.dp, vertical = 12.dp),
                     horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
-                    TextButton(onClick = onDismiss) { Text(uiText("Cancel"))) }
+                    TextButton(onClick = onDismiss) { Text(uiText("Cancel")) }
                     OutlinedButton(onClick = { if (amount != null && amount > 0) onSave(amount, paidAt, method, reference, note) },
                         modifier = Modifier.weight(1f),
                         enabled = amount != null && amount > 0 && (method == "Cash" || reference.isNotBlank())) {
@@ -3878,7 +3878,7 @@ private fun PaddySeasonScreen(
                     style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
             OutlinedButton(onClick = { editing = null; showEditor = true }) {
-                Icon(Icons.Filled.Add, null, Modifier.size(18.dp)); Spacer(Modifier.width(5.dp)); Text(uiText("Add lot")))
+                Icon(Icons.Filled.Add, null, Modifier.size(18.dp)); Spacer(Modifier.width(5.dp)); Text(uiText("Add lot"))
             }
         }
         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -3887,9 +3887,9 @@ private fun PaddySeasonScreen(
                     value = seasonFilter,
                     onValueChange = {},
                     readOnly = true,
-                    label = { Text(uiText("Filter by season"))) },
+                    label = { Text(uiText("Filter by season")) },
                     modifier = Modifier.fillMaxWidth(),
-                    trailingIcon = { Text(uiText("▼"))) }
+                    trailingIcon = { Text(uiText("▼")) }
                 )
                 // A full-field hit target avoids nested popup/scroll gesture conflicts.
                 Box(Modifier.matchParentSize().clickable { filterExpanded = !filterExpanded })
@@ -3945,7 +3945,7 @@ private fun PaddySeasonScreen(
             style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         if (visible.isEmpty()) {
             EmptyState("No paddy records yet", "Add a lot to track its season, harvest weight, payment and storage location.")
-            OutlinedButton(onClick = { editing = null; showEditor = true }, modifier = Modifier.fillMaxWidth()) { Text(uiText("Add first paddy lot"))) }
+            OutlinedButton(onClick = { editing = null; showEditor = true }, modifier = Modifier.fillMaxWidth()) { Text(uiText("Add first paddy lot")) }
         } else visible.forEach { record ->
             val grossQuintals = paddyGrossKg(record) / 100.0
             val cuttingQuintals = paddyCuttingKg(record) / 100.0
@@ -3988,10 +3988,10 @@ private fun PaddySeasonScreen(
     )
     confirmDelete?.let { record ->
         AlertDialog(onDismissRequest = { confirmDelete = null },
-            title = { Text(uiText("Delete paddy lot?"))) },
-            text = { Text(uiText("Delete ${record.farmerName} · ${record.seasonName}? This cannot be undone."))) },
-            confirmButton = { TextButton(onClick = { onDelete(record); confirmDelete = null }) { Text(uiText("Delete"))) } },
-            dismissButton = { TextButton(onClick = { confirmDelete = null }) { Text(uiText("Cancel"))) } })
+            title = { Text(uiText("Delete paddy lot?")) },
+            text = { Text(uiText("Delete ${record.farmerName} · ${record.seasonName}? This cannot be undone.")) },
+            confirmButton = { TextButton(onClick = { onDelete(record); confirmDelete = null }) { Text(uiText("Delete")) } },
+            dismissButton = { TextButton(onClick = { confirmDelete = null }) { Text(uiText("Cancel")) } })
     }
 }
 
@@ -4038,10 +4038,10 @@ private fun PaddyRecordDialog(
                                 value = season,
                                 onValueChange = {},
                                 modifier = Modifier.fillMaxWidth(),
-                                label = { Text(uiText("Season"))) },
+                                label = { Text(uiText("Season")) },
                                 readOnly = true,
                                 singleLine = true,
-                                trailingIcon = { Text(uiText("▼"))) }
+                                trailingIcon = { Text(uiText("▼")) }
                             )
                             Box(Modifier.matchParentSize().clickable { seasonExpanded = !seasonExpanded })
                             DropdownMenu(
@@ -4056,17 +4056,17 @@ private fun PaddyRecordDialog(
                                 }
                             }
                         }
-                        OutlinedTextField(farmer, { farmer = it }, modifier = Modifier.weight(1.4f), label = { Text(uiText("Farmer / owner"))) }, singleLine = true)
+                        OutlinedTextField(farmer, { farmer = it }, modifier = Modifier.weight(1.4f), label = { Text(uiText("Farmer / owner")) }, singleLine = true)
                     }
-                OutlinedTextField(variety, { variety = it }, label = { Text(uiText("Paddy variety (optional)"))) }, singleLine = true)
+                OutlinedTextField(variety, { variety = it }, label = { Text(uiText("Paddy variety (optional)")) }, singleLine = true)
                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Box(Modifier.fillMaxWidth()) {
                         OutlinedTextField(
                             value = storage,
                             onValueChange = {},
-                            label = { Text(uiText("Lot status"))) },
+                            label = { Text(uiText("Lot status")) },
                             readOnly = true,
-                            trailingIcon = { Text(uiText("▼"))) },
+                            trailingIcon = { Text(uiText("▼")) },
                             modifier = Modifier.fillMaxWidth(),
                             singleLine = true
                         )
@@ -4098,20 +4098,20 @@ private fun PaddyRecordDialog(
                     }
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    OutlinedTextField(cuttingPerBag, { cuttingPerBag = it.filter { c -> c.isDigit() || c == '.' } }, modifier = Modifier.weight(1f), label = { Text(uiText("Cut / bag (kg)"))) }, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), singleLine = true)
-                    OutlinedTextField(cuttingPerQuintal, { cuttingPerQuintal = it.filter { c -> c.isDigit() || c == '.' } }, modifier = Modifier.weight(1f), label = { Text(uiText("Cut / qtl (kg)"))) }, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), singleLine = true)
+                    OutlinedTextField(cuttingPerBag, { cuttingPerBag = it.filter { c -> c.isDigit() || c == '.' } }, modifier = Modifier.weight(1f), label = { Text(uiText("Cut / bag (kg)")) }, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), singleLine = true)
+                    OutlinedTextField(cuttingPerQuintal, { cuttingPerQuintal = it.filter { c -> c.isDigit() || c == '.' } }, modifier = Modifier.weight(1f), label = { Text(uiText("Cut / qtl (kg)")) }, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), singleLine = true)
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    OutlinedTextField(bags, { bags = it.filter(Char::isDigit) }, modifier = Modifier.weight(1f), label = { Text(uiText("Bags"))) }, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number), singleLine = true)
-                    OutlinedTextField(kgPerBag, { kgPerBag = it.filter { c -> c.isDigit() || c == '.' } }, modifier = Modifier.weight(1f), label = { Text(uiText("Kg / bag"))) }, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), singleLine = true)
+                    OutlinedTextField(bags, { bags = it.filter(Char::isDigit) }, modifier = Modifier.weight(1f), label = { Text(uiText("Bags")) }, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number), singleLine = true)
+                    OutlinedTextField(kgPerBag, { kgPerBag = it.filter { c -> c.isDigit() || c == '.' } }, modifier = Modifier.weight(1f), label = { Text(uiText("Kg / bag")) }, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), singleLine = true)
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    OutlinedTextField(rate, { rate = it.filter { c -> c.isDigit() || c == '.' } }, modifier = Modifier.weight(1f), label = { Text(uiText("Price / qtl (₹)"))) }, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), singleLine = true)
-                    OutlinedTextField(paid, { paid = it.filter { c -> c.isDigit() || c == '.' } }, modifier = Modifier.weight(1f), label = { Text(uiText("Paid (₹)"))) }, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), singleLine = true)
+                    OutlinedTextField(rate, { rate = it.filter { c -> c.isDigit() || c == '.' } }, modifier = Modifier.weight(1f), label = { Text(uiText("Price / qtl (₹)")) }, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), singleLine = true)
+                    OutlinedTextField(paid, { paid = it.filter { c -> c.isDigit() || c == '.' } }, modifier = Modifier.weight(1f), label = { Text(uiText("Paid (₹)")) }, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), singleLine = true)
                 }
                 Text(uiText("Gross: ${paddyNumber(grossQuintals)} qtl · Cutting: ${paddyNumber(cuttingKg)} kg · Net: ${paddyNumber(quintals)} qtl\nValue after cutting: ${money(total)} · Remaining: ${money((total - (paid.toDoubleOrNull() ?: 0.0)).coerceAtLeast(0.0))}")),
                     style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary)
-                OutlinedTextField(notes, { notes = it }, label = { Text(uiText("Notes (optional)"))) }, minLines = 2)
+                OutlinedTextField(notes, { notes = it }, label = { Text(uiText("Notes (optional)")) }, minLines = 2)
             }
         },
         confirmButton = {
@@ -4124,9 +4124,9 @@ private fun PaddyRecordDialog(
                         bags = bagCount, kgPerBag = kg, ratePerQuintal = rate.toDoubleOrNull() ?: 0.0,
                         paidAmount = paid.toDoubleOrNull() ?: 0.0, recordedAt = existing?.recordedAt ?: System.currentTimeMillis(),
                         notes = notes.trim()))
-                }) { Text(uiText("Save record"))) }
+                }) { Text(uiText("Save record")) }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(uiText("Cancel"))) } }
+        dismissButton = { TextButton(onClick = onDismiss) { Text(uiText("Cancel")) } }
     )
 }
 
@@ -4297,7 +4297,7 @@ private fun ChitsScreen(
             editing = null; name = ""; members = "6"; totalAmount = ""; cycleMonths = "1"
             startDate = LocalDate.now().format(dateFormatter); notes = ""; showEditor = true
         }, modifier = Modifier.fillMaxWidth()) {
-            Icon(Icons.Filled.Add, null); Spacer(Modifier.width(8.dp)); Text(uiText("Add chit")))
+            Icon(Icons.Filled.Add, null); Spacer(Modifier.width(8.dp)); Text(uiText("Add chit"))
         }
 
         chits.forEach { chit ->
@@ -4354,7 +4354,7 @@ private fun ChitsScreen(
                             memberEditor = chit to member
                             memberName = member.memberName
                             memberLiftCycle = member.liftedInCycle
-                        }) { Icon(Icons.Filled.Edit, null); Text(uiText("Edit"))) }
+                        }) { Icon(Icons.Filled.Edit, null); Text(uiText("Edit")) }
                     }
                 }
 
@@ -4413,12 +4413,12 @@ private fun ChitsScreen(
                         editing = chit; name = chit.personName; members = chit.memberCount.toString()
                         totalAmount = chit.actualAmount.toString(); cycleMonths = (chit.cycle.toIntOrNull() ?: 1).toString()
                         startDate = startLocal.format(dateFormatter); notes = chit.notes; showEditor = true
-                    }) { Icon(Icons.Filled.Edit, null); Text(uiText("Edit chit"))) }
+                    }) { Icon(Icons.Filled.Edit, null); Text(uiText("Edit chit")) }
                     TextButton(onClick = {
                         paymentFor = chit; paymentAmount = perMember.toString()
                         paymentDate = LocalDate.now().format(dateFormatter); paymentNote = ""
-                    }) { Icon(Icons.Filled.Add, null); Text(uiText("Add payment"))) }
-                    TextButton(onClick = { deleteTarget = chit }) { Icon(Icons.Filled.Delete, null); Text(uiText("Delete"))) }
+                    }) { Icon(Icons.Filled.Add, null); Text(uiText("Add payment")) }
+                    TextButton(onClick = { deleteTarget = chit }) { Icon(Icons.Filled.Delete, null); Text(uiText("Delete")) }
                 }
                 Text(uiText("Payment history")), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
                 if (chitPayments.isEmpty()) Text(uiText("No payments recorded.")), color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -4443,9 +4443,9 @@ private fun ChitsScreen(
             title = { Text(if (editing == null) "Create chit" else "Edit chit") },
             text = {
                 Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    OutlinedTextField(name, { name = it }, label = { Text(uiText("Chit name"))) }, singleLine = true, modifier = Modifier.fillMaxWidth())
+                    OutlinedTextField(name, { name = it }, label = { Text(uiText("Chit name")) }, singleLine = true, modifier = Modifier.fillMaxWidth())
                     OutlinedTextField(members, { members = it.filter(Char::isDigit).take(3) },
-                        label = { Text(uiText("Total members"))) }, singleLine = true, modifier = Modifier.fillMaxWidth())
+                        label = { Text(uiText("Total members")) }, singleLine = true, modifier = Modifier.fillMaxWidth())
                     Box(Modifier.fillMaxWidth()) {
                         OutlinedButton(onClick = { expandedCycle = true }, modifier = Modifier.fillMaxWidth()) {
                             Text(uiText("Cycle: ")) + cycleMonths + " month(s)")
@@ -4457,11 +4457,11 @@ private fun ChitsScreen(
                             }
                         }
                     }
-                    OutlinedTextField(totalAmount, { totalAmount = amountInputFormat(it) }, label = { Text(uiText("Total chit amount (₹)"))) }, singleLine = true, modifier = Modifier.fillMaxWidth())
+                    OutlinedTextField(totalAmount, { totalAmount = amountInputFormat(it) }, label = { Text(uiText("Total chit amount (₹)")) }, singleLine = true, modifier = Modifier.fillMaxWidth())
                     Text(uiText("Per person: ")) + money(perPerson), style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold)
                     Text(uiText("Interest pool: ")) + money(interestPool), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.tertiary)
-                    OutlinedTextField(startDate, { startDate = it }, label = { Text(uiText("Start date (DD/MM/YYYY)"))) }, singleLine = true, modifier = Modifier.fillMaxWidth())
-                    OutlinedTextField(notes, { notes = it }, label = { Text(uiText("Notes (optional)"))) }, minLines = 2, modifier = Modifier.fillMaxWidth())
+                    OutlinedTextField(startDate, { startDate = it }, label = { Text(uiText("Start date (DD/MM/YYYY)")) }, singleLine = true, modifier = Modifier.fillMaxWidth())
+                    OutlinedTextField(notes, { notes = it }, label = { Text(uiText("Notes (optional)")) }, minLines = 2, modifier = Modifier.fillMaxWidth())
                     Text(uiText("Members are automatically created as Person 1, Person 2, etc. Rename each person from the member list after saving.")),
                         style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
@@ -4482,16 +4482,16 @@ private fun ChitsScreen(
                         onSave(ChitEntity(id = editing?.id ?: 0L, personName = name.trim(), memberCount = count,
                             actualAmount = total, interestAmount = interestPool, cycle = cycleMonths, startDate = millis, notes = notes.trim()), roster)
                         showEditor = false
-                    }) { Text(uiText("Save chit"))) }
+                    }) { Text(uiText("Save chit")) }
             },
-            dismissButton = { TextButton(onClick = { showEditor = false }) { Text(uiText("Cancel"))) } })
+            dismissButton = { TextButton(onClick = { showEditor = false }) { Text(uiText("Cancel")) } })
     }
 
     memberEditor?.let { (chit, member) ->
-        AlertDialog(onDismissRequest = { memberEditor = null }, title = { Text(uiText("Edit member"))) },
+        AlertDialog(onDismissRequest = { memberEditor = null }, title = { Text(uiText("Edit member")) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    OutlinedTextField(memberName, { memberName = it }, label = { Text(uiText("Member name"))) }, singleLine = true, modifier = Modifier.fillMaxWidth())
+                    OutlinedTextField(memberName, { memberName = it }, label = { Text(uiText("Member name")) }, singleLine = true, modifier = Modifier.fillMaxWidth())
                     Box {
                         OutlinedButton(onClick = { liftMenuExpanded = true }, modifier = Modifier.fillMaxWidth()) {
                             Text(memberLiftCycle?.let { "Lifted in cycle " + it }
@@ -4516,18 +4516,18 @@ private fun ChitsScreen(
                     }
                     onSave(chit, roster)
                     memberEditor = null
-                }) { Text(uiText("Save member"))) }
+                }) { Text(uiText("Save member")) }
             },
-            dismissButton = { TextButton(onClick = { memberEditor = null }) { Text(uiText("Cancel"))) } })
+            dismissButton = { TextButton(onClick = { memberEditor = null }) { Text(uiText("Cancel")) } })
     }
 
     paymentFor?.let { chit ->
-        AlertDialog(onDismissRequest = { paymentFor = null }, title = { Text(uiText("Record payment"))) },
+        AlertDialog(onDismissRequest = { paymentFor = null }, title = { Text(uiText("Record payment")) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    OutlinedTextField(paymentAmount, { paymentAmount = amountInputFormat(it) }, label = { Text(uiText("Amount (₹)"))) }, singleLine = true, modifier = Modifier.fillMaxWidth())
-                    OutlinedTextField(paymentDate, { paymentDate = it }, label = { Text(uiText("Payment date (DD/MM/YYYY)"))) }, singleLine = true, modifier = Modifier.fillMaxWidth())
-                    OutlinedTextField(paymentNote, { paymentNote = it }, label = { Text(uiText("Note (optional)"))) }, singleLine = true, modifier = Modifier.fillMaxWidth())
+                    OutlinedTextField(paymentAmount, { paymentAmount = amountInputFormat(it) }, label = { Text(uiText("Amount (₹)")) }, singleLine = true, modifier = Modifier.fillMaxWidth())
+                    OutlinedTextField(paymentDate, { paymentDate = it }, label = { Text(uiText("Payment date (DD/MM/YYYY)")) }, singleLine = true, modifier = Modifier.fillMaxWidth())
+                    OutlinedTextField(paymentNote, { paymentNote = it }, label = { Text(uiText("Note (optional)")) }, singleLine = true, modifier = Modifier.fillMaxWidth())
                 }
             },
             confirmButton = {
@@ -4536,14 +4536,14 @@ private fun ChitsScreen(
                     val millis = parsed!!.atStartOfDay(ZoneId.systemDefault()).toInstant().toEpochMilli()
                     onAddPayment(ChitPaymentEntity(chitId = chit.id, amount = parseAmount(paymentAmount)!!, paidAt = millis, note = paymentNote.trim()))
                     paymentFor = null
-                }) { Text(uiText("Save payment"))) }
-            }, dismissButton = { TextButton(onClick = { paymentFor = null }) { Text(uiText("Cancel"))) } })
+                }) { Text(uiText("Save payment")) }
+            }, dismissButton = { TextButton(onClick = { paymentFor = null }) { Text(uiText("Cancel")) } })
     }
     deleteTarget?.let { chit ->
-        AlertDialog(onDismissRequest = { deleteTarget = null }, title = { Text(uiText("Delete chit?"))) },
+        AlertDialog(onDismissRequest = { deleteTarget = null }, title = { Text(uiText("Delete chit?")) },
             text = { Text(uiText("Delete ")) + chit.personName + " and its payment history?") },
-            confirmButton = { TextButton(onClick = { onDelete(chit); deleteTarget = null }) { Text(uiText("Delete"))) } },
-            dismissButton = { TextButton(onClick = { deleteTarget = null }) { Text(uiText("Cancel"))) } })
+            confirmButton = { TextButton(onClick = { onDelete(chit); deleteTarget = null }) { Text(uiText("Delete")) } },
+            dismissButton = { TextButton(onClick = { deleteTarget = null }) { Text(uiText("Cancel")) } })
     }
 }
 
