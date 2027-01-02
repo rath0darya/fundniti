@@ -1428,7 +1428,7 @@ private fun LoanDetailsDialog(
                                 color = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.78f), fontWeight = FontWeight.Bold)
                             Text(money(combinedOutstanding), style = MaterialTheme.typography.headlineMedium,
                                 fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onPrimary)
-                            Text(uiText("${if (combinedOutstanding <= 0.009) "))Fully paid" else direction} · ${statementLoans.size} loan entries",
+                            Text("${if (combinedOutstanding <= 0.009) "Fully paid" else direction} · ${statementLoans.size} loan entries",
                                 style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.86f))
                         }
                     }
@@ -1522,7 +1522,7 @@ private fun LoanDetailsDialog(
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 Column(Modifier.weight(1f)) {
                                     Text(uiText("Payment activity"), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-                                    Text(uiText("${payments.size} recorded ${if (payments.size == 1) "))payment" else "payments"}",
+                                    Text("${payments.size} recorded ${if (payments.size == 1) "payment" else "payments"}",
                                         style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                 }
                                 Text(money(totalPaid), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold,
@@ -2617,7 +2617,7 @@ private fun PeopleScreen(modifier: Modifier, loans: List<LoanEntity>, payments: 
                         }
                         Column(Modifier.weight(1f)) {
                             Text(name, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-                            Text(uiText("${records.size} loan ${if (records.size == 1) "))record" else "records"}",
+                            Text("${records.size} loan ${if (records.size == 1) "record" else "records"}",
                                 style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
                         Text(money(combinedTotal), style = MaterialTheme.typography.titleSmall,
