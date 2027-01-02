@@ -25,23 +25,7 @@
 
 A familiar, organised way to keep important financial records together.
 
-### 💳 Loans
-Record lending and borrowing, interest, repayments, due dates and outstanding balances.
-
-### 👥 Chits
-Track members, contributions, lifting cycles, interest distribution and cycle-wise net payments.
-
-### 🌾 Paddy
-Maintain seasonal lots, harvest weight, cutting, storage, value and payment records.
-
-### 📊 Overview
-See portfolio totals, payment progress, balances and summaries at a glance.
-
-### 🔔 Reminders
-Receive scheduled reminders for upcoming loan payment dates.
-
-### 🔐 Backup & recovery
-Create a portable backup and restore records when moving to another installation.
+![PRANITHYA ledger features — six responsive glass-style cards for Loans, Chits, Paddy, Overview, Reminders, and Backup & recovery](assets/ledger-glass-cards.svg)
 
 ---
 

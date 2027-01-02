@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="850" viewBox="0 0 1000 850">
+<defs>
+ <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#102b31"/><stop offset=".52" stop-color="#1b4144"/><stop offset="1" stop-color="#10252c"/></linearGradient>
+ <linearGradient id="glass" x1="0" y1="0" x2="0.9" y2="1"><stop stop-color="#ffffff" stop-opacity=".24"/><stop offset=".48" stop-color="#b9e6dc" stop-opacity=".10"/><stop offset="1" stop-color="#ffffff" stop-opacity=".045"/></linearGradient>
+ <linearGradient id="edge" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#e5fff5" stop-opacity=".72"/><stop offset=".5" stop-color="#9bd5c8" stop-opacity=".18"/><stop offset="1" stop-color="#d8bd7b" stop-opacity=".5"/></linearGradient>
+ <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff1bf"/><stop offset="1" stop-color="#b58c48"/></linearGradient>
+ <filter id="shadow" x="-20%" y="-30%" width="140%" height="170%"><feGaussianBlur stdDeviation="10"/></filter>
+ <filter id="glow"><feGaussianBlur stdDeviation="15"/></filter>
+</defs>
+<rect width="1000" height="850" rx="30" fill="url(#bg)"/>
+<circle cx="70" cy="90" r="100" fill="#78c7b3" opacity=".13" filter="url(#glow)"/>
+<circle cx="930" cy="760" r="130" fill="#c5a66b" opacity=".10" filter="url(#glow)"/>
+<g font-family="Arial,Helvetica,sans-serif">
+ <g transform="translate(32 28)">
+  <rect x="8" y="10" width="920" height="112" rx="23" fill="#000" opacity=".35" filter="url(#shadow)"/>
+  <rect width="920" height="112" rx="23" fill="url(#glass)" stroke="url(#edge)" stroke-width="1.7"/>
+  <path d="M20 2h880" stroke="#fff" stroke-opacity=".28" stroke-width="2"/>
+  <circle cx="58" cy="56" r="31" fill="#d5b66f" fill-opacity=".13" stroke="url(#gold)" stroke-width="1.4"/>
+  <text x="58" y="68" font-size="34" text-anchor="middle" fill="#f4dfaa">₹</text>
+  <text x="112" y="47" font-size="27" font-weight="700" fill="#fff8e7">Loans</text>
+  <text x="112" y="78" font-size="17" fill="#d0e5df">Lending, borrowing, interest, repayments and outstanding balances.</text>
+  <text x="880" y="66" font-size="25" text-anchor="middle" fill="#d9bd7b">01</text>
+ </g>
+ <g transform="translate(32 162)">
+  <rect x="8" y="10" width="920" height="112" rx="23" fill="#000" opacity=".35" filter="url(#shadow)"/>
+  <rect width="920" height="112" rx="23" fill="url(#glass)" stroke="url(#edge)" stroke-width="1.7"/>
+  <path d="M20 2h880" stroke="#fff" stroke-opacity=".28" stroke-width="2"/>
+  <circle cx="58" cy="56" r="31" fill="#d5b66f" fill-opacity=".13" stroke="url(#gold)" stroke-width="1.4"/>
+  <text x="58" y="68" font-size="31" text-anchor="middle" fill="#f4dfaa">♙</text>
+  <text x="112" y="47" font-size="27" font-weight="700" fill="#fff8e7">Chits</text>
+  <text x="112" y="78" font-size="17" fill="#d0e5df">Members, contributions, lifting cycles and interest distribution.</text>
+  <text x="880" y="66" font-size="25" text-anchor="middle" fill="#d9bd7b">02</text>
+ </g>
+ <g transform="translate(32 296)">
+  <rect x="8" y="10" width="920" height="112" rx="23" fill="#000" opacity=".35" filter="url(#shadow)"/>
+  <rect width="920" height="112" rx="23" fill="url(#glass)" stroke="url(#edge)" stroke-width="1.7"/>
+  <path d="M20 2h880" stroke="#fff" stroke-opacity=".28" stroke-width="2"/>
+  <circle cx="58" cy="56" r="31" fill="#d5b66f" fill-opacity=".13" stroke="url(#gold)" stroke-width="1.4"/>
+  <text x="58" y="68" font-size="31" text-anchor="middle" fill="#f4dfaa">❧</text>
+  <text x="112" y="47" font-size="27" font-weight="700" fill="#fff8e7">Paddy</text>
+  <text x="112" y="78" font-size="17" fill="#d0e5df">Seasonal lots, harvest weight, storage, value and payments.</text>
+  <text x="880" y="66" font-size="25" text-anchor="middle" fill="#d9bd7b">03</text>
+ </g>
+ <g transform="translate(32 430)">
+  <rect x="8" y="10" width="920" height="112" rx="23" fill="#000" opacity=".35" filter="url(#shadow)"/>
+  <rect width="920" height="112" rx="23" fill="url(#glass)" stroke="url(#edge)" stroke-width="1.7"/>
+  <path d="M20 2h880" stroke="#fff" stroke-opacity=".28" stroke-width="2"/>
+  <circle cx="58" cy="56" r="31" fill="#d5b66f" fill-opacity=".13" stroke="url(#gold)" stroke-width="1.4"/>
+  <text x="58" y="68" font-size="29" text-anchor="middle" fill="#f4dfaa">▥</text>
+  <text x="112" y="47" font-size="27" font-weight="700" fill="#fff8e7">Overview</text>
+  <text x="112" y="78" font-size="17" fill="#d0e5df">Portfolio totals, payment progress, balances and summaries.</text>
+  <text x="880" y="66" font-size="25" text-anchor="middle" fill="#d9bd7b">04</text>
+ </g>
+ <g transform="translate(32 564)">
+  <rect x="8" y="10" width="920" height="112" rx="23" fill="#000" opacity=".35" filter="url(#shadow)"/>
+  <rect width="920" height="112" rx="23" fill="url(#glass)" stroke="url(#edge)" stroke-width="1.7"/>
+  <path d="M20 2h880" stroke="#fff" stroke-opacity=".28" stroke-width="2"/>
+  <circle cx="58" cy="56" r="31" fill="#d5b66f" fill-opacity=".13" stroke="url(#gold)" stroke-width="1.4"/>
+  <text x="58" y="68" font-size="29" text-anchor="middle" fill="#f4dfaa">♧</text>
+  <text x="112" y="47" font-size="27" font-weight="700" fill="#fff8e7">Reminders</text>
+  <text x="112" y="78" font-size="17" fill="#d0e5df">Scheduled reminders for upcoming loan payment dates.</text>
+  <text x="880" y="66" font-size="25" text-anchor="middle" fill="#d9bd7b">05</text>
+ </g>
+ <g transform="translate(32 698)">
+  <rect x="8" y="10" width="920" height="112" rx="23" fill="#000" opacity=".35" filter="url(#shadow)"/>
+  <rect width="920" height="112" rx="23" fill="url(#glass)" stroke="url(#edge)" stroke-width="1.7"/>
+  <path d="M20 2h880" stroke="#fff" stroke-opacity=".28" stroke-width="2"/>
+  <circle cx="58" cy="56" r="31" fill="#d5b66f" fill-opacity=".13" stroke="url(#gold)" stroke-width="1.4"/>
+  <text x="58" y="68" font-size="29" text-anchor="middle" fill="#f4dfaa">⌑</text>
+  <text x="112" y="47" font-size="27" font-weight="700" fill="#fff8e7">Backup &amp; recovery</text>
+  <text x="112" y="78" font-size="17" fill="#d0e5df">Portable backups and restore when moving installations.</text>
+  <text x="880" y="66" font-size="25" text-anchor="middle" fill="#d9bd7b">06</text>
+ </g>
+</g>
+</svg>
