@@ -160,7 +160,7 @@ internal fun GlassCard(
 @Composable
 internal fun StatisticsCard(label: String, value: String, modifier: Modifier = Modifier) {
     GlassCard(modifier) {
-        Text(label.uppercase(), style = MaterialTheme.typography.labelMedium, color = PranikaPalette.secondaryText, maxLines = 1)
+        Text(uiText(label).uppercase(), style = MaterialTheme.typography.labelMedium, color = PranikaPalette.secondaryText, maxLines = 1)
         Text(value, style = MaterialTheme.typography.titleMedium, color = PranikaPalette.text, maxLines = 2, overflow = TextOverflow.Ellipsis)
     }
 }
@@ -170,7 +170,7 @@ internal fun FinancialSummaryCard(label: String, value: String, detail: String? 
     GlassCard(modifier) {
         Text(label.uppercase(), style = MaterialTheme.typography.labelMedium, color = PranikaPalette.amber)
         Text(value, style = MaterialTheme.typography.headlineMedium, color = PranikaPalette.text)
-        if (!detail.isNullOrBlank()) Text(detail, style = MaterialTheme.typography.bodyMedium, color = PranikaPalette.secondaryText)
+        if (!detail.isNullOrBlank()) Text(uiText(detail), style = MaterialTheme.typography.bodyMedium, color = PranikaPalette.secondaryText)
     }
 }
 
@@ -182,8 +182,8 @@ internal fun CategorySummaryCard(
     content: @Composable androidx.compose.foundation.layout.ColumnScope.() -> Unit
 ) {
     GlassCard(modifier) {
-        Text(title, style = MaterialTheme.typography.titleMedium)
-        Text(subtitle, style = MaterialTheme.typography.bodyMedium, color = PranikaPalette.secondaryText)
+        Text(uiText(title), style = MaterialTheme.typography.titleMedium)
+        Text(uiText(subtitle), style = MaterialTheme.typography.bodyMedium, color = PranikaPalette.secondaryText)
         content()
     }
 }
@@ -191,8 +191,8 @@ internal fun CategorySummaryCard(
 @Composable
 internal fun SectionHeader(title: String, subtitle: String? = null) {
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        Text(title, style = MaterialTheme.typography.titleMedium, color = PranikaPalette.text)
-        if (!subtitle.isNullOrBlank()) Text(subtitle, style = MaterialTheme.typography.bodyMedium, color = PranikaPalette.secondaryText)
+        Text(uiText(title), style = MaterialTheme.typography.titleMedium, color = PranikaPalette.text)
+        if (!subtitle.isNullOrBlank()) Text(uiText(subtitle), style = MaterialTheme.typography.bodyMedium, color = PranikaPalette.secondaryText)
     }
 }
 
@@ -218,25 +218,25 @@ internal fun PrimaryButton(text: String, onClick: () -> Unit, modifier: Modifier
         modifier = modifier,
         enabled = enabled,
         border = BorderStroke(1.dp, PranikaPalette.hairline)
-    ) { Text(text, style = MaterialTheme.typography.labelLarge, color = PranikaPalette.amber) }
+    ) { Text(uiText(text), style = MaterialTheme.typography.labelLarge, color = PranikaPalette.amber) }
 }
 
 @Composable
 internal fun SecondaryButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true) {
     OutlinedButton(onClick = onClick, modifier = modifier, enabled = enabled, border = BorderStroke(1.dp, PranikaPalette.hairline)) {
-        Text(text, style = MaterialTheme.typography.labelLarge)
+        Text(uiText(text), style = MaterialTheme.typography.labelLarge)
     }
 }
 
 @Composable
 internal fun InputField(value: String, onValueChange: (String) -> Unit, label: String, modifier: Modifier = Modifier) {
-    OutlinedTextField(value = value, onValueChange = onValueChange, label = { Text(label) }, modifier = modifier, singleLine = true)
+    OutlinedTextField(value = value, onValueChange = onValueChange, label = { Text(uiText(label)) }, modifier = modifier, singleLine = true)
 }
 
 @Composable
 internal fun CustomDialog(title: String, onDismiss: () -> Unit, content: @Composable () -> Unit) {
-    AlertDialog(onDismissRequest = onDismiss, title = { Text(title, style = MaterialTheme.typography.titleMedium) },
-        text = content, confirmButton = { TextButton(onClick = onDismiss) { Text("Close") } })
+    AlertDialog(onDismissRequest = onDismiss, title = { Text(uiText(title), style = MaterialTheme.typography.titleMedium) },
+        text = content, confirmButton = { TextButton(onClick = onDismiss) { Text(uiText("Close")) } })
 }
 
 internal data class PranikaNavigationItem(val label: String, val icon: androidx.compose.ui.graphics.vector.ImageVector)
@@ -248,8 +248,8 @@ internal fun BottomNavigation(items: List<PranikaNavigationItem>, selected: Stri
             NavigationBarItem(
                 selected = selected == item.label,
                 onClick = { onSelected(item.label) },
-                icon = { androidx.compose.material3.Icon(item.icon, contentDescription = item.label) },
-                label = { Text(item.label, maxLines = 1) },
+                icon = { androidx.compose.material3.Icon(item.icon, contentDescription = uiText(item.label)) },
+                label = { Text(uiText(item.label), maxLines = 1) },
                 colors = NavigationBarItemDefaults.colors(
                     selectedIconColor = PranikaPalette.amber,
                     selectedTextColor = PranikaPalette.amber,
