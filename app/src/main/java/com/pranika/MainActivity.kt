@@ -81,6 +81,8 @@ import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.rememberTopAppBarState
 import androidx.compose.runtime.Composable
+import androidx.compose.animation.Crossfade
+import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
@@ -205,14 +207,22 @@ private fun PranikaApp() {
     )
     val db = remember { LoanDatabase.get(context) }
     val dao = db.loanDao()
-    val loans by dao.observeLoans().collectAsState(initial = emptyList())
-    val payments by dao.observePayments().collectAsState(initial = emptyList())
-    val paddyRecords by dao.observeSeasonPaddy().collectAsState(initial = emptyList())
+    val loanRows by dao.observeLoans().collectAsState(initial = null as List<LoanEntity>?)
+    val paymentRows by dao.observePayments().collectAsState(initial = null as List<PaymentEntity>?)
+    val paddyRows by dao.observeSeasonPaddy().collectAsState(initial = null as List<SeasonPaddyEntity>?)
     val chitDatabase = remember { ChitDatabase.get(context) }
     val chitDao = chitDatabase.chitDao()
-    val chits by chitDao.observeChits().collectAsState(initial = emptyList())
-    val chitPayments by chitDao.observePayments().collectAsState(initial = emptyList())
-    val chitMembers by chitDao.observeMembers().collectAsState(initial = emptyList())
+    val chitRows by chitDao.observeChits().collectAsState(initial = null as List<ChitEntity>?)
+    val chitPaymentRows by chitDao.observePayments().collectAsState(initial = null as List<ChitPaymentEntity>?)
+    val chitMemberRows by chitDao.observeMembers().collectAsState(initial = null as List<ChitMemberEntity>?)
+    val dataReady = loanRows != null && paymentRows != null && paddyRows != null &&
+        chitRows != null && chitPaymentRows != null && chitMemberRows != null
+    val loans = loanRows.orEmpty()
+    val payments = paymentRows.orEmpty()
+    val paddyRecords = paddyRows.orEmpty()
+    val chits = chitRows.orEmpty()
+    val chitPayments = chitPaymentRows.orEmpty()
+    val chitMembers = chitMemberRows.orEmpty()
     val scope = rememberCoroutineScope()
     var page by rememberSaveable { mutableStateOf(AppPage.Home) }
     var showExitConfirmation by remember { mutableStateOf(false) }
@@ -396,7 +406,7 @@ private fun PranikaApp() {
                             val lensWidth = 54.dp
                             val lensOffset by animateDpAsState(
                                 targetValue = itemWidth * selectedIndex + (itemWidth - lensWidth) / 2,
-                                animationSpec = tween(durationMillis = 430, easing = FastOutSlowInEasing),
+                                animationSpec = spring(dampingRatio = 0.82f, stiffness = 450f),
                                 label = "glass-lens-position"
                             )
                             Box(
@@ -430,7 +440,7 @@ private fun PranikaApp() {
                                     val selected = index == selectedIndex
                                     val lensFocus by animateFloatAsState(
                                         targetValue = if (selected) 1f else 0f,
-                                        animationSpec = tween(durationMillis = 360, easing = FastOutSlowInEasing),
+                                        animationSpec = spring(dampingRatio = 0.82f, stiffness = 450f),
                                         label = "glass-icon-refraction"
                                     )
                                     Box(
@@ -480,7 +490,14 @@ private fun PranikaApp() {
                 }
             }
         ) { padding ->
-            when (page) {
+            Crossfade(
+                targetState = dataReady,
+                animationSpec = tween(durationMillis = 200),
+                label = "initial-card-skeleton-crossfade"
+            ) { ready ->
+                if (!ready) {
+                    PranikaLoadingSkeleton(Modifier.padding(padding), page)
+                } else when (page) {
                 AppPage.Home -> DashboardScreen(
                     Modifier.padding(padding), loans, totalOutstanding, totalPrincipal, totalPaid,
                     monthlyInterest, ::balance, { page = AppPage.Loans }, { detailLoan = it }, payments, paddyRecords, chits, chitPayments
@@ -591,6 +608,7 @@ private fun PranikaApp() {
                     onExportPortable = { portableBackupLauncher.launch("Pranika-Backup.json") },
                     onImport = { importLauncher.launch(arrayOf("application/octet-stream", "application/json", "text/*")) }
                 )
+                }
             }
         }
     }
@@ -4449,4 +4467,144 @@ private fun elapsedLoanDays(startMillis: Long, endMillis: Long): Long {
     val start = Instant.ofEpochMilli(startMillis).atZone(zone).toLocalDate()
     val end = Instant.ofEpochMilli(endMillis).atZone(zone).toLocalDate()
     return java.time.temporal.ChronoUnit.DAYS.between(start, end).coerceAtLeast(0)
+}
+
+@Composable
+private fun PranikaLoadingSkeleton(modifier: Modifier, page: AppPage) {
+    Column(
+        modifier.fillMaxSize()
+            .background(PranikaPalette.background)
+            .verticalScroll(rememberScrollState())
+            .padding(horizontal = 16.dp, vertical = 16.dp),
+        verticalArrangement = Arrangement.spacedBy(14.dp)
+    ) {
+        when (page) {
+            AppPage.Home -> {
+                Column(verticalArrangement = Arrangement.spacedBy(7.dp)) {
+                    SkeletonLine(0.64f, 23.dp)
+                    SkeletonLine(0.88f, 11.dp)
+                }
+                SkeletonCard(Modifier.fillMaxWidth().height(132.dp), 22.dp) {
+                    SkeletonLine(0.48f, 10.dp)
+                    SkeletonLine(0.76f, 25.dp)
+                    SkeletonLine(0.62f, 10.dp)
+                }
+                SkeletonSectionHeading()
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    SkeletonCard(Modifier.weight(1f).height(82.dp), 18.dp) {
+                        SkeletonLine(0.68f, 9.dp); SkeletonLine(0.82f, 17.dp)
+                    }
+                    SkeletonCard(Modifier.weight(1f).height(82.dp), 18.dp) {
+                        SkeletonLine(0.68f, 9.dp); SkeletonLine(0.82f, 17.dp)
+                    }
+                }
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    SkeletonCard(Modifier.weight(1f).height(82.dp), 18.dp) {
+                        SkeletonLine(0.68f, 9.dp); SkeletonLine(0.82f, 17.dp)
+                    }
+                    SkeletonCard(Modifier.weight(1f).height(82.dp), 18.dp) {
+                        SkeletonLine(0.68f, 9.dp); SkeletonLine(0.82f, 17.dp)
+                    }
+                }
+                SkeletonCard(Modifier.fillMaxWidth().height(158.dp), 24.dp) {
+                    SkeletonLine(0.38f, 10.dp); SkeletonLine(0.72f, 19.dp)
+                    SkeletonLine(0.55f, 25.dp); SkeletonLine(0.83f, 10.dp)
+                }
+                SkeletonSectionHeading()
+                SkeletonCard(Modifier.fillMaxWidth().height(126.dp), 24.dp) {
+                    SkeletonLine(0.45f, 15.dp); SkeletonLine(0.78f, 10.dp)
+                    SkeletonLine(0.68f, 10.dp); SkeletonLine(0.58f, 10.dp)
+                }
+                SkeletonSectionHeading()
+                SkeletonCard(Modifier.fillMaxWidth().height(126.dp), 24.dp) {
+                    SkeletonLine(0.45f, 15.dp); SkeletonLine(0.78f, 10.dp)
+                    SkeletonLine(0.68f, 10.dp); SkeletonLine(0.58f, 10.dp)
+                }
+                SkeletonCard(Modifier.fillMaxWidth().height(148.dp), 24.dp) {
+                    SkeletonLine(0.42f, 10.dp); SkeletonLine(0.72f, 20.dp)
+                    SkeletonLine(0.55f, 10.dp); SkeletonLine(0.82f, 10.dp)
+                }
+            }
+            AppPage.Loans -> {
+                SkeletonLine(1f, 54.dp)
+                SkeletonLine(0.62f, 12.dp)
+                repeat(3) {
+                    SkeletonCard(Modifier.fillMaxWidth().height(150.dp), 18.dp) {
+                        SkeletonLine(0.42f, 10.dp); SkeletonLine(0.72f, 18.dp)
+                        SkeletonLine(0.54f, 24.dp); SkeletonLine(0.86f, 10.dp)
+                    }
+                }
+            }
+            AppPage.Chits, AppPage.Paddy -> {
+                SkeletonSectionHeading()
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    SkeletonCard(Modifier.weight(1f).height(82.dp), 18.dp) {
+                        SkeletonLine(0.68f, 9.dp); SkeletonLine(0.82f, 17.dp)
+                    }
+                    SkeletonCard(Modifier.weight(1f).height(82.dp), 18.dp) {
+                        SkeletonLine(0.68f, 9.dp); SkeletonLine(0.82f, 17.dp)
+                    }
+                }
+                repeat(3) {
+                    SkeletonCard(Modifier.fillMaxWidth().height(142.dp), 24.dp) {
+                        SkeletonLine(0.44f, 12.dp); SkeletonLine(0.72f, 19.dp)
+                        SkeletonLine(0.56f, 10.dp); SkeletonLine(0.84f, 10.dp)
+                    }
+                }
+            }
+            else -> {
+                SkeletonSectionHeading()
+                repeat(4) {
+                    SkeletonCard(Modifier.fillMaxWidth().height(112.dp), 22.dp) {
+                        SkeletonLine(0.48f, 13.dp); SkeletonLine(0.84f, 10.dp)
+                        SkeletonLine(0.68f, 10.dp)
+                    }
+                }
+            }
+        }
+        Spacer(Modifier.height(12.dp))
+    }
+}
+
+@Composable
+private fun SkeletonSectionHeading() {
+    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        SkeletonLine(0.34f, 17.dp)
+        SkeletonLine(0.76f, 10.dp)
+    }
+}
+
+@Composable
+private fun SkeletonLine(
+    widthFraction: Float = 1f,
+    height: androidx.compose.ui.unit.Dp = 10.dp
+) {
+    Box(
+        Modifier.fillMaxWidth(widthFraction)
+            .height(height)
+            .clip(RoundedCornerShape(50))
+            .background(PranikaPalette.muted.copy(alpha = 0.24f))
+    )
+}
+
+@Composable
+private fun SkeletonCard(
+    modifier: Modifier,
+    radius: androidx.compose.ui.unit.Dp,
+    content: @Composable () -> Unit
+) {
+    val shape = RoundedCornerShape(radius)
+    Card(
+        modifier = modifier.border(1.dp, PranikaPalette.hairline, shape),
+        shape = shape,
+        colors = CardDefaults.cardColors(containerColor = PranikaPalette.elevated),
+        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
+    ) {
+        Column(
+            Modifier.fillMaxWidth().padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+            content()
+        }
+    }
 }
