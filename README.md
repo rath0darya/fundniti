@@ -50,6 +50,9 @@ Interest conventions can differ between agreements. Check the applicable terms b
 
 ## Made for everyday use
 
+- English and Telugu app language selection in **Settings → Appearance & Language**. English remains the default, and the selection is saved on the device.
+
+
 - Native Android interface built with Kotlin, Jetpack Compose and Material 3.
 - Local-first records for everyday use without an online account.
 - Clear navigation and readable, focused screens.
