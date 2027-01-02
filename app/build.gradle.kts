@@ -83,7 +83,7 @@ dependencies {
     implementation("androidx.room:room-runtime:2.6.1")
     implementation("androidx.room:room-ktx:2.6.1")
     implementation("androidx.work:work-runtime-ktx:2.10.0")
-    // On-device translation; language models are downloaded once over Wi-Fi and run locally.
+    // On-device translation; language models download over any available internet connection and then run locally.
     implementation("com.google.mlkit:translate:17.0.3")
     ksp("androidx.room:room-compiler:2.6.1")
     testImplementation("junit:junit:4.13.2")
