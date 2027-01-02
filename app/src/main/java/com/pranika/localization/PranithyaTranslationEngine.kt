@@ -79,7 +79,7 @@ internal object PranithyaTranslationEngine {
 
     fun retryModelDownload() {
         modelDownloadFailed = false
-        status = "Preparing Telugu offline translation over Wi-Fi…"
+        status = "Preparing Telugu offline translation…"
         requested.clear()
     }
 
