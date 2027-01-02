@@ -199,7 +199,7 @@ jobs:
 
             ## Languages
 
-            English is the default. Telugu interface strings use on-device ML Kit translation. The Telugu model is downloaded once over Wi-Fi; after download, translation runs offline. User-entered names, notes, phone numbers and financial values are not translated or modified.
+            English is the default. Telugu interface strings use on-device ML Kit translation. The Telugu model is downloaded once over Wi-Fi; after download, translation runs offline. Telugu UI uses the Gautami Bold system font family when available, with Android Telugu fallback otherwise. User-entered names, notes, phone numbers and financial values are not translated or modified.
 
             ## Install
 
