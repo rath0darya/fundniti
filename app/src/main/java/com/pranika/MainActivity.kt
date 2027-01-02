@@ -121,6 +121,7 @@ import androidx.compose.material.icons.filled.LightMode
 import androidx.core.view.WindowInsetsControllerCompat
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
@@ -470,6 +471,7 @@ private fun PranikaApp() {
                                                 maxLines = 1,
                                                 softWrap = false,
                                                 overflow = TextOverflow.Ellipsis,
+                                                textAlign = TextAlign.Center,
                                                 modifier = Modifier.width(itemWidth - 12.dp)
                                             )
                                         }
