@@ -1347,7 +1347,8 @@ private fun LoanDetailsDialog(
             modifier = Modifier.fillMaxWidth(0.96f).fillMaxHeight(0.94f),
             shape = RoundedCornerShape(30.dp),
             color = PranikaPalette.background,
-            tonalElevation = 8.dp
+            contentColor = PranikaPalette.text,
+            tonalElevation = 0.dp
         ) {
             Column {
                 Row(
@@ -1373,7 +1374,7 @@ private fun LoanDetailsDialog(
                     Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 18.dp, vertical = 16.dp),
                     verticalArrangement = Arrangement.spacedBy(16.dp)
                 ) {
-                    Card(shape = RoundedCornerShape(26.dp), colors = CardDefaults.cardColors(containerColor = PranikaPalette.amber) , elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)) {
+                    Card(shape = RoundedCornerShape(26.dp), colors = CardDefaults.cardColors(containerColor = PranikaPalette.amber, contentColor = PranikaPalette.background) , elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)) {
                         Column(Modifier.fillMaxWidth().padding(24.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
                             Text(uiText("CURRENT AMOUNT DUE"), style = MaterialTheme.typography.labelMedium,
                                 color = PranikaPalette.background.copy(alpha = 0.78f), fontWeight = FontWeight.Bold)
@@ -1390,7 +1391,7 @@ private fun LoanDetailsDialog(
                     Card(
                         modifier = Modifier.fillMaxWidth().border(1.dp, PranikaPalette.amber.copy(alpha = 0.22f), RoundedCornerShape(18.dp)),
                         shape = RoundedCornerShape(22.dp),
-                        colors = CardDefaults.cardColors(containerColor = PranikaPalette.raised)
+                        colors = CardDefaults.cardColors(containerColor = PranikaPalette.raised, contentColor = PranikaPalette.text)
                      , elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)) {
                         Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
                             Text(uiText("TOTAL AMOUNT  ·  PRINCIPAL + INTEREST"), style = MaterialTheme.typography.labelMedium,
@@ -1419,7 +1420,7 @@ private fun LoanDetailsDialog(
                     Card(
                         modifier = Modifier.fillMaxWidth().border(1.dp, PranikaPalette.hairline, RoundedCornerShape(22.dp)),
                         shape = RoundedCornerShape(22.dp),
-                        colors = CardDefaults.cardColors(containerColor = PranikaPalette.elevated)
+                        colors = CardDefaults.cardColors(containerColor = PranikaPalette.elevated, contentColor = PranikaPalette.text)
                     ) {
                         Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
                             Text(uiText("All loan entries"), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
@@ -1467,7 +1468,7 @@ private fun LoanDetailsDialog(
                     Card(
                         modifier = Modifier.fillMaxWidth().border(1.dp, PranikaPalette.hairline, RoundedCornerShape(18.dp)),
                         shape = RoundedCornerShape(24.dp),
-                        colors = CardDefaults.cardColors(containerColor = PranikaPalette.elevated)
+                        colors = CardDefaults.cardColors(containerColor = PranikaPalette.elevated, contentColor = PranikaPalette.text)
                      , elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)) {
                         Column(Modifier.fillMaxWidth().padding(18.dp), verticalArrangement = Arrangement.spacedBy(11.dp)) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -1488,7 +1489,7 @@ private fun LoanDetailsDialog(
                                 Card(
                                     modifier = Modifier.fillMaxWidth(),
                                     shape = RoundedCornerShape(18.dp),
-                                    colors = CardDefaults.cardColors(containerColor = PranikaPalette.raised)
+                                    colors = CardDefaults.cardColors(containerColor = PranikaPalette.raised, contentColor = PranikaPalette.text)
                                  , elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)) {
                                     Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
                                         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -1535,9 +1536,9 @@ private fun LoanDetailsDialog(
 @Composable
 private fun DetailLine(label: String, value: String) {
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.Top) {
-        Text(label, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(1f))
+        Text(label, style = MaterialTheme.typography.bodySmall, color = PranikaPalette.secondaryText, modifier = Modifier.weight(1f))
         Spacer(Modifier.width(8.dp))
-        Text(value, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium, modifier = Modifier.weight(1.2f))
+        Text(value, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium, color = PranikaPalette.text, modifier = Modifier.weight(1.2f))
     }
 }
 @Composable
@@ -1972,7 +1973,21 @@ private fun InterestCalculatorCard() {
             }
             OutlinedTextField(principalText, { principalText = amountInputFormat(it) },
                 modifier = Modifier.fillMaxWidth(), label = { Text(uiText("Principal amount (₹)")) },
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), singleLine = true)
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), singleLine = true,
+                                 colors = androidx.compose.material3.OutlinedTextFieldDefaults.colors(
+                                    focusedTextColor = PranikaPalette.text,
+                                    unfocusedTextColor = PranikaPalette.text,
+                                    disabledTextColor = PranikaPalette.muted,
+                                    focusedLabelColor = PranikaPalette.amber,
+                                    unfocusedLabelColor = PranikaPalette.secondaryText,
+                                    focusedPlaceholderColor = PranikaPalette.secondaryText,
+                                    unfocusedPlaceholderColor = PranikaPalette.muted,
+                                    focusedBorderColor = PranikaPalette.amber,
+                                    unfocusedBorderColor = PranikaPalette.hairline,
+                                    cursorColor = PranikaPalette.amber,
+                                    focusedContainerColor = PranikaPalette.raised,
+                                    unfocusedContainerColor = PranikaPalette.raised
+                                ))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 listOf("Monthly", "Annual").forEach { period ->
                     androidx.compose.material3.FilterChip(selected = ratePeriod == period,
@@ -3358,7 +3373,7 @@ private fun BackupScreen(
         Card(
             Modifier.fillMaxWidth().border(1.dp, PranikaPalette.hairline, RoundedCornerShape(22.dp)),
             shape = RoundedCornerShape(22.dp),
-            colors = CardDefaults.cardColors(containerColor = PranikaPalette.elevated),
+            colors = CardDefaults.cardColors(containerColor = PranikaPalette.elevated, contentColor = PranikaPalette.text),
             elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
         ) {
             Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -3379,7 +3394,7 @@ private fun BackupScreen(
         Card(
             Modifier.fillMaxWidth().border(1.dp, PranikaPalette.hairline, RoundedCornerShape(22.dp)),
             shape = RoundedCornerShape(22.dp),
-            colors = CardDefaults.cardColors(containerColor = PranikaPalette.elevated),
+            colors = CardDefaults.cardColors(containerColor = PranikaPalette.elevated, contentColor = PranikaPalette.text),
             elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
         ) {
             Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -3640,7 +3655,7 @@ private fun PaymentDialog(existing: PaymentEntity?, onDismiss: () -> Unit, onSav
         Surface(modifier = Modifier.fillMaxWidth(0.94f).widthIn(max = 560.dp)
             .fillMaxHeight(0.9f).heightIn(max = 760.dp)
             .border(1.dp, PranikaPalette.hairline, RoundedCornerShape(30.dp)),
-            shape = RoundedCornerShape(30.dp), color = PranikaPalette.elevated, tonalElevation = 0.dp) {
+            shape = RoundedCornerShape(30.dp), color = PranikaPalette.elevated, contentColor = PranikaPalette.text, tonalElevation = 0.dp) {
             Column {
                 Row(Modifier.fillMaxWidth().background(PranikaPalette.raised)
                     .padding(start = 18.dp, end = 10.dp, top = 14.dp, bottom = 14.dp),
@@ -3660,7 +3675,7 @@ private fun PaymentDialog(existing: PaymentEntity?, onDismiss: () -> Unit, onSav
                 Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(18.dp),
                     verticalArrangement = Arrangement.spacedBy(14.dp)) {
                     Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(24.dp),
-                        colors = CardDefaults.cardColors(containerColor = PranikaPalette.raised) , elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)) {
+                        colors = CardDefaults.cardColors(containerColor = PranikaPalette.raised, contentColor = PranikaPalette.text) , elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)) {
                         Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                             Text(uiText("PAYMENT AMOUNT"), style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold,
                                 color = PranikaPalette.text)
@@ -3673,7 +3688,7 @@ private fun PaymentDialog(existing: PaymentEntity?, onDismiss: () -> Unit, onSav
                     Card(
                         modifier = Modifier.fillMaxWidth().border(1.dp, PranikaPalette.hairline, RoundedCornerShape(22.dp)),
                         shape = RoundedCornerShape(22.dp),
-                        colors = CardDefaults.cardColors(containerColor = PranikaPalette.raised),
+                        colors = CardDefaults.cardColors(containerColor = PranikaPalette.raised, contentColor = PranikaPalette.text),
                         elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
                     ) {
                         Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -3709,9 +3724,22 @@ private fun PaymentDialog(existing: PaymentEntity?, onDismiss: () -> Unit, onSav
                     if (method != "Cash") OutlinedTextField(reference, { reference = it },
                         modifier = Modifier.fillMaxWidth(),
                         label = { Text(uiText(if (method == "UPI") "UPI UTR number" else "Transaction / reference number")) },
-                        singleLine = true)
+                        singleLine = true, colors = androidx.compose.material3.OutlinedTextFieldDefaults.colors(
+                                    focusedTextColor = PranikaPalette.text,
+                                    unfocusedTextColor = PranikaPalette.text,
+                                    disabledTextColor = PranikaPalette.muted,
+                                    focusedLabelColor = PranikaPalette.amber,
+                                    unfocusedLabelColor = PranikaPalette.secondaryText,
+                                    focusedPlaceholderColor = PranikaPalette.secondaryText,
+                                    unfocusedPlaceholderColor = PranikaPalette.muted,
+                                    focusedBorderColor = PranikaPalette.amber,
+                                    unfocusedBorderColor = PranikaPalette.hairline,
+                                    cursorColor = PranikaPalette.amber,
+                                    focusedContainerColor = PranikaPalette.raised,
+                                    unfocusedContainerColor = PranikaPalette.raised
+                                ))
                     Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(22.dp),
-                        colors = CardDefaults.cardColors(containerColor = PranikaPalette.elevated) , elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)) {
+                        colors = CardDefaults.cardColors(containerColor = PranikaPalette.elevated, contentColor = PranikaPalette.text) , elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)) {
                         Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                             Text(uiText("Payment date & time"), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
                             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -3741,7 +3769,20 @@ private fun PaymentDialog(existing: PaymentEntity?, onDismiss: () -> Unit, onSav
                         }
                     }
                     OutlinedTextField(note, { note = it }, modifier = Modifier.fillMaxWidth(),
-                        label = { Text(uiText("Notes (optional)")) }, minLines = 2)
+                        label = { Text(uiText("Notes (optional)")) }, minLines = 2, colors = androidx.compose.material3.OutlinedTextFieldDefaults.colors(
+                                    focusedTextColor = PranikaPalette.text,
+                                    unfocusedTextColor = PranikaPalette.text,
+                                    disabledTextColor = PranikaPalette.muted,
+                                    focusedLabelColor = PranikaPalette.amber,
+                                    unfocusedLabelColor = PranikaPalette.secondaryText,
+                                    focusedPlaceholderColor = PranikaPalette.secondaryText,
+                                    unfocusedPlaceholderColor = PranikaPalette.muted,
+                                    focusedBorderColor = PranikaPalette.amber,
+                                    unfocusedBorderColor = PranikaPalette.hairline,
+                                    cursorColor = PranikaPalette.amber,
+                                    focusedContainerColor = PranikaPalette.raised,
+                                    unfocusedContainerColor = PranikaPalette.raised
+                                ))
                 }
                 Row(Modifier.fillMaxWidth().background(PranikaPalette.raised)
                     .padding(horizontal = 16.dp, vertical = 12.dp),
@@ -4132,7 +4173,7 @@ private fun MoreScreen(
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         Text(uiText("Settings & tools"), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
-        Card(modifier = Modifier.fillMaxWidth().border(1.dp, PranikaPalette.hairline, RoundedCornerShape(20.dp)), shape = RoundedCornerShape(20.dp), colors = CardDefaults.cardColors(containerColor = PranikaPalette.elevated), elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)) {
+        Card(modifier = Modifier.fillMaxWidth().border(1.dp, PranikaPalette.hairline, RoundedCornerShape(20.dp)), shape = RoundedCornerShape(20.dp), colors = CardDefaults.cardColors(containerColor = PranikaPalette.elevated, contentColor = PranikaPalette.text), elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)) {
             Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Text(uiText("Appearance & Language"), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
                 Text(uiText("App language"), style = MaterialTheme.typography.bodyMedium)
@@ -4177,7 +4218,7 @@ private fun MoreScreen(
         Card(
             modifier = Modifier.fillMaxWidth().border(1.dp, PranikaPalette.hairline, RoundedCornerShape(20.dp)),
             shape = RoundedCornerShape(20.dp),
-            colors = CardDefaults.cardColors(containerColor = PranikaPalette.elevated),
+            colors = CardDefaults.cardColors(containerColor = PranikaPalette.elevated, contentColor = PranikaPalette.text),
             elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
         ) {
             Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -4870,7 +4911,7 @@ private fun SkeletonCard(
     Card(
         modifier = modifier.border(1.dp, PranikaPalette.hairline, shape),
         shape = shape,
-        colors = CardDefaults.cardColors(containerColor = PranikaPalette.elevated),
+        colors = CardDefaults.cardColors(containerColor = PranikaPalette.elevated, contentColor = PranikaPalette.text),
         elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
     ) {
         Column(
