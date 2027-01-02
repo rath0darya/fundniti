@@ -70,6 +70,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
@@ -4096,8 +4097,31 @@ private fun MoreScreen(
                     }
                 }
                 Text(uiText("Language changes apply immediately and are saved on this device."), style = MaterialTheme.typography.bodySmall, color = PranikaPalette.secondaryText)
-                if (appLanguage == "te") Text(uiText(PranithyaTranslationEngine.status), style = MaterialTheme.typography.bodySmall, color = PranikaPalette.secondaryText)
-                if (appLanguage == "te" && PranithyaTranslationEngine.status.contains("download failed")) TextButton(onClick = { PranithyaTranslationEngine.retryModelDownload() }) { Text(uiText("Retry translation")) }
+                if (appLanguage == "te") {
+                    Text(
+                        uiText(PranithyaTranslationEngine.status),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = PranikaPalette.secondaryText
+                    )
+                    if (PranithyaTranslationEngine.status.contains("Downloading Telugu language model") ||
+                        PranithyaTranslationEngine.status.contains("Preparing Telugu offline translation")) {
+                        LinearProgressIndicator(
+                            modifier = Modifier.fillMaxWidth(),
+                            color = PranikaPalette.amber,
+                            trackColor = PranikaPalette.hairline
+                        )
+                        Text(
+                            uiText("Download percentage and ETA are not provided by the translation service."),
+                            style = MaterialTheme.typography.labelSmall,
+                            color = PranikaPalette.secondaryText
+                        )
+                    }
+                    if (PranithyaTranslationEngine.status.contains("download failed")) {
+                        TextButton(onClick = { PranithyaTranslationEngine.retryModelDownload() }) {
+                            Text(uiText("Retry translation"))
+                        }
+                    }
+                }
             }
         }
         Text(uiText("Calculations, insights and data protection in one place."),
