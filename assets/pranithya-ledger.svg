@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="390" viewBox="0 0 1200 390">
+<defs>
+ <linearGradient id="leather" x1="0" y1="0" x2="0.9" y2="1"><stop stop-color="#263b3c"/><stop offset=".48" stop-color="#142b2d"/><stop offset="1" stop-color="#09191b"/></linearGradient>
+ <linearGradient id="paper" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fff9e9"/><stop offset="1" stop-color="#e9dfc8"/></linearGradient>
+ <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff0ad"/><stop offset=".45" stop-color="#c7a45b"/><stop offset="1" stop-color="#80602d"/></linearGradient>
+ <filter id="shadow" x="-20%" y="-20%" width="140%" height="160%"><feGaussianBlur stdDeviation="10"/></filter>
+ <filter id="emboss"><feGaussianBlur in="SourceAlpha" stdDeviation="1.8" result="b"/><feOffset in="b" dx="1.5" dy="2" result="o"/><feComposite in="o" in2="SourceAlpha" operator="out" result="e"/><feColorMatrix in="e" type="matrix" values="0 0 0 0 0.02 0 0 0 0 0.08 0 0 0 0 0.07 0 0 0 .8 0" result="dark"/><feMerge><feMergeNode in="dark"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+</defs>
+<rect width="1200" height="390" rx="28" fill="#d7d0bd"/>
+<rect x="24" y="22" width="1152" height="346" rx="25" fill="#000" opacity=".32" filter="url(#shadow)"/>
+<rect x="20" y="14" width="1160" height="350" rx="24" fill="url(#leather)" stroke="#6e654e" stroke-width="3"/>
+<rect x="34" y="28" width="1132" height="322" rx="18" fill="none" stroke="#a98b4d" stroke-width="1.5" stroke-dasharray="4 7" opacity=".85"/>
+<path d="M65 45h26v8H73v26h-8zM1135 45h-26v8h18v26h8zM65 333h26v-8H73v-26h-8zM1135 333h-26v-8h18v-26h8z" fill="url(#gold)"/>
+<rect x="78" y="58" width="1044" height="274" rx="13" fill="#000" opacity=".28" filter="url(#shadow)"/>
+<rect x="72" y="48" width="1044" height="274" rx="13" fill="url(#paper)" stroke="#c6ae7c" stroke-width="2"/>
+<path d="M92 77h1004" stroke="#c6b58e" stroke-width="1" opacity=".65"/>
+<path d="M92 292h1004" stroke="#c6b58e" stroke-width="1" opacity=".65"/>
+<g fill="#34534a"><circle cx="110" cy="105" r="5"/><circle cx="110" cy="132" r="5"/><circle cx="110" cy="159" r="5"/><circle cx="110" cy="186" r="5"/></g>
+<g stroke="#b5a27b" stroke-width="1" opacity=".5"><path d="M135 105h930M135 132h930M135 159h930M135 186h930"/></g>
+<text x="145" y="103" fill="#45645a" font-family="Georgia,serif" font-size="17" letter-spacing="5">YOUR PERSONAL FINANCIAL LEDGER</text>
+<text x="142" y="191" fill="#d6c8a8" font-family="Georgia,serif" font-size="70" font-weight="bold" letter-spacing="3" filter="url(#emboss)">PRANITHYA</text>
+<text x="148" y="230" fill="#40564d" font-family="Georgia,serif" font-size="23" font-style="italic">A considered place for every record.</text>
+<rect x="850" y="248" width="210" height="42" rx="21" fill="#25483e" stroke="#a88b50" stroke-width="2"/>
+<text x="955" y="275" text-anchor="middle" fill="#f7e8bd" font-family="Arial,sans-serif" font-size="15" font-weight="bold" letter-spacing="2">PRIVATE · LOCAL · CLEAR</text>
+<path d="M1070 48v274" stroke="#c8b98e" stroke-width="2" opacity=".65"/>
+</svg>
