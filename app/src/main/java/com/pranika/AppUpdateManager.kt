@@ -60,7 +60,7 @@ object AppUpdateManager {
             val payload = connection.inputStream.bufferedReader(Charsets.UTF_8).use { it.readText() }
             val release = JSONObject(payload)
             val tag = release.optString("tag_name")
-            val versionPattern = Regex("""v?(\\d+\\.\\d+\\.\\d+)""")
+            val versionPattern = Regex("""v?(\d+\.\d+\.\d+)""")
             val version = versionPattern.find(tag)?.groupValues?.get(1)
                 ?: versionPattern.find(release.optString("name"))?.groupValues?.get(1)
                 ?: error("Latest release does not contain a valid app version")
