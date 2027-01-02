@@ -255,6 +255,11 @@ private fun PranikaApp() {
     val snackbarHostState = remember { androidx.compose.material3.SnackbarHostState() }
     var backupStatus by remember { mutableStateOf("Device backup will be checked automatically.") }
     var restoreCandidate by remember { mutableStateOf<String?>(null) }
+    var autoUpdateChecks by remember { mutableStateOf(preferences.getBoolean("auto_update_checks", true)) }
+    var availableUpdate by remember { mutableStateOf<AppUpdateRelease?>(null) }
+    var updateStatus by remember { mutableStateOf("Automatic update checks are enabled.") }
+    var checkingForUpdate by remember { mutableStateOf(false) }
+    var downloadingUpdate by remember { mutableStateOf(false) }
     val notificationPermission = rememberLauncherForActivityResult(
         ActivityResultContracts.RequestPermission()
     ) { }
@@ -264,6 +269,7 @@ private fun PranikaApp() {
         ) {
             notificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
         }
+        AppUpdateManager.configureAutomaticChecks(context, autoUpdateChecks)
     }
 
     val exportLauncher = rememberLauncherForActivityResult(
@@ -544,7 +550,53 @@ private fun PranikaApp() {
                 )
                 AppPage.Settings -> MoreScreen(
                     modifier = Modifier.padding(padding),
-                    onNavigate = { destination -> page = destination }
+                    onNavigate = { destination -> page = destination },
+                    autoUpdateChecks = autoUpdateChecks,
+                    updateStatus = updateStatus,
+                    updateAvailable = availableUpdate != null,
+                    checkingForUpdate = checkingForUpdate,
+                    downloadingUpdate = downloadingUpdate,
+                    onAutoUpdateChecksChange = { enabled ->
+                        autoUpdateChecks = enabled
+                        preferences.edit().putBoolean("auto_update_checks", enabled).apply()
+                        AppUpdateManager.configureAutomaticChecks(context, enabled)
+                        updateStatus = if (enabled) "Automatic update checks are enabled." else "Automatic update checks are paused."
+                    },
+                    onCheckForUpdates = {
+                        if (!checkingForUpdate && !downloadingUpdate) {
+                            checkingForUpdate = true
+                            updateStatus = "Checking GitHub Releases…"
+                            scope.launch {
+                                try {
+                                    val release = withContext(Dispatchers.IO) { AppUpdateManager.findUpdate(context) }
+                                    availableUpdate = release
+                                    updateStatus = if (release == null) "PRANITHYA is up to date." else "Version ${release.versionName} is available."
+                                } catch (error: Exception) {
+                                    updateStatus = "Update check failed. Check your internet connection and try again."
+                                } finally {
+                                    checkingForUpdate = false
+                                }
+                            }
+                        }
+                    },
+                    onInstallUpdate = {
+                        val release = availableUpdate
+                        if (release != null && !downloadingUpdate) {
+                            downloadingUpdate = true
+                            updateStatus = "Downloading version ${release.versionName}…"
+                            scope.launch {
+                                try {
+                                    updateStatus = withContext(Dispatchers.IO) {
+                                        AppUpdateManager.downloadAndInstall(context, release)
+                                    }
+                                } catch (error: Exception) {
+                                    updateStatus = "Update download failed. Please try again."
+                                } finally {
+                                    downloadingUpdate = false
+                                }
+                            }
+                        }
+                    }
                 )
                 AppPage.Backup -> BackupScreen(
                     Modifier.padding(padding),
@@ -4010,7 +4062,15 @@ private fun PaddyRecordDialog(
 @Composable
 private fun MoreScreen(
     modifier: Modifier = Modifier,
-    onNavigate: (AppPage) -> Unit
+    onNavigate: (AppPage) -> Unit,
+    autoUpdateChecks: Boolean,
+    updateStatus: String,
+    updateAvailable: Boolean,
+    checkingForUpdate: Boolean,
+    downloadingUpdate: Boolean,
+    onAutoUpdateChecksChange: (Boolean) -> Unit,
+    onCheckForUpdates: () -> Unit,
+    onInstallUpdate: () -> Unit
 ) {
     val destinations = listOf(
         Triple(AppPage.People, Icons.Filled.People, "People & statements" to "Browse people, related loans and statements"),
@@ -4028,6 +4088,35 @@ private fun MoreScreen(
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
+        Card(
+            modifier = Modifier.fillMaxWidth().border(1.dp, PranikaPalette.hairline, RoundedCornerShape(20.dp)),
+            shape = RoundedCornerShape(20.dp),
+            colors = CardDefaults.cardColors(containerColor = PranikaPalette.elevated),
+            elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
+        ) {
+            Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Icon(Icons.Filled.FileDownload, contentDescription = null, tint = PranikaPalette.amber)
+                    Text("App updates", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                }
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                        Text("Automatic update checks", style = MaterialTheme.typography.bodyMedium)
+                        Text("Check GitHub Releases once a day", style = MaterialTheme.typography.bodySmall, color = PranikaPalette.secondaryText)
+                    }
+                    Switch(checked = autoUpdateChecks, onCheckedChange = onAutoUpdateChecksChange)
+                }
+                Text(updateStatus, style = MaterialTheme.typography.bodySmall, color = PranikaPalette.secondaryText)
+                OutlinedButton(onClick = onCheckForUpdates, enabled = !checkingForUpdate && !downloadingUpdate, modifier = Modifier.fillMaxWidth()) {
+                    Text(if (checkingForUpdate) "Checking…" else "Check for updates")
+                }
+                if (updateAvailable) {
+                    Button(onClick = onInstallUpdate, enabled = !downloadingUpdate, modifier = Modifier.fillMaxWidth()) {
+                        Text(if (downloadingUpdate) "Downloading…" else "Download and install update")
+                    }
+                }
+            }
+        }
         destinations.forEach { destination ->
             Card(
                 modifier = Modifier.fillMaxWidth().clickable { onNavigate(destination.first) },
