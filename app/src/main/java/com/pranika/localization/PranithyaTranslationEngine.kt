@@ -83,6 +83,14 @@ internal object PranithyaTranslationEngine {
         requested.clear()
     }
 
+    /** Exposes a real failed state when the background model task cannot complete. */
+    suspend fun reportBackgroundDownloadFailure() {
+        modelDownloadFailed = true
+        withContext(Dispatchers.Main.immediate) {
+            status = "Telugu model download failed. Check your internet connection; retrying in background."
+        }
+    }
+
     /** Called by the persistent WorkManager job; the model transfer remains owned by ML Kit. */
     suspend fun prepareModelInBackground() {
         modelDownloadFailed = false
