@@ -468,7 +468,7 @@ private fun PranikaApp() {
                                 modifier = Modifier.size(38.dp)
                             )
                             Column(verticalArrangement = Arrangement.spacedBy(1.dp)) {
-                                Text(uiText("PRANITHYA")), fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface,
+                                Text(uiText("PRANITHYA"), fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface,
                                     style = MaterialTheme.typography.titleMedium)
                                 Text(uiText(page.label), style = MaterialTheme.typography.labelSmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -1412,7 +1412,7 @@ private fun LoanDetailsDialog(
                             modifier = Modifier.padding(11.dp).size(26.dp), tint = MaterialTheme.colorScheme.onPrimaryContainer)
                     }
                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                        Text(uiText("Loan statement")), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+                        Text(uiText("Loan statement"), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
                         Text(people.ifBlank { "Loan details" }, style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
                     }
@@ -1424,7 +1424,7 @@ private fun LoanDetailsDialog(
                 ) {
                     Card(shape = RoundedCornerShape(26.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primary) , elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)) {
                         Column(Modifier.fillMaxWidth().padding(24.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
-                            Text(uiText("CURRENT AMOUNT DUE")), style = MaterialTheme.typography.labelMedium,
+                            Text(uiText("CURRENT AMOUNT DUE"), style = MaterialTheme.typography.labelMedium,
                                 color = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.78f), fontWeight = FontWeight.Bold)
                             Text(money(combinedOutstanding), style = MaterialTheme.typography.headlineMedium,
                                 fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onPrimary)
@@ -1442,11 +1442,11 @@ private fun LoanDetailsDialog(
                         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer)
                      , elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)) {
                         Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
-                            Text(uiText("TOTAL AMOUNT  ·  PRINCIPAL + INTEREST")), style = MaterialTheme.typography.labelMedium,
+                            Text(uiText("TOTAL AMOUNT  ·  PRINCIPAL + INTEREST"), style = MaterialTheme.typography.labelMedium,
                                 fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onPrimaryContainer)
                             Text(money(totalAmount), style = MaterialTheme.typography.headlineSmall,
                                 fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onPrimaryContainer)
-                            Text(uiText("${money(combinedPrincipal)} principal + ${money(combinedInterest)} accrued interest")),
+                            Text(uiText("${money(combinedPrincipal)} principal + ${money(combinedInterest)} accrued interest"),
                                 style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onPrimaryContainer)
                         }
                     }
@@ -1471,8 +1471,8 @@ private fun LoanDetailsDialog(
                         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
                     ) {
                         Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
-                            Text(uiText("All loan entries")), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-                            Text(uiText("${statementLoans.size} entries for these people")), style = MaterialTheme.typography.bodySmall,
+                            Text(uiText("All loan entries"), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                            Text(uiText("${statementLoans.size} entries for these people"), style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant)
                             val tableHorizontalScroll = rememberScrollState()
                             val tableVerticalScroll = rememberScrollState()
@@ -1507,9 +1507,9 @@ private fun LoanDetailsDialog(
                             val combinedInterest = currentBalances.sumOf { it.interestOutstanding }
                             val combinedPaid = payments.sumOf { it.amount }
                             val combinedBalance = statementLoans.sumOf { balanceFor(it) }
-                            Text(uiText("Combined principal: ${money(combinedPrincipal)}  ·  Interest: ${money(combinedInterest)}")),
+                            Text(uiText("Combined principal: ${money(combinedPrincipal)}  ·  Interest: ${money(combinedInterest)}"),
                                 style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold)
-                            Text(uiText("Total paid: ${money(combinedPaid)}  ·  Outstanding: ${money(combinedBalance)}")),
+                            Text(uiText("Total paid: ${money(combinedPaid)}  ·  Outstanding: ${money(combinedBalance)}"),
                                 style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
                         }
                     }
@@ -1521,7 +1521,7 @@ private fun LoanDetailsDialog(
                         Column(Modifier.fillMaxWidth().padding(18.dp), verticalArrangement = Arrangement.spacedBy(11.dp)) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 Column(Modifier.weight(1f)) {
-                                    Text(uiText("Payment activity")), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                                    Text(uiText("Payment activity"), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
                                     Text(uiText("${payments.size} recorded ${if (payments.size == 1) "))payment" else "payments"}",
                                         style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                 }
@@ -1529,7 +1529,7 @@ private fun LoanDetailsDialog(
                                     color = MaterialTheme.colorScheme.primary)
                             }
                             if (payments.isEmpty()) {
-                                Text(uiText("No repayments have been recorded yet.")), style = MaterialTheme.typography.bodySmall,
+                                Text(uiText("No repayments have been recorded yet."), style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant)
                             }
                             payments.forEachIndexed { index, payment ->
@@ -1610,8 +1610,8 @@ private fun DashboardScreen(
         verticalArrangement = Arrangement.spacedBy(16.dp)) {
         item {
             Column(Modifier.fillMaxWidth().padding(top = 16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text(uiText("Your financial overview")), style = MaterialTheme.typography.headlineSmall, color = PranikaPalette.text)
-                Text(uiText("A clear record of balances, activity and commitments.")), style = MaterialTheme.typography.bodyMedium,
+                Text(uiText("Your financial overview"), style = MaterialTheme.typography.headlineSmall, color = PranikaPalette.text)
+                Text(uiText("A clear record of balances, activity and commitments."), style = MaterialTheme.typography.bodyMedium,
                     color = PranikaPalette.secondaryText)
             }
         }
@@ -1647,7 +1647,7 @@ private fun DashboardScreen(
                 if (loans.isNotEmpty()) {
                     FinancialCardDeck(items = loans.take(8), itemLabel = { it.personName }) { loan ->
                         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                            Text(uiText("LOAN RECORD")), style = MaterialTheme.typography.labelMedium, color = PranikaPalette.amber)
+                            Text(uiText("LOAN RECORD"), style = MaterialTheme.typography.labelMedium, color = PranikaPalette.amber)
                             Text(
                                 listOf(loan.personName, loan.personName2, loan.personName3)
                                     .filter { it.isNotBlank() }.joinToString(" · "),
@@ -1656,12 +1656,12 @@ private fun DashboardScreen(
                                 overflow = TextOverflow.Ellipsis
                             )
                             Text(money(balance(loan)), style = MaterialTheme.typography.headlineMedium)
-                            Text(uiText("Outstanding · Principal ${money(loan.principal)}")),
+                            Text(uiText("Outstanding · Principal ${money(loan.principal)}"),
                                 style = MaterialTheme.typography.labelSmall,
                                 color = PranikaPalette.secondaryText
                             )
                             TextButton(onClick = { onViewDetails(loan) }) {
-                                Text(uiText("Open record")), color = PranikaPalette.amber)
+                                Text(uiText("Open record"), color = PranikaPalette.amber)
                             }
                         }
                     }
@@ -1669,7 +1669,7 @@ private fun DashboardScreen(
                     EmptyState("No loan records", "Create a loan to see its principal, interest and balance here.")
                 }
                 TextButton(onClick = onViewLoans) {
-                    Text(uiText("View all loans")), color = PranikaPalette.amber)
+                    Text(uiText("View all loans"), color = PranikaPalette.amber)
                 }
             }
         }
@@ -1695,11 +1695,11 @@ private fun DashboardScreen(
                 FinancialCardDeck(items = chits.take(8), itemLabel = { it.personName }) { chit ->
                     val contributed = chitPayments.filter { it.chitId == chit.id }.sumOf { it.amount }
                     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                        Text(uiText("CHIT RECORD")), style = MaterialTheme.typography.labelMedium, color = PranikaPalette.teal)
+                        Text(uiText("CHIT RECORD"), style = MaterialTheme.typography.labelMedium, color = PranikaPalette.teal)
                         Text(chit.personName, style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
                         Text(money(chit.actualAmount), style = MaterialTheme.typography.headlineMedium)
-                        Text(uiText("${chit.memberCount} members · ${chit.cycle}")), style = MaterialTheme.typography.labelSmall, color = PranikaPalette.secondaryText)
-                        Text(uiText("Contributed ${money(contributed)}")), style = MaterialTheme.typography.bodyMedium)
+                        Text(uiText("${chit.memberCount} members · ${chit.cycle}"), style = MaterialTheme.typography.labelSmall, color = PranikaPalette.secondaryText)
+                        Text(uiText("Contributed ${money(contributed)}"), style = MaterialTheme.typography.bodyMedium)
                     }
                 }
             }
@@ -1707,7 +1707,7 @@ private fun DashboardScreen(
         item {
             SectionHeader("Recent activity", "Latest loan repayments")
             if (recentPayments.isEmpty()) {
-                Text(uiText("No repayments recorded yet.")), style = MaterialTheme.typography.bodyMedium, color = PranikaPalette.secondaryText)
+                Text(uiText("No repayments recorded yet."), style = MaterialTheme.typography.bodyMedium, color = PranikaPalette.secondaryText)
             } else recentPayments.forEach { payment ->
                 val related = loans.firstOrNull { it.id == payment.loanId }
                 TransactionItem(
@@ -1748,7 +1748,7 @@ private fun LoansScreen(
             label = { Text(uiText("Search loans or people")) }, leadingIcon = { Icon(Icons.Filled.Search, null) },
             singleLine = true)
         Spacer(Modifier.height(10.dp))
-        Text(uiText("${groups.size} people / loan groups · ${filtered.size} individual records")),
+        Text(uiText("${groups.size} people / loan groups · ${filtered.size} individual records"),
             style = MaterialTheme.typography.labelLarge)
         LazyColumn(verticalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.weight(1f)) {
             if (groups.isEmpty()) item { EmptyState("Nothing found", "Add a loan or try another search.") }
@@ -1798,25 +1798,25 @@ private fun GroupedLoanCard(
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
                     Text(people, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
                     Text(direction, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
-                    Text(uiText("${entries.size} loan entries · Latest: ${formatDate(representative.startDate)}")),
+                    Text(uiText("${entries.size} loan entries · Latest: ${formatDate(representative.startDate)}"),
                         style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
                 Column(horizontalAlignment = Alignment.End) {
                     Text(loanScreenMoney(outstanding), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
-                    Text(uiText("Outstanding")), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(uiText("Outstanding"), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
             Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
                 Column(Modifier.weight(1f)) {
-                    Text(uiText("Combined principal")), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(uiText("Combined principal"), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     Text(loanScreenMoney(principal), style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold)
                 }
                 Column(Modifier.weight(1f)) {
-                    Text(uiText("Interest added")), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(uiText("Interest added"), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     Text(loanScreenMoney(interest), style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold)
                 }
                 Column(Modifier.weight(1f)) {
-                    Text(uiText("Total paid")), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(uiText("Total paid"), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     Text(loanScreenMoney(paid), style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold)
                 }
             }
@@ -1830,14 +1830,14 @@ private fun GroupedLoanCard(
                     modifier = Modifier.weight(1f).height(42.dp),
                     contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 3.dp, vertical = 6.dp)
                 ) {
-                    Text(uiText("Statement")), style = MaterialTheme.typography.labelSmall, maxLines = 1, softWrap = false)
+                    Text(uiText("Statement"), style = MaterialTheme.typography.labelSmall, maxLines = 1, softWrap = false)
                 }
                 OutlinedButton(
                     onClick = { onRecordPayment(representative) },
                     modifier = Modifier.weight(1f).height(42.dp),
                     contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 3.dp, vertical = 6.dp)
                 ) {
-                    Text(uiText("Payment")), style = MaterialTheme.typography.labelSmall, maxLines = 1, softWrap = false)
+                    Text(uiText("Payment"), style = MaterialTheme.typography.labelSmall, maxLines = 1, softWrap = false)
                 }
                 OutlinedButton(
                     onClick = { expanded = !expanded },
@@ -1853,9 +1853,9 @@ private fun GroupedLoanCard(
                     androidx.compose.material3.HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                            Text(uiText("${formatDate(entry.startDate)} · ${loanScreenMoney(entry.principal)}")),
+                            Text(uiText("${formatDate(entry.startDate)} · ${loanScreenMoney(entry.principal)}"),
                                 style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold)
-                            Text(uiText("Rate: ${entry.monthlyRate}% / month · Balance: ${loanScreenMoney(balanceFor(entry))}")),
+                            Text(uiText("Rate: ${entry.monthlyRate}% / month · Balance: ${loanScreenMoney(balanceFor(entry))}"),
                                 style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
                         TextButton(onClick = { onRecordPayment(entry) }) { Text(uiText("Record")) }
@@ -1901,26 +1901,26 @@ private fun LoanCard(
                             style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold,
                             color = MaterialTheme.colorScheme.onPrimaryContainer)
                     }
-                    Text(uiText("Started ${formatDate(loan.startDate)}")), style = MaterialTheme.typography.labelSmall,
+                    Text(uiText("Started ${formatDate(loan.startDate)}"), style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
-                if (paid > 0.0) Text(uiText("${loanScreenMoney(paid)} paid so far")), style = MaterialTheme.typography.labelSmall,
+                if (paid > 0.0) Text(uiText("${loanScreenMoney(paid)} paid so far"), style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant)
             } else {
             val elapsedDays = elapsedLoanDays(loan.startDate, System.currentTimeMillis())
             val interestAmount = accruedInterest(loan.principal, loan.monthlyRate, loan.startDate, System.currentTimeMillis())
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-                    Text(uiText("Principal: ${loanScreenMoney(loan.principal)}")), style = MaterialTheme.typography.bodySmall)
-                    Text(uiText("Rate: ${loan.monthlyRate}% / month")), style = MaterialTheme.typography.bodySmall)
+                    Text(uiText("Principal: ${loanScreenMoney(loan.principal)}"), style = MaterialTheme.typography.bodySmall)
+                    Text(uiText("Rate: ${loan.monthlyRate}% / month"), style = MaterialTheme.typography.bodySmall)
                 }
-                Text(uiText("Interest added (${elapsedDays} days since loan started): ${loanScreenMoney(interestAmount)}")),
+                Text(uiText("Interest added (${elapsedDays} days since loan started): ${loanScreenMoney(interestAmount)}"),
                     style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary)
             }
-            if (paid > 0.0) Text(uiText("Paid so far: ${loanScreenMoney(paid)}")), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary)
+            if (paid > 0.0) Text(uiText("Paid so far: ${loanScreenMoney(paid)}"), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary)
             if (loan.note.isNotBlank()) Text(loan.note, style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant)
-            Text(uiText("Started ${formatDate(loan.startDate)}")), style = MaterialTheme.typography.labelSmall,
+            Text(uiText("Started ${formatDate(loan.startDate)}"), style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant)
             if (onDelete != null) {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -1951,8 +1951,8 @@ private fun CalculatorsScreen(modifier: Modifier) {
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
-            Text(uiText("Calculators")), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
-            Text(uiText("Choose a calculator. Results update as you enter values.")),
+            Text(uiText("Calculators"), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+            Text(uiText("Choose a calculator. Results update as you enter values."),
                 style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         Row(
@@ -1973,7 +1973,7 @@ private fun CalculatorsScreen(modifier: Modifier) {
             "TENURE" -> TenureCalculatorCard()
             else -> PaddyCalculatorCard()
         }
-        Text(uiText("Estimates only · Saved financial records are not changed.")),
+        Text(uiText("Estimates only · Saved financial records are not changed."),
             style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(horizontal = 2.dp, vertical = 2.dp))
     }
@@ -2012,7 +2012,7 @@ private fun InterestCalculatorCard() {
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
      , elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)) {
         Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text(uiText("Interest")), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+            Text(uiText("Interest"), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 androidx.compose.material3.FilterChip(selected = interestMode == "ACCRUED",
                     onClick = { interestMode = "ACCRUED" }, label = { Text(uiText("By duration")) })
@@ -2046,9 +2046,9 @@ private fun InterestCalculatorCard() {
                 if (principal != null && principal > 0 && rate != null && rate >= 0) {
                     HorizontalResultLine("Interest per month", money(principal * rate / 100.0))
                     HorizontalResultLine("Interest per year", money(principal * rate * 12.0 / 100.0))
-                    Text(uiText("Simple interest on the original principal, without compounding.")),
+                    Text(uiText("Simple interest on the original principal, without compounding."),
                         style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                } else Text(uiText("Enter a positive principal and a non-negative interest rate.")),
+                } else Text(uiText("Enter a positive principal and a non-negative interest rate."),
                     style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             } else if (interest != null) {
                 HorizontalResultLine("Interest amount", money(interest))
@@ -2059,7 +2059,7 @@ private fun InterestCalculatorCard() {
                     OutlinedButton(onClick = { shareCalculatorResultPdf(context, "Interest Calculator", "INTEREST CALCULATION RESULT\nPrincipal: ${money(principal!!)}\n${ratePeriod} interest rate: ${enteredRate}%\nDuration: ${yearsText.toLongOrNull() ?: 0} years, ${monthsText.toLongOrNull() ?: 0} months, ${daysText.toLongOrNull() ?: 0} days\nInterest amount: ${money(interest)}\nInterest per month: ${money(principal!! * rate!! / 100.0)}\nInterest per year: ${money(principal * rate * 12.0 / 100.0)}\nPrincipal + interest: ${money(principal + interest)}") }, modifier = Modifier.weight(1f)) { Text(uiText("Share PDF")) }
                 }
             } else if (interestMode == "ACCRUED") {
-                Text(uiText("Enter a positive principal, a non-negative rate, and a valid duration.")),
+                Text(uiText("Enter a positive principal, a non-negative rate, and a valid duration."),
                     style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
@@ -2089,8 +2089,8 @@ private fun TenureCalculatorCard() {
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
      , elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Text(uiText("Date duration")), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-            Text(uiText("Select only the From date and To date. PRANITHYA calculates the exact calendar months and remaining days, plus the total number of days.")),
+            Text(uiText("Date duration"), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+            Text(uiText("Select only the From date and To date. PRANITHYA calculates the exact calendar months and remaining days, plus the total number of days."),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -2109,7 +2109,7 @@ private fun TenureCalculatorCard() {
                     selected.get(java.util.Calendar.DAY_OF_MONTH)
                 ).apply { datePicker.maxDate = toDateMillis }.show()
             }, modifier = Modifier.weight(1f)) {
-                Text(uiText("From: ${formatDate(fromDateMillis)}")), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(uiText("From: ${formatDate(fromDateMillis)}"), maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
             TextButton(onClick = {
                 val selected = java.util.Calendar.getInstance().apply { timeInMillis = toDateMillis }
@@ -2124,7 +2124,7 @@ private fun TenureCalculatorCard() {
                     selected.get(java.util.Calendar.DAY_OF_MONTH)
                 ).apply { datePicker.minDate = fromDateMillis }.show()
             }, modifier = Modifier.weight(1f)) {
-                Text(uiText("To: ${formatDate(toDateMillis)}")), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(uiText("To: ${formatDate(toDateMillis)}"), maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
             }
 
@@ -2135,9 +2135,9 @@ private fun TenureCalculatorCard() {
                     colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer)
                  , elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)) {
                     Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Text(uiText("Calculated duration")), style = MaterialTheme.typography.labelLarge,
+                        Text(uiText("Calculated duration"), style = MaterialTheme.typography.labelLarge,
                             color = MaterialTheme.colorScheme.onSecondaryContainer)
-                        Text(uiText("$totalMonths months, ${period.days} days")), style = MaterialTheme.typography.headlineSmall,
+                        Text(uiText("$totalMonths months, ${period.days} days"), style = MaterialTheme.typography.headlineSmall,
                             fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSecondaryContainer)
                         HorizontalResultLine("Total days", "$totalDays days")
                     }
@@ -2146,7 +2146,7 @@ private fun TenureCalculatorCard() {
                     OutlinedButton(onClick = { shareCalculatorResult(context, "Tenure Calculator", "DATE DURATION RESULT\nFrom: ${formatDate(fromDateMillis)}\nTo: ${formatDate(toDateMillis)}\nDuration: $totalMonths months, ${period.days} days\nTotal days: $totalDays") }, modifier = Modifier.weight(1f)) { Text(uiText("Share image")) }
                     OutlinedButton(onClick = { shareCalculatorResultPdf(context, "Tenure Calculator", "DATE DURATION RESULT\nFrom: ${formatDate(fromDateMillis)}\nTo: ${formatDate(toDateMillis)}\nDuration: $totalMonths months, ${period.days} days\nTotal days: $totalDays") }, modifier = Modifier.weight(1f)) { Text(uiText("Share PDF")) }
                 }
-                Text(uiText("Calendar months follow the selected dates, including different month lengths and leap years. This calculation does not change saved loan records.")),
+                Text(uiText("Calendar months follow the selected dates, including different month lengths and leap years. This calculation does not change saved loan records."),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -2216,8 +2216,8 @@ private fun PaddyCalculatorCard() {
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
      , elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)) {
         Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
-            Text(uiText("Paddy")), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-            Text(uiText("Convert bag weights into quintals and optionally calculate the amount at your price per quintal.")),
+            Text(uiText("Paddy"), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+            Text(uiText("Convert bag weights into quintals and optionally calculate the amount at your price per quintal."),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -2250,7 +2250,7 @@ private fun PaddyCalculatorCard() {
                 singleLine = true
             )
             if (calculationType == "TYPE2") {
-                Text(uiText("Cutting unit")), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+                Text(uiText("Cutting unit"), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
                     androidx.compose.material3.FilterChip(
                         selected = cuttingMode == "BAG",
@@ -2288,7 +2288,7 @@ private fun PaddyCalculatorCard() {
                     colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer)
                  , elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)) {
                     Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Text(uiText("Calculation result")), style = MaterialTheme.typography.titleMedium,
+                        Text(uiText("Calculation result"), style = MaterialTheme.typography.titleMedium,
                             color = MaterialTheme.colorScheme.onSecondaryContainer, fontWeight = FontWeight.Bold)
                         HorizontalResultLine("Total paddy", "${number(grossQuintals)} quintals")
                         if (calculationType == "TYPE2") {
@@ -2299,7 +2299,7 @@ private fun PaddyCalculatorCard() {
                             HorizontalResultLine("Price per quintal", money(pricePerQuintal!!))
                             HorizontalResultLine("Total amount", money(amount))
                         } else {
-                            Text(uiText("Add a price per quintal to calculate the total amount.")),
+                            Text(uiText("Add a price per quintal to calculate the total amount."),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
@@ -2326,7 +2326,7 @@ private fun PaddyCalculatorCard() {
                     ) { Text(uiText("Share PDF")) }
                 }
             } else {
-                Text(uiText("Enter a positive bag count and bag weight. Cutting must be non-negative, and the final paddy weight cannot be negative. Price is optional.")),
+                Text(uiText("Enter a positive bag count and bag weight. Cutting must be non-negative, and the final paddy weight cannot be negative. Price is optional."),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -2565,8 +2565,8 @@ private fun PeopleScreen(modifier: Modifier, loans: List<LoanEntity>, payments: 
     LazyColumn(modifier.fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         item {
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text(uiText("People")), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
-                Text(uiText("A clear view of every relationship and the balance across their loan records.")),
+                Text(uiText("People"), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+                Text(uiText("A clear view of every relationship and the balance across their loan records."),
                     style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
@@ -2575,13 +2575,13 @@ private fun PeopleScreen(modifier: Modifier, loans: List<LoanEntity>, payments: 
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer) , elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)) {
                 Row(Modifier.fillMaxWidth().padding(18.dp), verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                        Text(uiText("PEOPLE TRACKED")), style = MaterialTheme.typography.labelMedium,
+                        Text(uiText("PEOPLE TRACKED"), style = MaterialTheme.typography.labelMedium,
                             fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onPrimaryContainer)
                         Text(people.size.toString(), style = MaterialTheme.typography.headlineMedium,
                             fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onPrimaryContainer)
                     }
                     Column(horizontalAlignment = Alignment.End) {
-                        Text(uiText("Total outstanding")), style = MaterialTheme.typography.labelSmall,
+                        Text(uiText("Total outstanding"), style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.onPrimaryContainer)
                         Text(money(totalPeopleOutstanding), style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onPrimaryContainer)
@@ -2651,7 +2651,7 @@ private fun PeopleScreen(modifier: Modifier, loans: List<LoanEntity>, payments: 
                         verticalAlignment = Alignment.CenterVertically) {
                         Column(Modifier.weight(1f)) {
                             Text(selectedName, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
-                            Text(uiText("${selectedLoans.size} related loan records")), style = MaterialTheme.typography.bodySmall,
+                            Text(uiText("${selectedLoans.size} related loan records"), style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
                         TextButton(onClick = { selectedPersonKey = null }) { Text(uiText("Close")) }
@@ -2660,7 +2660,7 @@ private fun PeopleScreen(modifier: Modifier, loans: List<LoanEntity>, payments: 
                         verticalArrangement = Arrangement.spacedBy(12.dp)) {
                         Card(shape = RoundedCornerShape(20.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer)) {
                             Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                                Text(uiText("TOTAL OUTSTANDING")), style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold,
+                                Text(uiText("TOTAL OUTSTANDING"), style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold,
                                     color = MaterialTheme.colorScheme.onPrimaryContainer)
                                 Text(money(dueTotal), style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold,
                                     color = MaterialTheme.colorScheme.onPrimaryContainer)
@@ -2682,7 +2682,7 @@ private fun PeopleScreen(modifier: Modifier, loans: List<LoanEntity>, payments: 
                             Card(Modifier.fillMaxWidth().border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(20.dp)),
                                 shape = RoundedCornerShape(20.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
                                 Column(Modifier.padding(15.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
-                                    Text(uiText("LOAN RECORD ${index + 1}  ·  ID #${loan.id}")), style = MaterialTheme.typography.labelMedium,
+                                    Text(uiText("LOAN RECORD ${index + 1}  ·  ID #${loan.id}"), style = MaterialTheme.typography.labelMedium,
                                         color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold)
                                     DetailLine("People linked", peopleLabel)
                                     DetailLine("Direction", directionLabel)
@@ -2694,8 +2694,8 @@ private fun PeopleScreen(modifier: Modifier, loans: List<LoanEntity>, payments: 
                                     DetailLine("Current balance", money(balance(loan)))
                                     DetailLine("Due date", loan.dueDate?.let { formatDate(it) } ?: "Not set")
                                     DetailLine("Notes", loan.note.ifBlank { "—" })
-                                    Text(uiText("Payment records (${loanPayments.size})")), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
-                                    if (loanPayments.isEmpty()) Text(uiText("No payments recorded for this loan.")),
+                                    Text(uiText("Payment records (${loanPayments.size})"), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+                                    if (loanPayments.isEmpty()) Text(uiText("No payments recorded for this loan."),
                                         style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                     loanPayments.forEach { payment ->
                                         Column(Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(12.dp)).padding(10.dp),
@@ -2786,8 +2786,8 @@ private fun StatisticsScreen(
         verticalArrangement = Arrangement.spacedBy(14.dp)) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                Text(uiText("Statistics & reports")), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
-                Text(uiText("Financial performance")), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(uiText("Statistics & reports"), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+                Text(uiText("Financial performance"), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
             ReportStatusBadge(if (overdueCount > 0) "Action needed" else "On track",
                 if (overdueCount > 0) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.tertiary)
@@ -2853,7 +2853,7 @@ private fun StatisticsScreen(
                     }.padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
                         Column(Modifier.weight(1f)) {
                             Text(person, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold)
-                            Text(uiText("${personLoans.size} loan record(s)")), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            Text(uiText("${personLoans.size} loan record(s)"), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
                         Text(money(due), style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold)
                     }
@@ -2988,7 +2988,7 @@ private fun DataNeededPanel(title: String, description: String) {
                 Icon(Icons.Filled.BarChart, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
                 Text(title, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
             }
-            Text(uiText("Needs more data")), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.secondary)
+            Text(uiText("Needs more data"), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.secondary)
             Text(description, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
@@ -3158,13 +3158,13 @@ private fun AppLockSettings(
         elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
     ) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Text(uiText("App lock")), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+            Text(uiText("App lock"), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
             Text(if (pinConfigured) "Your records are protected by a 6-digit PIN." else "Add a 6-digit PIN so other people cannot open your loan records.")
             if (pinConfigured) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
-                        Text(uiText("Fingerprint unlock")), fontWeight = FontWeight.SemiBold)
-                        Text(uiText("Use your phone fingerprint when available.")), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text(uiText("Fingerprint unlock"), fontWeight = FontWeight.SemiBold)
+                        Text(uiText("Use your phone fingerprint when available."), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                     Switch(checked = fingerprintEnabled, onCheckedChange = onFingerprintChange)
                 }
@@ -3187,7 +3187,7 @@ private fun AppLockSettings(
                     OutlinedTextField(
                         value = pin,
                         onValueChange = { if (it.all(Char::isDigit) && it.length <= 6) pin = it },
-                        label = { Text(uiText("6-digit PIN")), color = PranikaPalette.secondaryText, style = MaterialTheme.typography.labelMedium) },
+                        label = { Text(uiText("6-digit PIN"), color = PranikaPalette.secondaryText, style = MaterialTheme.typography.labelMedium) },
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword),
                         visualTransformation = PasswordVisualTransformation(),
                         singleLine = true
@@ -3306,12 +3306,12 @@ private fun PinUnlockDialog(
                         modifier = Modifier.size(58.dp)
                     )
                 }
-                Text(uiText("Welcome back")),
+                Text(uiText("Welcome back"),
                     style = MaterialTheme.typography.headlineSmall,
                     fontWeight = FontWeight.Bold,
                     color = PranikaPalette.text
                 )
-                Text(uiText("PRANITHYA is locked")),
+                Text(uiText("PRANITHYA is locked"),
                     style = MaterialTheme.typography.titleMedium,
                     color = PranikaPalette.amber
                 )
@@ -3332,7 +3332,7 @@ private fun PinUnlockDialog(
                         },
                         modifier = Modifier.fillMaxWidth().focusRequester(pinFocus),
                         label = { Text(uiText("6-digit PIN")) },
-                        placeholder = { Text(uiText("••••••")), color = PranikaPalette.muted, style = MaterialTheme.typography.bodyLarge) },
+                        placeholder = { Text(uiText("••••••"), color = PranikaPalette.muted, style = MaterialTheme.typography.bodyLarge) },
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword),
                         visualTransformation = PasswordVisualTransformation(),
                         singleLine = true,
@@ -3355,7 +3355,7 @@ private fun PinUnlockDialog(
                     if (error.isNotBlank()) {
                         Text(error, color = PranikaPalette.negative, style = MaterialTheme.typography.bodySmall, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
                     }
-                    Text(uiText("Your PIN is checked automatically when you enter the last digit.")), style = MaterialTheme.typography.bodySmall, color = PranikaPalette.secondaryText, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+                    Text(uiText("Your PIN is checked automatically when you enter the last digit."), style = MaterialTheme.typography.bodySmall, color = PranikaPalette.secondaryText, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
                 }
                 if (fingerprintEnabled) {
                     OutlinedButton(
@@ -3366,14 +3366,14 @@ private fun PinUnlockDialog(
                         modifier = Modifier.fillMaxWidth().height(52.dp),
                         shape = RoundedCornerShape(16.dp)
                     ) {
-                        Text(uiText("Try fingerprint again")), color = PranikaPalette.amber, style = MaterialTheme.typography.labelLarge)
+                        Text(uiText("Try fingerprint again"), color = PranikaPalette.amber, style = MaterialTheme.typography.labelLarge)
                     }
                 }
                 if (!showPin && fingerprintEnabled) {
-                    Text(uiText("If fingerprint does not work, choose Use PIN on the fingerprint prompt.")), style = MaterialTheme.typography.bodySmall, color = PranikaPalette.secondaryText, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+                    Text(uiText("If fingerprint does not work, choose Use PIN on the fingerprint prompt."), style = MaterialTheme.typography.bodySmall, color = PranikaPalette.secondaryText, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
                 }
                 if (showPin && !fingerprintEnabled) {
-                    Text(uiText("Enter your PIN above. No extra button is needed.")), style = MaterialTheme.typography.bodySmall, color = PranikaPalette.secondaryText, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+                    Text(uiText("Enter your PIN above. No extra button is needed."), style = MaterialTheme.typography.bodySmall, color = PranikaPalette.secondaryText, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
                 }
             }
         }
@@ -3399,8 +3399,8 @@ private fun BackupScreen(
         modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(20.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
-        Text(uiText("Backup & Security")), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
-        Text(uiText("Keep your records backed up and protect access to the app.")),
+        Text(uiText("Backup & Security"), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+        Text(uiText("Keep your records backed up and protect access to the app."),
             style = MaterialTheme.typography.bodyMedium, color = PranikaPalette.secondaryText)
         Card(
             Modifier.fillMaxWidth().border(1.dp, PranikaPalette.hairline, RoundedCornerShape(22.dp)),
@@ -3411,15 +3411,15 @@ private fun BackupScreen(
             Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(9.dp)) {
                     Icon(Icons.Filled.FileDownload, contentDescription = null, tint = PranikaPalette.amber)
-                    Text(uiText("Backup")), style = MaterialTheme.typography.titleMedium, color = PranikaPalette.text)
+                    Text(uiText("Backup"), style = MaterialTheme.typography.titleMedium, color = PranikaPalette.text)
                 }
-                Text(uiText("Save a copy of your records or export one to a location you choose.")),
+                Text(uiText("Save a copy of your records or export one to a location you choose."),
                     style = MaterialTheme.typography.bodySmall, color = PranikaPalette.secondaryText)
                 OutlinedButton(onClick = onBackupNow, modifier = Modifier.fillMaxWidth()) { Text(uiText("Back up now")) }
                 OutlinedButton(onClick = onExport, modifier = Modifier.fillMaxWidth()) { Text(uiText("Export protected backup")) }
                 OutlinedButton(onClick = onExportPortable, modifier = Modifier.fillMaxWidth()) { Text(uiText("Save a portable copy")) }
                 Box(Modifier.fillMaxWidth().height(1.dp).background(PranikaPalette.hairline))
-                Text(uiText("Backup status")), style = MaterialTheme.typography.labelLarge, color = PranikaPalette.text)
+                Text(uiText("Backup status"), style = MaterialTheme.typography.labelLarge, color = PranikaPalette.text)
                 Text(backupStatus, style = MaterialTheme.typography.bodySmall, color = PranikaPalette.secondaryText)
             }
         }
@@ -3432,9 +3432,9 @@ private fun BackupScreen(
             Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(9.dp)) {
                     Icon(Icons.Filled.FileUpload, contentDescription = null, tint = PranikaPalette.amber)
-                    Text(uiText("Restore")), style = MaterialTheme.typography.titleMedium, color = PranikaPalette.text)
+                    Text(uiText("Restore"), style = MaterialTheme.typography.titleMedium, color = PranikaPalette.text)
                 }
-                Text(uiText("Recover a saved copy or choose a backup file.")),
+                Text(uiText("Recover a saved copy or choose a backup file."),
                     style = MaterialTheme.typography.bodySmall, color = PranikaPalette.secondaryText)
                 OutlinedButton(onClick = onRecoverDeviceBackup, modifier = Modifier.fillMaxWidth()) { Text(uiText("Restore saved backup")) }
                 OutlinedButton(onClick = onImport, modifier = Modifier.fillMaxWidth()) { Text(uiText("Choose backup file")) }
@@ -3541,7 +3541,7 @@ private fun LoanDialog(
                     }
                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                         Text(if (existing == null) "Add a loan" else "Edit loan", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
-                        Text(uiText("A clear record, ready when you need it")), style = MaterialTheme.typography.bodySmall,
+                        Text(uiText("A clear record, ready when you need it"), style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                     TextButton(onClick = onDismiss) { Text(uiText("Cancel")) }
@@ -3605,7 +3605,7 @@ private fun LoanDialog(
                             if (monthlyInterest != null) {
                                 Surface(shape = RoundedCornerShape(14.dp), color = MaterialTheme.colorScheme.secondaryContainer) {
                                     Row(Modifier.fillMaxWidth().padding(horizontal = 13.dp, vertical = 11.dp), verticalAlignment = Alignment.CenterVertically) {
-                                        Text(uiText("Estimated interest per full month")), modifier = Modifier.weight(1f),
+                                        Text(uiText("Estimated interest per full month"), modifier = Modifier.weight(1f),
                                             style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSecondaryContainer)
                                         Text(money(monthlyInterest), fontWeight = FontWeight.Bold,
                                             color = MaterialTheme.colorScheme.onSecondaryContainer)
@@ -3632,7 +3632,7 @@ private fun LoanDialog(
                                 },
                                 isError = !validStartDate, singleLine = true, shape = RoundedCornerShape(16.dp)
                             )
-                            if (!validStartDate) Text(uiText("Enter a valid date that is not in the future.")),
+                            if (!validStartDate) Text(uiText("Enter a valid date that is not in the future."),
                                 style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
                             OutlinedTextField(
                                 value = dueDays, onValueChange = { dueDays = it.filter(Char::isDigit).take(4) },
@@ -3696,7 +3696,7 @@ private fun PaymentDialog(existing: PaymentEntity?, onDismiss: () -> Unit, onSav
                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                         Text(if (existing == null) "Record payment" else "Edit payment",
                             style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
-                        Text(uiText("Capture the amount, method and payment reference.")),
+                        Text(uiText("Capture the amount, method and payment reference."),
                             style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                     TextButton(onClick = onDismiss) { Text(uiText("Close")) }
@@ -3706,7 +3706,7 @@ private fun PaymentDialog(existing: PaymentEntity?, onDismiss: () -> Unit, onSav
                     Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(24.dp),
                         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer) , elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)) {
                         Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                            Text(uiText("PAYMENT AMOUNT")), style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold,
+                            Text(uiText("PAYMENT AMOUNT"), style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold,
                                 color = MaterialTheme.colorScheme.onPrimaryContainer)
                             OutlinedTextField(value = amountText, onValueChange = { amountText = amountInputFormat(it) },
                                 modifier = Modifier.fillMaxWidth(), label = { Text(uiText("Amount (₹)")) },
@@ -3715,7 +3715,7 @@ private fun PaymentDialog(existing: PaymentEntity?, onDismiss: () -> Unit, onSav
                         }
                     }
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Text(uiText("Payment method")), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+                        Text(uiText("Payment method"), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
                         Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                             listOf("Cash", "UPI", "NEFT").forEach { option ->
                                 androidx.compose.material3.FilterChip(selected = method == option,
@@ -3737,7 +3737,7 @@ private fun PaymentDialog(existing: PaymentEntity?, onDismiss: () -> Unit, onSav
                     Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(22.dp),
                         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface) , elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)) {
                         Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                            Text(uiText("Payment date & time")), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+                            Text(uiText("Payment date & time"), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
                             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                 androidx.compose.material3.OutlinedButton(onClick = {
                                     val selected = java.util.Calendar.getInstance().apply { timeInMillis = paidAt }
@@ -3873,8 +3873,8 @@ private fun PaddySeasonScreen(
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text(uiText("Paddy seasons & storage")), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
-                Text(uiText("A season-by-season view of harvest, stock locations and settlement.")),
+                Text(uiText("Paddy seasons & storage"), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+                Text(uiText("A season-by-season view of harvest, stock locations and settlement."),
                     style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
             OutlinedButton(onClick = { editing = null; showEditor = true }) {
@@ -3929,10 +3929,10 @@ private fun PaddySeasonScreen(
         Card(Modifier.fillMaxWidth().border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(24.dp)),
             shape = RoundedCornerShape(24.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface) , elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)) {
             Column(Modifier.fillMaxWidth().padding(18.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
-                Text(uiText("Storage overview")), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-                Text(uiText("${storageSummary.size} locations · ${visible.size} recorded lots")),
+                Text(uiText("Storage overview"), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                Text(uiText("${storageSummary.size} locations · ${visible.size} recorded lots"),
                     style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                if (storageSummary.isEmpty()) Text(uiText("Storage details will appear here when you add a paddy lot.")),
+                if (storageSummary.isEmpty()) Text(uiText("Storage details will appear here when you add a paddy lot."),
                     style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 storageSummary.take(5).forEach { (location, quintals) ->
                     DetailLine(location, "${paddyNumber(quintals)} quintals")
@@ -3941,7 +3941,7 @@ private fun PaddySeasonScreen(
                 DetailLine("Balance to pay", money((totalValue - totalPaid).coerceAtLeast(0.0)))
             }
         }
-        Text(uiText("Net weight = gross weight − cutting (bags × cutting per bag + gross quintals × cutting per quintal). Value = net quintals × rate per quintal.")),
+        Text(uiText("Net weight = gross weight − cutting (bags × cutting per bag + gross quintals × cutting per quintal). Value = net quintals × rate per quintal."),
             style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         if (visible.isEmpty()) {
             EmptyState("No paddy records yet", "Add a lot to track its season, harvest weight, payment and storage location.")
@@ -3974,7 +3974,7 @@ private fun PaddySeasonScreen(
                     record.cuttingPerBagKg?.let { DetailLine("Cutting per bag", "$it kg") }
                     record.cuttingPerQuintalKg?.let { DetailLine("Cutting per quintal", "$it kg") }
                     if (record.notes.isNotBlank()) Text(record.notes, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    Text(uiText("Tap lot to edit details")), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(uiText("Tap lot to edit details"), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
         }
@@ -4109,7 +4109,7 @@ private fun PaddyRecordDialog(
                     OutlinedTextField(rate, { rate = it.filter { c -> c.isDigit() || c == '.' } }, modifier = Modifier.weight(1f), label = { Text(uiText("Price / qtl (₹)")) }, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), singleLine = true)
                     OutlinedTextField(paid, { paid = it.filter { c -> c.isDigit() || c == '.' } }, modifier = Modifier.weight(1f), label = { Text(uiText("Paid (₹)")) }, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), singleLine = true)
                 }
-                Text(uiText("Gross: ${paddyNumber(grossQuintals)} qtl · Cutting: ${paddyNumber(cuttingKg)} kg · Net: ${paddyNumber(quintals)} qtl\nValue after cutting: ${money(total)} · Remaining: ${money((total - (paid.toDoubleOrNull() ?: 0.0)).coerceAtLeast(0.0))}")),
+                Text(uiText("Gross: ${paddyNumber(grossQuintals)} qtl · Cutting: ${paddyNumber(cuttingKg)} kg · Net: ${paddyNumber(quintals)} qtl\nValue after cutting: ${money(total)} · Remaining: ${money((total - (paid.toDoubleOrNull() ?: 0.0)).coerceAtLeast(0.0))}"),
                     style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary)
                 OutlinedTextField(notes, { notes = it }, label = { Text(uiText("Notes (optional)")) }, minLines = 2)
             }
@@ -4169,7 +4169,7 @@ private fun MoreScreen(
                 Text(uiText("Language changes apply immediately and are saved on this device."), style = MaterialTheme.typography.bodySmall, color = PranikaPalette.secondaryText)
             }
         }
-        Text(uiText("Calculations, insights and data protection in one place.")),
+        Text(uiText("Calculations, insights and data protection in one place."),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
@@ -4182,12 +4182,12 @@ private fun MoreScreen(
             Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     Icon(Icons.Filled.FileDownload, contentDescription = null, tint = PranikaPalette.amber)
-                    Text(uiText("App updates")), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                    Text(uiText("App updates"), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
                 }
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                        Text(uiText("Automatic update checks")), style = MaterialTheme.typography.bodyMedium)
-                        Text(uiText("Check GitHub Releases once a day")), style = MaterialTheme.typography.bodySmall, color = PranikaPalette.secondaryText)
+                        Text(uiText("Automatic update checks"), style = MaterialTheme.typography.bodyMedium)
+                        Text(uiText("Check GitHub Releases once a day"), style = MaterialTheme.typography.bodySmall, color = PranikaPalette.secondaryText)
                     }
                     Switch(checked = autoUpdateChecks, onCheckedChange = onAutoUpdateChecksChange)
                 }
@@ -4229,7 +4229,7 @@ private fun MoreScreen(
                         Text(uiText(destination.third.first), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
                         Text(uiText(destination.third.second), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
-                    Text(uiText("›")),
+                    Text(uiText("›"),
                         style = MaterialTheme.typography.headlineMedium,
                         color = MaterialTheme.colorScheme.primary
                     )
@@ -4281,8 +4281,8 @@ private fun ChitsScreen(
     Column(modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)) {
         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Text(uiText("Chits ledger")), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
-            Text(uiText("Automatic cycle dates and member-wise net payment schedule.")),
+            Text(uiText("Chits ledger"), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+            Text(uiText("Automatic cycle dates and member-wise net payment schedule."),
                 style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -4335,7 +4335,7 @@ private fun ChitsScreen(
                 DetailLine("Contributions received", money(paid))
                 DetailLine("Remaining", money((chit.actualAmount - paid).coerceAtLeast(0.0)))
 
-                Text(uiText("Member names")), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+                Text(uiText("Member names"), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
                 roster.forEachIndexed { memberIndex, member ->
                     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                         Column(Modifier.weight(1f)) {
@@ -4358,20 +4358,20 @@ private fun ChitsScreen(
                     }
                 }
 
-                Text(uiText("Cycle payment schedule")), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
-                Text(uiText("Each row is a cycle date. Each member column shows that person's net payment for that cycle.")),
+                Text(uiText("Cycle payment schedule"), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+                Text(uiText("Each row is a cycle date. Each member column shows that person's net payment for that cycle."),
                     style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState())) {
                     Column {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Box(Modifier.width(112.dp).background(MaterialTheme.colorScheme.surfaceVariant).padding(8.dp)) {
-                                Text(uiText("Cycle Date")), fontWeight = FontWeight.Bold, style = MaterialTheme.typography.labelMedium)
+                                Text(uiText("Cycle Date"), fontWeight = FontWeight.Bold, style = MaterialTheme.typography.labelMedium)
                             }
                             roster.forEach { member ->
                                 Box(Modifier.width(132.dp).background(MaterialTheme.colorScheme.surfaceVariant).padding(8.dp)) {
                                     Column {
                                         Text(member.memberName, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.labelMedium)
-                                        Text(uiText("Net Payment")), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                        Text(uiText("Net Payment"), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                     }
                                 }
                             }
@@ -4420,8 +4420,8 @@ private fun ChitsScreen(
                     }) { Icon(Icons.Filled.Add, null); Text(uiText("Add payment")) }
                     TextButton(onClick = { deleteTarget = chit }) { Icon(Icons.Filled.Delete, null); Text(uiText("Delete")) }
                 }
-                Text(uiText("Payment history")), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
-                if (chitPayments.isEmpty()) Text(uiText("No payments recorded.")), color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(uiText("Payment history"), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+                if (chitPayments.isEmpty()) Text(uiText("No payments recorded."), color = MaterialTheme.colorScheme.onSurfaceVariant)
                 chitPayments.forEach { p ->
                     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                         Column(Modifier.weight(1f)) {
@@ -4462,7 +4462,7 @@ private fun ChitsScreen(
                     Text(uiText("Interest pool: ")) + money(interestPool), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.tertiary)
                     OutlinedTextField(startDate, { startDate = it }, label = { Text(uiText("Start date (DD/MM/YYYY)")) }, singleLine = true, modifier = Modifier.fillMaxWidth())
                     OutlinedTextField(notes, { notes = it }, label = { Text(uiText("Notes (optional)")) }, minLines = 2, modifier = Modifier.fillMaxWidth())
-                    Text(uiText("Members are automatically created as Person 1, Person 2, etc. Rename each person from the member list after saving.")),
+                    Text(uiText("Members are automatically created as Person 1, Person 2, etc. Rename each person from the member list after saving."),
                         style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             },
