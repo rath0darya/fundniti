@@ -5,6 +5,7 @@ import android.app.Activity
 import android.app.DatePickerDialog
 import android.app.TimePickerDialog
 import android.content.pm.PackageManager
+import android.content.ClipData
 import android.os.Build
 import android.net.Uri
 import android.os.Bundle
@@ -20,6 +21,8 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -1242,6 +1245,8 @@ private fun shareLoanReport(context: android.content.Context, loans: List<LoanEn
         val intent = android.content.Intent(android.content.Intent.ACTION_SEND).apply {
             type = if (asPdf) "application/pdf" else "image/png"
             putExtra(android.content.Intent.EXTRA_STREAM, uri)
+            clipData = ClipData.newUri(context.contentResolver,
+                if (asPdf) "PRANITHYA loan statement PDF" else "PRANITHYA loan statement image", uri)
             putExtra(android.content.Intent.EXTRA_SUBJECT, "PRANITHYA — Consolidated loan account statement")
             putExtra(android.content.Intent.EXTRA_TEXT, "PRANITHYA consolidated loan account statement · ${orderedLoans.size} loan records · Principal plus accrued interest: ${money(grossTotal)} · Payments: ${money(paidTotal)} · Current amount due: ${money(outstanding)}. Please verify the records before use.")
             addFlags(android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION)
@@ -2470,7 +2475,9 @@ private fun shareCalculatorFile(context: android.content.Context, title: String,
     val uri = androidx.core.content.FileProvider.getUriForFile(context, context.packageName + ".fileprovider", file)
     val intent = android.content.Intent(android.content.Intent.ACTION_SEND).apply {
         type = if (asPdf) "application/pdf" else "image/png"
-        putExtra(android.content.Intent.EXTRA_STREAM, uri); putExtra(android.content.Intent.EXTRA_SUBJECT, "PRANITHYA — " + title)
+        putExtra(android.content.Intent.EXTRA_STREAM, uri)
+        clipData = ClipData.newUri(context.contentResolver, if (asPdf) "PRANITHYA PDF" else "PRANITHYA image", uri)
+        putExtra(android.content.Intent.EXTRA_SUBJECT, "PRANITHYA — " + title)
         putExtra(android.content.Intent.EXTRA_TEXT, "PRANITHYA " + title + " result. For reference only; no saved loan records changed.")
         addFlags(android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION)
     }
@@ -3616,6 +3623,7 @@ private fun LoanDialog(
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun PaymentDialog(existing: PaymentEntity?, onDismiss: () -> Unit, onSave: (Double, Long, String, String, String) -> Unit) {
     val context = LocalContext.current
@@ -3626,10 +3634,12 @@ private fun PaymentDialog(existing: PaymentEntity?, onDismiss: () -> Unit, onSav
     var paidAt by remember { mutableStateOf(existing?.paidAt ?: System.currentTimeMillis()) }
     val amount = parseAmount(amountText)
     Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
-        Surface(modifier = Modifier.fillMaxWidth(0.94f).fillMaxHeight(0.9f),
-            shape = RoundedCornerShape(30.dp), color = MaterialTheme.colorScheme.background, tonalElevation = 8.dp) {
+        Surface(modifier = Modifier.fillMaxWidth(0.94f).widthIn(max = 560.dp)
+            .fillMaxHeight(0.9f).heightIn(max = 760.dp)
+            .border(1.dp, PranikaPalette.hairline, RoundedCornerShape(30.dp)),
+            shape = RoundedCornerShape(30.dp), color = PranikaPalette.elevated, tonalElevation = 0.dp) {
             Column {
-                Row(Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surface)
+                Row(Modifier.fillMaxWidth().background(PranikaPalette.raised)
                     .padding(start = 18.dp, end = 10.dp, top = 14.dp, bottom = 14.dp),
                     verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     Surface(shape = RoundedCornerShape(15.dp), color = MaterialTheme.colorScheme.primaryContainer) {
@@ -3657,19 +3667,39 @@ private fun PaymentDialog(existing: PaymentEntity?, onDismiss: () -> Unit, onSav
                                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), singleLine = true)
                         }
                     }
-                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Text(uiText("Payment method"), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
-                        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                            listOf("Cash", "UPI", "NEFT").forEach { option ->
-                                androidx.compose.material3.FilterChip(selected = method == option,
-                                    onClick = { method = option; if (option == "Cash") reference = "" },
-                                    label = { Text(option) })
-                            }
-                        }
-                        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                            listOf("IMPS", "RTGS", "Other").forEach { option ->
-                                androidx.compose.material3.FilterChip(selected = method == option,
-                                    onClick = { method = option }, label = { Text(option) })
+                    Card(
+                        modifier = Modifier.fillMaxWidth().border(1.dp, PranikaPalette.hairline, RoundedCornerShape(22.dp)),
+                        shape = RoundedCornerShape(22.dp),
+                        colors = CardDefaults.cardColors(containerColor = PranikaPalette.raised),
+                        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
+                    ) {
+                        Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                            Text(uiText("Payment method"), style = MaterialTheme.typography.titleSmall,
+                                fontWeight = FontWeight.SemiBold, color = PranikaPalette.text)
+                            FlowRow(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                verticalArrangement = Arrangement.spacedBy(8.dp)
+                            ) {
+                                listOf("Cash", "UPI", "NEFT", "IMPS", "RTGS", "Other").forEach { option ->
+                                    androidx.compose.material3.FilterChip(
+                                        selected = method == option,
+                                        onClick = { method = option; if (option == "Cash") reference = "" },
+                                        label = { Text(option, style = MaterialTheme.typography.labelLarge, maxLines = 1) },
+                                        colors = androidx.compose.material3.FilterChipDefaults.filterChipColors(
+                                            containerColor = PranikaPalette.elevated,
+                                            labelColor = PranikaPalette.secondaryText,
+                                            selectedContainerColor = Color(0xFF2A2118),
+                                            selectedLabelColor = PranikaPalette.amber
+                                        ),
+                                        border = androidx.compose.material3.FilterChipDefaults.filterChipBorder(
+                                            enabled = true,
+                                            selected = method == option,
+                                            borderColor = PranikaPalette.hairline,
+                                            selectedBorderColor = PranikaPalette.amber
+                                        )
+                                    )
+                                }
                             }
                         }
                     }
@@ -3710,7 +3740,7 @@ private fun PaymentDialog(existing: PaymentEntity?, onDismiss: () -> Unit, onSav
                     OutlinedTextField(note, { note = it }, modifier = Modifier.fillMaxWidth(),
                         label = { Text(uiText("Notes (optional)")) }, minLines = 2)
                 }
-                Row(Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surface)
+                Row(Modifier.fillMaxWidth().background(PranikaPalette.raised)
                     .padding(horizontal = 16.dp, vertical = 12.dp),
                     horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
                     TextButton(onClick = onDismiss) { Text(uiText("Cancel")) }
