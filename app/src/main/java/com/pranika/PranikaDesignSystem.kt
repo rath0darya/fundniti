@@ -168,7 +168,7 @@ internal fun StatisticsCard(label: String, value: String, modifier: Modifier = M
 @Composable
 internal fun FinancialSummaryCard(label: String, value: String, detail: String? = null, modifier: Modifier = Modifier) {
     GlassCard(modifier) {
-        Text(label.uppercase(), style = MaterialTheme.typography.labelMedium, color = PranikaPalette.amber)
+        Text(uiText(label).uppercase(), style = MaterialTheme.typography.labelMedium, color = PranikaPalette.amber)
         Text(value, style = MaterialTheme.typography.headlineMedium, color = PranikaPalette.text)
         if (!detail.isNullOrBlank()) Text(uiText(detail), style = MaterialTheme.typography.bodyMedium, color = PranikaPalette.secondaryText)
     }
@@ -326,14 +326,14 @@ internal fun <T> FinancialCardDeck(
         Row(Modifier.fillMaxWidth().padding(top = 4.dp), verticalAlignment = Alignment.CenterVertically) {
             TextButton(onClick = { if (index > 0) { index--; scope.launch { if (reduceMotion) drag.snapTo(0f) else drag.animateTo(0f) } } }, enabled = index > 0) {
                 androidx.compose.material3.Icon(Icons.Filled.ChevronLeft, contentDescription = "Previous card")
-                Text("Previous")
+                Text(uiText("Previous"))
             }
             Spacer(Modifier.weight(1f))
             Text("${index + 1} / ${items.size} · ${itemLabel(items[index])}", style = MaterialTheme.typography.labelSmall,
                 color = PranikaPalette.secondaryText, maxLines = 1)
             Spacer(Modifier.weight(1f))
             TextButton(onClick = { if (index < items.lastIndex) { index++; scope.launch { if (reduceMotion) drag.snapTo(0f) else drag.animateTo(0f) } } }, enabled = index < items.lastIndex) {
-                Text("Next")
+                Text(uiText("Next"))
                 androidx.compose.material3.Icon(Icons.Filled.ChevronRight, contentDescription = "Next card")
             }
         }
