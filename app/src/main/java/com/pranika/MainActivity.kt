@@ -280,6 +280,13 @@ private fun PranikaApp() {
         AppUpdateManager.configureAutomaticChecks(context, autoUpdateChecks)
     }
 
+    // A saved Telugu preference must also start preparation after an app update/reinstall.
+    LaunchedEffect(appLanguage) {
+        if (appLanguage == "te") {
+            TeluguModelDownloadWorker.enqueue(context)
+        }
+    }
+
     val exportLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.CreateDocument("application/octet-stream")
     ) { uri: Uri? ->
