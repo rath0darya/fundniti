@@ -37,6 +37,7 @@ internal object PranithyaTranslationEngine {
 
     @Volatile private var appContext: Context? = null
     private var translator: Translator? = null
+    @Volatile private var modelDownloadFailed = false
 
     var status by mutableStateOf("Offline translation is not prepared.")
         private set
@@ -50,7 +51,7 @@ internal object PranithyaTranslationEngine {
         if (targetLanguage != "te" || source.isBlank()) return source
         translations[source]?.let { return it }
 
-        if (appContext == null) return source
+        if (appContext == null || modelDownloadFailed) return source
         if (requested.add(source)) {
             if (status == "Offline translation is not prepared." ||
                 status == "Translation model needs Wi-Fi. Connect to Wi-Fi and reopen this screen.") {
@@ -66,6 +67,7 @@ internal object PranithyaTranslationEngine {
                     }
                 } catch (_: Exception) {
                     requested.remove(source)
+                    modelDownloadFailed = true
                     withContext(Dispatchers.Main.immediate) {
                         status = "Translation model needs Wi-Fi. Connect to Wi-Fi and reopen this screen."
                     }
@@ -73,6 +75,12 @@ internal object PranithyaTranslationEngine {
             }
         }
         return source
+    }
+
+    fun retryModelDownload() {
+        modelDownloadFailed = false
+        status = "Preparing Telugu offline translation over Wi-Fi…"
+        requested.clear()
     }
 
     private suspend fun getTranslator(): Translator = translatorMutex.withLock {
