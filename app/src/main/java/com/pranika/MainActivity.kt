@@ -3294,7 +3294,7 @@ private fun BackupScreen(
                 OutlinedButton(onClick = onBackupNow, modifier = Modifier.fillMaxWidth()) { Text("Back up now") }
                 OutlinedButton(onClick = onExport, modifier = Modifier.fillMaxWidth()) { Text("Export protected backup") }
                 OutlinedButton(onClick = onExportPortable, modifier = Modifier.fillMaxWidth()) { Text("Save a portable copy") }
-                HorizontalDivider(color = PranikaPalette.hairline)
+                Box(Modifier.fillMaxWidth().height(1.dp).background(PranikaPalette.hairline))
                 Text("Backup status", style = MaterialTheme.typography.labelLarge, color = PranikaPalette.text)
                 Text(backupStatus, style = MaterialTheme.typography.bodySmall, color = PranikaPalette.secondaryText)
             }
