@@ -559,7 +559,12 @@ private fun PranikaApp() {
                 AppPage.Settings -> MoreScreen(
                     modifier = Modifier.padding(padding),
                     appLanguage = appLanguage,
-                    onLanguageChange = { selected -> PranithyaLanguage.current = selected; appLanguage = selected; preferences.edit().putString("app_language", selected).apply() },
+                    onLanguageChange = { selected ->
+                        PranithyaLanguage.current = selected
+                        appLanguage = selected
+                        preferences.edit().putString("app_language", selected).apply()
+                        if (selected == "te") TeluguModelDownloadWorker.enqueue(context)
+                    },
                     onNavigate = { destination -> page = destination },
                     autoUpdateChecks = autoUpdateChecks,
                     updateStatus = updateStatus,
@@ -4111,7 +4116,7 @@ private fun MoreScreen(
                             trackColor = PranikaPalette.hairline
                         )
                         Text(
-                            uiText("Download percentage and ETA are not provided by the translation service."),
+                            uiText("The model download runs in the background. The translation service does not expose exact file-size progress or ETA."),
                             style = MaterialTheme.typography.labelSmall,
                             color = PranikaPalette.secondaryText
                         )
