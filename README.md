@@ -56,7 +56,7 @@ Interest conventions can differ between agreements. Check the applicable terms b
 - Native Android interface built with Kotlin, Jetpack Compose and Material 3.
 - Local-first records for everyday use without an online account.
 - Clear navigation and readable, focused screens.
-- Record history, repayments and date-aware calculations.
+- Loan statements, record history, repayments and date-aware calculations.
 
 ---
 
