@@ -64,7 +64,9 @@ object AppUpdateManager {
             val version = versionPattern.find(tag)?.groupValues?.get(1)
                 ?: versionPattern.find(release.optString("name"))?.groupValues?.get(1)
                 ?: error("Latest release does not contain a valid app version")
-            if (!isNewerVersion(version, BuildConfig.VERSION_NAME)) return null
+            val installedVersion = context.packageManager.getPackageInfo(context.packageName, 0).versionName
+                ?: error("Installed app version could not be read")
+            if (!isNewerVersion(version, installedVersion)) return null
             val assets = release.optJSONArray("assets") ?: error("Release APK is missing")
             var apkUrl: String? = null
             for (index in 0 until assets.length()) {
