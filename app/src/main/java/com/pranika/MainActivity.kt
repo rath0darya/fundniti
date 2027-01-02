@@ -3061,7 +3061,7 @@ private fun AppLockSettings(
                     OutlinedTextField(
                         value = pin,
                         onValueChange = { if (it.all(Char::isDigit) && it.length <= 6) pin = it },
-                        label = { Text("6-digit PIN") },
+                        label = { Text("6-digit PIN", color = PranikaPalette.secondaryText, style = MaterialTheme.typography.labelMedium) },
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword),
                         visualTransformation = PasswordVisualTransformation(),
                         singleLine = true
@@ -3156,21 +3156,45 @@ private fun PinUnlockDialog(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(14.dp)
             ) {
-                Surface(
-                    shape = RoundedCornerShape(24.dp),
-                    color = MaterialTheme.colorScheme.primaryContainer,
-                    modifier = Modifier.size(76.dp)
+                Box(
+                    modifier = Modifier
+                        .size(82.dp)
+                        .clip(RoundedCornerShape(25.dp))
+                        .background(
+                            Brush.linearGradient(
+                                listOf(Color(0xFF34302B), Color(0xFF171D23), Color(0xFF202A30))
+                            )
+                        )
+                        .border(
+                            1.dp,
+                            Brush.linearGradient(
+                                listOf(Color(0x99FFFFFF), Color(0x88E8913C), Color(0x447E9BAA))
+                            ),
+                            RoundedCornerShape(25.dp)
+                        ),
+                    contentAlignment = Alignment.Center
                 ) {
-                    Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
-                        Icon(Icons.Filled.AccountBalance, contentDescription = null, tint = MaterialTheme.colorScheme.onPrimaryContainer, modifier = Modifier.size(34.dp))
-                    }
+                    androidx.compose.foundation.Image(
+                        painter = painterResource(id = R.drawable.ic_app_logo),
+                        contentDescription = "PRANITHYA app icon",
+                        modifier = Modifier.size(58.dp)
+                    )
                 }
-                Text("Welcome back", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
-                Text("PRANITHYA is locked", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
+                Text(
+                    "Welcome back",
+                    style = MaterialTheme.typography.headlineSmall,
+                    fontWeight = FontWeight.Bold,
+                    color = PranikaPalette.text
+                )
+                Text(
+                    "PRANITHYA is locked",
+                    style = MaterialTheme.typography.titleMedium,
+                    color = PranikaPalette.amber
+                )
                 Text(
                     if (fingerprintEnabled && fingerprintFailures < 3) "Use your fingerprint to open your private loan records." else "Enter your 6-digit PIN to continue.",
                     style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    color = PranikaPalette.secondaryText,
                     textAlign = androidx.compose.ui.text.style.TextAlign.Center
                 )
                 if (showPin) {
@@ -3184,16 +3208,30 @@ private fun PinUnlockDialog(
                         },
                         modifier = Modifier.fillMaxWidth().focusRequester(pinFocus),
                         label = { Text("6-digit PIN") },
-                        placeholder = { Text("••••••") },
+                        placeholder = { Text("••••••", color = PranikaPalette.muted, style = MaterialTheme.typography.bodyLarge) },
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword),
                         visualTransformation = PasswordVisualTransformation(),
                         singleLine = true,
-                        shape = RoundedCornerShape(16.dp)
+                        textStyle = MaterialTheme.typography.bodyLarge.copy(color = PranikaPalette.text),
+                        shape = RoundedCornerShape(16.dp),
+                        colors = androidx.compose.material3.OutlinedTextFieldDefaults.colors(
+                            focusedTextColor = PranikaPalette.text,
+                            unfocusedTextColor = PranikaPalette.text,
+                            focusedLabelColor = PranikaPalette.amber,
+                            unfocusedLabelColor = PranikaPalette.secondaryText,
+                            focusedPlaceholderColor = PranikaPalette.muted,
+                            unfocusedPlaceholderColor = PranikaPalette.muted,
+                            cursorColor = PranikaPalette.amber,
+                            focusedBorderColor = PranikaPalette.amber,
+                            unfocusedBorderColor = Color(0xFF56616B),
+                            focusedContainerColor = Color(0xFF11171D),
+                            unfocusedContainerColor = Color(0xFF11171D)
+                        )
                     )
                     if (error.isNotBlank()) {
-                        Text(error, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+                        Text(error, color = PranikaPalette.negative, style = MaterialTheme.typography.bodySmall, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
                     }
-                    Text("Your PIN is checked automatically when you enter the last digit.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+                    Text("Your PIN is checked automatically when you enter the last digit.", style = MaterialTheme.typography.bodySmall, color = PranikaPalette.secondaryText, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
                 }
                 if (fingerprintEnabled) {
                     OutlinedButton(
@@ -3204,14 +3242,14 @@ private fun PinUnlockDialog(
                         modifier = Modifier.fillMaxWidth().height(52.dp),
                         shape = RoundedCornerShape(16.dp)
                     ) {
-                        Text("Try fingerprint again")
+                        Text("Try fingerprint again", color = PranikaPalette.amber, style = MaterialTheme.typography.labelLarge)
                     }
                 }
                 if (!showPin && fingerprintEnabled) {
-                    Text("If fingerprint does not work, choose Use PIN on the fingerprint prompt.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+                    Text("If fingerprint does not work, choose Use PIN on the fingerprint prompt.", style = MaterialTheme.typography.bodySmall, color = PranikaPalette.secondaryText, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
                 }
                 if (showPin && !fingerprintEnabled) {
-                    Text("Enter your PIN above. No extra button is needed.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+                    Text("Enter your PIN above. No extra button is needed.", style = MaterialTheme.typography.bodySmall, color = PranikaPalette.secondaryText, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
                 }
             }
         }
