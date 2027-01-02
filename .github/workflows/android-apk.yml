@@ -1,4 +1,4 @@
-name: Build and Release Pranika APK
+name: Build and Release PRANITHYA
 
 on:
   push:
@@ -26,7 +26,7 @@ jobs:
       - name: Require permanent release signing secrets
         if: ${{ env.HAS_RELEASE_KEY != 'true' }}
         run: |
-          echo "::error::Permanent Pranika release signing secrets are missing. Configure all four PRANIKA_* signing secrets."
+          echo "::error::Permanent release signing configuration is missing. Configure all four PRANIKA_* signing secrets."
           exit 1
 
       - name: Set up JDK 17
@@ -160,7 +160,7 @@ jobs:
           BADGING="$("$AAPT" dump badging "$APK")"
           echo "$BADGING" | grep -q "package: name='com.pranika'"
           unzip -t "$APK" >/dev/null
-          apk_name="Pranika-${version_name}-${GITHUB_SHA::7}-PERMANENT-SIGNED.apk"
+          apk_name="PRANITHYA-${version_name}-${GITHUB_SHA::7}.apk"
           cp "$APK" "$apk_name"
           echo "apk=$apk_name" >> "$GITHUB_OUTPUT"
           echo "version=$version_name" >> "$GITHUB_OUTPUT"
@@ -168,7 +168,7 @@ jobs:
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: Pranika-${{ steps.package.outputs.version }}-${{ github.sha }}-PERMANENT-SIGNED
+          name: PRANITHYA-${{ steps.package.outputs.version }}-${{ github.sha }}
           path: ${{ steps.package.outputs.apk }}
           if-no-files-found: error
           retention-days: 30
@@ -178,19 +178,39 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           tag_name: pranika-v${{ steps.package.outputs.version }}-${{ github.sha }}
-          name: Pranika ${{ steps.package.outputs.version }} — PERMANENTLY SIGNED
+          name: PRANITHYA ${{ steps.package.outputs.version }}
           target_commitish: ${{ github.sha }}
           make_latest: true
           body: |
-            Pranika Android release from commit ${{ github.sha }}.
+            <div align="center">
 
-            - Package: com.pranika
-            - Version: ${{ steps.package.outputs.version }}
-            - Signing: Permanent repository keystore
-            - Certificate: Verified against the configured permanent keystore
+            # PRANITHYA
+            **A clear, calm space for everyday finances.**
 
-            This release requires all four PRANIKA signing secrets. Debug-signed release fallback is disabled.
+            <sub>Android app · Version ${{ steps.package.outputs.version }}</sub>
+
+            </div>
+
+            ---
+
+            ## What’s inside
+
+            | <sub>01</sub> **Loans** | Track lending, repayments and balances. |
+            |:--|:--|
+            | <sub>02</sub> **Chits** | Follow contributions, cycles and settlements. |
+            | <sub>03</sub> **Paddy** | Keep paddy records organised. |
+            | <sub>04</sub> **Overview** | See your financial picture at a glance. |
+            | <sub>05</sub> **Reminders** | Stay aware of upcoming loan payments. |
+            | <sub>06</sub> **Backup** | Protect and restore your app data. |
+
+            ## Install
+
+            Download **PRANITHYA-${{ steps.package.outputs.version }}** from the assets below and open the APK on your Android device. Android will ask you to confirm installation.
+
+            ---
+
+            <sub>PRANITHYA · Personal finance, thoughtfully organised.</sub>
           files: ${{ steps.package.outputs.apk }}
-          generate_release_notes: true
+          generate_release_notes: false
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
