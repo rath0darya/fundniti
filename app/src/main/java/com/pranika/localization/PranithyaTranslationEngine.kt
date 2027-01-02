@@ -27,7 +27,7 @@ import kotlin.coroutines.resumeWithException
  * Isolated, on-device UI translation service.
  * Only strings explicitly passed through uiText() are translated. Financial
  * records, database values, calculations and user-entered fields are untouched.
- * The Telugu model is requested over Wi-Fi once and then runs offline.
+ * The Telugu model can be downloaded over any available internet connection once and then runs offline.
  */
 internal object PranithyaTranslationEngine {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
@@ -54,8 +54,8 @@ internal object PranithyaTranslationEngine {
         if (appContext == null || modelDownloadFailed) return source
         if (requested.add(source)) {
             if (status == "Offline translation is not prepared." ||
-                status == "Translation model needs Wi-Fi. Connect to Wi-Fi and reopen this screen.") {
-                status = "Preparing Telugu offline translation over Wi-Fi…"
+                status == "Telugu model download failed. Check your internet connection and retry.") {
+                status = "Preparing Telugu offline translation…"
             }
             scope.launch {
                 try {
@@ -69,7 +69,7 @@ internal object PranithyaTranslationEngine {
                     requested.remove(source)
                     modelDownloadFailed = true
                     withContext(Dispatchers.Main.immediate) {
-                        status = "Translation model needs Wi-Fi. Connect to Wi-Fi and reopen this screen."
+                        status = "Telugu model download failed. Check your internet connection and retry."
                     }
                 }
             }
@@ -93,10 +93,10 @@ internal object PranithyaTranslationEngine {
         val candidate = Translation.getClient(options)
         try {
             withContext(Dispatchers.Main.immediate) {
-                status = "Downloading Telugu language model over Wi-Fi…"
+                status = "Downloading Telugu language model…"
             }
-            val wifiOnly = DownloadConditions.Builder().requireWifi().build()
-            candidate.downloadModelIfNeeded(wifiOnly).awaitResult()
+            val anyNetwork = DownloadConditions.Builder().build()
+            candidate.downloadModelIfNeeded(anyNetwork).awaitResult()
             translator = candidate
             withContext(Dispatchers.Main.immediate) {
                 status = "Telugu offline translation is ready."
