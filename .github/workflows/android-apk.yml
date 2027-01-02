@@ -193,15 +193,9 @@ jobs:
 
             ---
 
-            ## What’s inside
+            ## The ledger
 
-            | <sub>01</sub> **Loans** | Track lending, repayments and balances. |
-            |:--|:--|
-            | <sub>02</sub> **Chits** | Follow contributions, cycles and settlements. |
-            | <sub>03</sub> **Paddy** | Keep paddy records organised. |
-            | <sub>04</sub> **Overview** | See your financial picture at a glance. |
-            | <sub>05</sub> **Reminders** | Stay aware of upcoming loan payments. |
-            | <sub>06</sub> **Backup** | Protect and restore your app data. |
+            ![PRANITHYA glass ledger cards](https://raw.githubusercontent.com/rath0darya/fundniti/main/assets/ledger-glass-cards.svg)
 
             ## Install
 
