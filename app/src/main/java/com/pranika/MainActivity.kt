@@ -3215,7 +3215,6 @@ private fun PinUnlockDialog(
                 }
             }
         }
-        }
     }
 }
 
