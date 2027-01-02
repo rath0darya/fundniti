@@ -157,7 +157,7 @@ import java.time.ZoneId
 import java.time.Period
 import java.time.temporal.ChronoUnit
 
-private object PranithyaLanguage { var current by mutableStateOf("en") }
+internal object PranithyaLanguage { var current by mutableStateOf("en") }
 internal fun uiText(source: String): String =
     PranithyaTranslationEngine.text(source, PranithyaLanguage.current)
 
