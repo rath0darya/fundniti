@@ -775,8 +775,8 @@ private fun PranikaApp() {
     deleteConfirmPayment?.let { payment ->
         AlertDialog(
             onDismissRequest = { deleteConfirmPayment = null },
-            title = { Text(if (confirmPaymentDeleteFinal) "Final check: delete payment?" else "Delete this payment?") },
-            text = { Text(if (confirmPaymentDeleteFinal) "This is the last confirmation. Delete ${money(payment.amount)} permanently? The outstanding balance will be recalculated." else "Are you sure you want to delete the payment of ${money(payment.amount)} recorded on ${formatDate(payment.paidAt)}?") },
+            title = { Text(uiText(if (confirmPaymentDeleteFinal) "Final check: delete payment?" else "Delete this payment?")) },
+            text = { Text(uiText(if (confirmPaymentDeleteFinal) "This is the last confirmation. Delete ${money(payment.amount)} permanently? The outstanding balance will be recalculated." else "Are you sure you want to delete the payment of ${money(payment.amount)} recorded on ${formatDate(payment.paidAt)}?")) },
             confirmButton = { TextButton(onClick = {
                 if (!confirmPaymentDeleteFinal) confirmPaymentDeleteFinal = true
                 else scope.launch {
@@ -786,15 +786,15 @@ private fun PranikaApp() {
                     confirmPaymentDeleteFinal = false
                     snackbarHostState.showSnackbar("Payment deleted and balance updated")
                 }
-            }) { Text(if (confirmPaymentDeleteFinal) "Delete permanently" else "Continue") } },
+            }) { Text(uiText(if (confirmPaymentDeleteFinal) "Delete permanently" else "Continue")) } },
             dismissButton = { TextButton(onClick = { deleteConfirmPayment = null; confirmPaymentDeleteFinal = false }) { Text(uiText("Cancel")) } }
         )
     }
     deleteConfirmLoan?.let { loan ->
         AlertDialog(
             onDismissRequest = { deleteConfirmLoan = null },
-            title = { Text(if (confirmLoanDeleteFinal) "Final check: delete loan?" else "Delete this loan?") },
-            text = { Text(if (confirmLoanDeleteFinal) "Final confirmation: permanently delete this loan and all its payment records? This cannot be undone." else "Are you sure you want to delete the loan for " + listOf(loan.personName, loan.personName2, loan.personName3).filter { it.isNotBlank() }.joinToString(" → ") + "? You will be asked one more time before it is deleted.") },
+            title = { Text(uiText(if (confirmLoanDeleteFinal) "Final check: delete loan?" else "Delete this loan?")) },
+            text = { Text(if (confirmLoanDeleteFinal) uiText("Final confirmation: permanently delete this loan and all its payment records? This cannot be undone.") else uiText("Are you sure you want to delete the loan for ") + listOf(loan.personName, loan.personName2, loan.personName3).filter { it.isNotBlank() }.joinToString(" → ") + uiText("? You will be asked one more time before it is deleted.")) },
             confirmButton = { TextButton(onClick = {
                 if (!confirmLoanDeleteFinal) confirmLoanDeleteFinal = true
                 else scope.launch {
@@ -804,7 +804,7 @@ private fun PranikaApp() {
                     confirmLoanDeleteFinal = false
                     snackbarHostState.showSnackbar("Loan and its payment records deleted")
                 }
-            }) { Text(if (confirmLoanDeleteFinal) "Delete permanently" else "Continue") } },
+            }) { Text(uiText(if (confirmLoanDeleteFinal) "Delete permanently" else "Continue")) } },
             dismissButton = { TextButton(onClick = { deleteConfirmLoan = null; confirmLoanDeleteFinal = false }) { Text(uiText("Cancel")) } }
         )
     }
@@ -1342,7 +1342,7 @@ private fun LoanDetailsDialog(
                     }
                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                         Text(uiText("Loan statement"), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
-                        Text(people.ifBlank { "Loan details" }, style = MaterialTheme.typography.bodySmall,
+                        Text(if (people.isBlank()) uiText("Loan details") else people), style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
                     }
                     TextButton(onClick = onDismiss) { Text(uiText("Close")) }
@@ -1451,7 +1451,7 @@ private fun LoanDetailsDialog(
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 Column(Modifier.weight(1f)) {
                                     Text(uiText("Payment activity"), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-                                    Text("${payments.size} recorded ${if (payments.size == 1) "payment" else "payments"}",
+                                    Text(uiText("${payments.size} recorded ${if (payments.size == 1) "payment" else "payments"}"),
                                         style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                 }
                                 Text(money(totalPaid), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold,
@@ -1470,7 +1470,7 @@ private fun LoanDetailsDialog(
                                  , elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)) {
                                     Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
                                         Row(verticalAlignment = Alignment.CenterVertically) {
-                                            Text("Payment ${index + 1} · ${paymentLoan?.let { formatDate(it.startDate) + " / " + money(it.principal) } ?: "Loan entry"}",
+                                            Text(uiText("Payment ${index + 1} · ${paymentLoan?.let { formatDate(it.startDate) + " / " + money(it.principal) } ?: "Loan entry"}"),
                                                 modifier = Modifier.weight(1f), style = MaterialTheme.typography.titleSmall,
                                                 fontWeight = FontWeight.SemiBold
                                             )
@@ -1726,7 +1726,7 @@ private fun GroupedLoanCard(
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
                     Text(people, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
-                    Text(direction, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
+                    Text(uiText(direction), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
                     Text(uiText("${entries.size} loan entries · Latest: ${formatDate(representative.startDate)}"),
                         style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
@@ -1773,7 +1773,7 @@ private fun GroupedLoanCard(
                     modifier = Modifier.weight(1f).height(42.dp),
                     contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 3.dp, vertical = 6.dp)
                 ) {
-                    Text(if (expanded) "Hide entries" else "Manage", style = MaterialTheme.typography.labelSmall,
+                    Text(uiText(if (expanded) "Hide entries" else "Manage"), style = MaterialTheme.typography.labelSmall,
                         maxLines = 1, softWrap = false)
                 }
             }
@@ -1812,20 +1812,20 @@ private fun LoanCard(
                 Column(Modifier.weight(1f)) {
                     Text(listOf(loan.personName, loan.personName2, loan.personName3).filter { it.isNotBlank() }.joinToString(" → "),
                         style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold, maxLines = 2)
-                    if (!compact) Text(when (loan.direction) { "LENT" -> "You lent money"; "BORROWED_FOR_OTHER" -> "Borrowed for someone else"; else -> "You borrowed money" },
+                    if (!compact) Text(uiText(when (loan.direction) { "LENT" -> "You lent money"; "BORROWED_FOR_OTHER" -> "Borrowed for someone else"; else -> "You borrowed money" }),
                         style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
                 }
                 Column(horizontalAlignment = Alignment.End, modifier = Modifier.width(if (compact) 112.dp else 150.dp)) {
                     Text(loanScreenMoney(balance), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold,
                         color = if (compact) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface)
-                    Text(if (compact) "Outstanding" else amountInWords(balance), style = MaterialTheme.typography.labelSmall,
+                    Text(if (compact) uiText("Outstanding") else amountInWords(balance), style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = if (compact) 1 else 2)
                 }
             }
             if (compact) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(7.dp)) {
                     Surface(shape = RoundedCornerShape(50), color = MaterialTheme.colorScheme.primaryContainer) {
-                        Text(when (loan.direction) { "LENT" -> "LENT"; "BORROWED_FOR_OTHER" -> "FOR SOMEONE"; else -> "BORROWED" },
+                        Text(uiText(when (loan.direction) { "LENT" -> "LENT"; "BORROWED_FOR_OTHER" -> "FOR SOMEONE"; else -> "BORROWED" }),
                             modifier = Modifier.padding(horizontal = 9.dp, vertical = 4.dp),
                             style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold,
                             color = MaterialTheme.colorScheme.onPrimaryContainer)
@@ -2546,7 +2546,7 @@ private fun PeopleScreen(modifier: Modifier, loans: List<LoanEntity>, payments: 
                         }
                         Column(Modifier.weight(1f)) {
                             Text(name, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-                            Text("${records.size} loan ${if (records.size == 1) "record" else "records"}",
+                            Text(uiText("${records.size} loan ${if (records.size == 1) "record" else "records"}"),
                                 style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
                         Text(money(combinedTotal), style = MaterialTheme.typography.titleSmall,
@@ -3088,7 +3088,7 @@ private fun AppLockSettings(
     ) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Text(uiText("App lock"), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-            Text(if (pinConfigured) "Your records are protected by a 6-digit PIN." else "Add a 6-digit PIN so other people cannot open your loan records.")
+            Text(uiText(if (pinConfigured) "Your records are protected by a 6-digit PIN." else "Add a 6-digit PIN so other people cannot open your loan records."))
             if (pinConfigured) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
@@ -3109,7 +3109,7 @@ private fun AppLockSettings(
     if (showPinSetup) {
         AlertDialog(
             onDismissRequest = { showPinSetup = false },
-            title = { Text(if (pinConfigured) "Change app PIN" else "Set app PIN") },
+            title = { Text(uiText(if (pinConfigured) "Change app PIN" else "Set app PIN")) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(uiText("Choose a 6-digit number. You will need it to open PRANITHYA."))
@@ -3469,7 +3469,7 @@ private fun LoanDialog(
                             tint = MaterialTheme.colorScheme.onPrimaryContainer)
                     }
                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                        Text(if (existing == null) "Add a loan" else "Edit loan", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+                        Text(uiText(if (existing == null) "Add a loan" else "Edit loan"), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
                         Text(uiText("A clear record, ready when you need it"), style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
@@ -3494,14 +3494,14 @@ private fun LoanDialog(
                             LoanFormHeading("02", "People", "Keep everyone linked to this loan")
                             OutlinedTextField(
                                 value = name1, onValueChange = { name1 = it }, modifier = Modifier.fillMaxWidth(),
-                                label = { Text(if (direction == "LENT") "Borrower / person who received money" else "Lender / person you borrowed from") },
-                                supportingText = { Text(if (direction == "LENT") "Who did you give the money to?" else "Who gave you the money?") },
+                                label = { Text(uiText(if (direction == "LENT") "Borrower / person who received money" else "Lender / person you borrowed from")) },
+                                supportingText = { Text(uiText(if (direction == "LENT") "Who did you give the money to?" else "Who gave you the money?")) },
                                 singleLine = true, shape = RoundedCornerShape(16.dp)
                             )
                             OutlinedTextField(
                                 value = name2, onValueChange = { name2 = it }, modifier = Modifier.fillMaxWidth(),
-                                label = { Text(if (direction == "BORROWED_FOR_OTHER") "Your name (borrower)" else if (direction == "LENT") "Your name / lender name" else "Your name (optional)") },
-                                supportingText = { Text(if (direction == "BORROWED_FOR_OTHER") "Name used when you borrowed the money" else "Optional name for your side of this record") },
+                                label = { Text(uiText(if (direction == "BORROWED_FOR_OTHER") "Your name (borrower)" else if (direction == "LENT") "Your name / lender name" else "Your name (optional)")) },
+                                supportingText = { Text(uiText(if (direction == "BORROWED_FOR_OTHER") "Name used when you borrowed the money" else "Optional name for your side of this record")) },
                                 singleLine = true, shape = RoundedCornerShape(16.dp)
                             )
                             if (direction == "BORROWED_FOR_OTHER") {
@@ -3571,7 +3571,7 @@ private fun LoanDialog(
                                 singleLine = true, shape = RoundedCornerShape(16.dp)
                             )
                             val reminderDate = dueDays.toLongOrNull()?.takeIf { it > 0 }?.let { days -> LocalDate.now().plusDays(days) }
-                            if (reminderDate != null) Text("Reminder date: ${reminderDate.format(java.time.format.DateTimeFormatter.ofPattern("MMM dd yyyy EEEE", Locale.ENGLISH))}",
+                            if (reminderDate != null) Text(uiText("Reminder date: ${reminderDate.format(java.time.format.DateTimeFormatter.ofPattern("MMM dd yyyy EEEE", Locale.ENGLISH))}"),
                                 style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary
                             )
                             OutlinedTextField(
@@ -3595,7 +3595,7 @@ private fun LoanDialog(
                         },
                         enabled = canSave,
                         modifier = Modifier.weight(1.35f), shape = RoundedCornerShape(16.dp)
-                    ) { Text(if (existing == null) "Save loan" else "Save changes") }
+                    ) { Text(uiText(if (existing == null) "Save loan" else "Save changes")) }
                 }
             }
         }
@@ -3623,7 +3623,7 @@ private fun PaymentDialog(existing: PaymentEntity?, onDismiss: () -> Unit, onSav
                             tint = MaterialTheme.colorScheme.onPrimaryContainer)
                     }
                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                        Text(if (existing == null) "Record payment" else "Edit payment",
+                        Text(uiText(if (existing == null) "Record payment" else "Edit payment"),
                             style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
                         Text(uiText("Capture the amount, method and payment reference."),
                             style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -3661,7 +3661,7 @@ private fun PaymentDialog(existing: PaymentEntity?, onDismiss: () -> Unit, onSav
                     }
                     if (method != "Cash") OutlinedTextField(reference, { reference = it },
                         modifier = Modifier.fillMaxWidth(),
-                        label = { Text(if (method == "UPI") "UPI UTR number" else "Transaction / reference number") },
+                        label = { Text(uiText(if (method == "UPI") "UPI UTR number" else "Transaction / reference number")) },
                         singleLine = true)
                     Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(22.dp),
                         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface) , elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)) {
@@ -3703,7 +3703,7 @@ private fun PaymentDialog(existing: PaymentEntity?, onDismiss: () -> Unit, onSav
                     OutlinedButton(onClick = { if (amount != null && amount > 0) onSave(amount, paidAt, method, reference, note) },
                         modifier = Modifier.weight(1f),
                         enabled = amount != null && amount > 0 && (method == "Cash" || reference.isNotBlank())) {
-                        Text(if (existing == null) "Save payment" else "Save changes")
+                        Text(uiText(if (existing == null) "Save payment" else "Save changes"))
                     }
                 }
             }
@@ -3958,7 +3958,7 @@ private fun PaddyRecordDialog(
         (cuttingPerQuintal.toDoubleOrNull() ?: 0.0) >= 0.0 &&
         cuttingKg <= grossKg + 1e-9
     AlertDialog(onDismissRequest = onDismiss,
-        title = { Text(if (existing == null) "Add paddy record" else "Edit paddy record") },
+        title = { Text(uiText(if (existing == null) "Add paddy record" else "Edit paddy record")) },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -4123,11 +4123,11 @@ private fun MoreScreen(
                 }
                 Text(updateStatus, style = MaterialTheme.typography.bodySmall, color = PranikaPalette.secondaryText)
                 OutlinedButton(onClick = onCheckForUpdates, enabled = !checkingForUpdate && !downloadingUpdate, modifier = Modifier.fillMaxWidth()) {
-                    Text(if (checkingForUpdate) "Checking…" else "Check for updates")
+                    Text(uiText(if (checkingForUpdate) "Checking…" else "Check for updates"))
                 }
                 if (updateAvailable) {
                     Button(onClick = onInstallUpdate, enabled = !downloadingUpdate, modifier = Modifier.fillMaxWidth()) {
-                        Text(if (downloadingUpdate) "Downloading…" else "Download and install update")
+                        Text(uiText(if (downloadingUpdate) "Downloading…" else "Download and install update"))
                     }
                 }
             }
@@ -4370,7 +4370,7 @@ private fun ChitsScreen(
             modifier = Modifier.fillMaxWidth(0.94f).widthIn(max = 560.dp),
             properties = DialogProperties(usePlatformDefaultWidth = false),
             onDismissRequest = { showEditor = false },
-            title = { Text(if (editing == null) "Create chit" else "Edit chit") },
+            title = { Text(uiText(if (editing == null) "Create chit" else "Edit chit")) },
             text = {
                 Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     OutlinedTextField(name, { name = it }, label = { Text(uiText("Chit name")) }, singleLine = true, modifier = Modifier.fillMaxWidth())
@@ -4382,7 +4382,7 @@ private fun ChitsScreen(
                         }
                         DropdownMenu(expanded = expandedCycle, onDismissRequest = { expandedCycle = false }) {
                             (1..12).forEach { m ->
-                                DropdownMenuItem(text = { Text(m.toString() + " month(s)") },
+                                DropdownMenuItem(text = { Text(uiText(m.toString() + " month(s)")) },
                                     onClick = { cycleMonths = m.toString(); expandedCycle = false })
                             }
                         }
@@ -4424,7 +4424,7 @@ private fun ChitsScreen(
                     OutlinedTextField(memberName, { memberName = it }, label = { Text(uiText("Member name")) }, singleLine = true, modifier = Modifier.fillMaxWidth())
                     Box {
                         OutlinedButton(onClick = { liftMenuExpanded = true }, modifier = Modifier.fillMaxWidth()) {
-                            Text(memberLiftCycle?.let { "Lifted in cycle " + it }
+                            Text(memberLiftCycle?.let { uiText("Lifted in cycle ") + it }
                                 ?: "Automatic · Person " + (allMembers.filter { it.chitId == chit.id }.sortedBy { it.id }.indexOfFirst { it.id == member.id } + 1))
                         }
                         DropdownMenu(expanded = liftMenuExpanded, onDismissRequest = { liftMenuExpanded = false }) {
