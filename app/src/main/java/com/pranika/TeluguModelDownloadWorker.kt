@@ -28,7 +28,10 @@ class TeluguModelDownloadWorker(
             PranithyaTranslationEngine.prepareModelInBackground()
             setProgress(Data.Builder().putString("stage", "Telugu offline translation is ready.").build())
             Result.success()
+        } catch (cancelled: kotlinx.coroutines.CancellationException) {
+            throw cancelled
         } catch (_: Exception) {
+            PranithyaTranslationEngine.reportBackgroundDownloadFailure()
             setProgress(Data.Builder().putString("stage", "Telugu model download failed. Will retry.").build())
             Result.retry()
         }
