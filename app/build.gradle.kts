@@ -13,8 +13,8 @@ android {
         applicationId = "com.pranika"
         minSdk = 26
         targetSdk = 35
-        versionCode = 41
-        versionName = "1.13.6"
+        versionCode = 42
+        versionName = "1.13.7"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
