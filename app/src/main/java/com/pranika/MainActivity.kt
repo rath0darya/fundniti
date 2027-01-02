@@ -1342,7 +1342,7 @@ private fun LoanDetailsDialog(
                     }
                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                         Text(uiText("Loan statement"), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
-                        Text(if (people.isBlank()) uiText("Loan details") else people), style = MaterialTheme.typography.bodySmall,
+                        Text(if (people.isBlank()) uiText("Loan details") else people, style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
                     }
                     TextButton(onClick = onDismiss) { Text(uiText("Close")) }
