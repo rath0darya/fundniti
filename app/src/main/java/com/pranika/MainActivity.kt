@@ -280,8 +280,9 @@ private fun PranikaApp() {
         AppUpdateManager.configureAutomaticChecks(context, autoUpdateChecks)
     }
 
-    // A saved Telugu preference must also start preparation after an app update/reinstall.
+    // Restore the saved language and ensure its offline model is prepared after every app start.
     LaunchedEffect(appLanguage) {
+        PranithyaLanguage.current = appLanguage
         if (appLanguage == "te") {
             TeluguModelDownloadWorker.enqueue(context)
         }
