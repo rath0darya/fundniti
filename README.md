@@ -57,8 +57,8 @@ Interest conventions can differ between agreements. Check the applicable terms b
 - Local-first records for everyday use without an online account.
 - Clear navigation and readable, focused screens.
 - Loan statements, record history, repayments and date-aware calculations.
-- Responsive glass-finished payment entry with adaptive payment-method choices.
-- Consistent Syne / Sora app typography and the shared PRANITHYA colour system across screens, including Loan Statement and Record Payment.
+- Responsive Record Payment popup styled with the same dark-glass surfaces, amber/teal accents and Syne / Sora typography as the Loans tab; payment methods wrap cleanly on narrow screens.
+- Loan Statement popup retains its existing layout and interaction flow while using the core PRANITHYA palette and typography, with the PRANITHYA app mark in its header.
 - Image sharing supplies a readable image URI preview to Android's Sharesheet.
 
 ---
