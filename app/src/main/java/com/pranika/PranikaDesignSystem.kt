@@ -148,12 +148,12 @@ internal fun GlassCard(
 ) {
     Card(
         modifier = modifier,
-        shape = RoundedCornerShape(18.dp),
+        shape = RoundedCornerShape(20.dp),
         colors = CardDefaults.cardColors(containerColor = PranikaPalette.elevated),
         border = BorderStroke(1.dp, PranikaPalette.hairline),
         elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
     ) {
-        Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp), content = content)
+        Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp), content = content)
     }
 }
 
@@ -283,12 +283,12 @@ internal fun <T> FinancialCardDeck(
         Box(Modifier.fillMaxWidth().height(176.dp), contentAlignment = Alignment.Center) {
             if (items.size > 2) Surface(
                 Modifier.fillMaxWidth().padding(horizontal = 12.dp).offset(y = 8.dp).graphicsLayer { rotationZ = 1.2f; scaleX = 0.96f; scaleY = 0.96f },
-                shape = RoundedCornerShape(18.dp), color = PranikaPalette.raised, shadowElevation = if (reduceMotion) 0.dp else 4.dp,
+                shape = RoundedCornerShape(20.dp), color = PranikaPalette.raised, shadowElevation = if (reduceMotion) 0.dp else 4.dp,
                 border = BorderStroke(1.dp, PranikaPalette.hairline)
             ) { Spacer(Modifier.height(156.dp)) }
             if (items.size > 1) Surface(
                 Modifier.fillMaxWidth().padding(horizontal = 6.dp).offset(y = 4.dp).graphicsLayer { rotationZ = -0.7f; scaleX = 0.98f; scaleY = 0.98f },
-                shape = RoundedCornerShape(18.dp), color = PranikaPalette.elevated, shadowElevation = if (reduceMotion) 0.dp else 3.dp,
+                shape = RoundedCornerShape(20.dp), color = PranikaPalette.elevated, shadowElevation = if (reduceMotion) 0.dp else 3.dp,
                 border = BorderStroke(1.dp, PranikaPalette.hairline)
             ) { Spacer(Modifier.height(160.dp)) }
             Card(

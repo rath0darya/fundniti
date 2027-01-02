@@ -668,8 +668,13 @@ private fun PranikaApp() {
             if (reopenStatementAfterPayment) { detailLoan = loan; reopenStatementAfterPayment = false }
         }, onSave = { amount, paidAt, method, reference, note ->
             scope.launch {
-                dao.addPayment(PaymentEntity(loanId = loan.id, amount = amount,
-                    paidAt = paidAt, note = note.trim(), paymentMethod = method, referenceNumber = reference.trim()))
+                val newPayment = PaymentEntity(loanId = loan.id, amount = amount,
+                    paidAt = paidAt, note = note.trim(), paymentMethod = method, referenceNumber = reference.trim())
+                val paymentId = dao.addPayment(newPayment)
+                val updatedBalance = loanBalance(
+                    loan, dao.allPayments().filter { it.loanId == loan.id }, System.currentTimeMillis()
+                ).totalDue
+                LoanPaymentNotifier.show(context, loan, newPayment.copy(id = paymentId), updatedBalance)
                 refreshAutomaticBackup(context, dao, chitDao)
                 paymentFor = null
                 if (reopenStatementAfterPayment) { detailLoan = loan; reopenStatementAfterPayment = false }
@@ -1627,7 +1632,7 @@ private fun GroupedLoanCard(
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
         elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
     ) {
-        Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
+        Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
                     Text(people, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
@@ -2560,55 +2565,42 @@ private fun StatisticsScreen(
     balance: (LoanEntity) -> Double, outstanding: Double, principal: Double,
     paddyRecords: List<SeasonPaddyEntity>
 ) {
+    var selectedDetail by remember { mutableStateOf<Pair<String, String>?>(null) }
     val lent = loans.filter { it.direction == "LENT" }
     val borrowed = loans.filter { it.direction == "BORROWED" || it.direction == "BORROWED_FOR_OTHER" }
     val lentBalance = lent.sumOf(balance)
     val borrowedBalance = borrowed.sumOf(balance)
     val paymentSum = payments.sumOf { it.amount }
-    val monthlyInterest = loans.sumOf { it.principal * it.monthlyRate / 100.0 }
+    val interestNow = loans.sumOf { loan ->
+        loanBalance(loan, payments.filter { it.loanId == loan.id }, System.currentTimeMillis()).interestOutstanding
+    }
     val peopleCount = loans.flatMap { listOf(it.personName, it.personName2, it.personName3) }
         .filter { it.isNotBlank() }.map { it.trim().lowercase(Locale.ROOT) }.distinct().size
-    val maxPerson = loans.flatMap { loan -> listOf(loan.personName, loan.personName2, loan.personName3)
-        .filter { it.isNotBlank() }.map { it.trim() to loan } }
-        .groupBy({ it.first.lowercase(Locale.ROOT) }, { it.second })
-        .maxByOrNull { entry -> entry.value.distinctBy { it.id }.sumOf(balance) }
     val recentMonths = (5 downTo 0).map { java.time.YearMonth.now().minusMonths(it.toLong()) }
+    fun inMonth(timestamp: Long, month: java.time.YearMonth): Boolean =
+        Instant.ofEpochMilli(timestamp).atZone(ZoneId.systemDefault()).let { it.year == month.year && it.monthValue == month.monthValue }
     fun endOfMonth(month: java.time.YearMonth) =
         month.atEndOfMonth().atTime(23, 59, 59).atZone(ZoneId.systemDefault()).toInstant().toEpochMilli()
-    val paymentBars = recentMonths.map { month ->
-        month.month.name.take(3) to payments.filter {
-            Instant.ofEpochMilli(it.paidAt).atZone(ZoneId.systemDefault())
-                .let { d -> d.year == month.year && d.monthValue == month.monthValue }
-        }.sumOf { it.amount }
-    }
+    val paymentBars = recentMonths.map { month -> month.month.name.take(3) to payments.filter { inMonth(it.paidAt, month) }.sumOf { it.amount } }
     val balanceTrend = recentMonths.map { month ->
         val cutoff = endOfMonth(month)
-        val value = loans.filter { it.startDate <= cutoff }.sumOf { loan ->
+        month.month.name.take(3) to loans.filter { it.startDate <= cutoff }.sumOf { loan ->
             loanBalance(loan, payments.filter { it.loanId == loan.id && it.paidAt <= cutoff }, cutoff).totalDue
         }
-        month.month.name.take(3) to value
     }
     val currentCount = loans.count { balance(it) > 0 && it.dueDate != null && it.dueDate >= System.currentTimeMillis() }
     val overdueCount = loans.count { balance(it) > 0 && it.dueDate != null && it.dueDate < System.currentTimeMillis() }
     val noDueDateCount = loans.count { balance(it) > 0 && it.dueDate == null }
-    val maxPersonName = maxPerson?.let { entry ->
-        entry.value.distinctBy { it.id }.asSequence()
-            .flatMap { loan -> sequenceOf(loan.personName, loan.personName2, loan.personName3) }
-            .firstOrNull { it.trim().equals(entry.key, ignoreCase = true) }
-    }?.let(::titleCaseName) ?: "—"
     val allocatedByMonth = mutableMapOf<String, Pair<Double, Double>>()
     loans.forEach { loan ->
         payments.filter { it.loanId == loan.id }.sortedBy { it.paidAt }.forEach { payment ->
-            val beforePayment = loanBalance(
-                loan,
-                payments.filter { it.loanId == loan.id && it.paidAt < payment.paidAt },
-                payment.paidAt
-            )
-            val interestPart = minOf(payment.amount, beforePayment.interestOutstanding)
+            val before = loanBalance(loan, payments.filter { it.loanId == loan.id && it.paidAt < payment.paidAt }, payment.paidAt)
+            val interestPart = minOf(payment.amount, before.interestOutstanding)
             val principalPart = (payment.amount - interestPart).coerceAtLeast(0.0)
-            val monthKey = Instant.ofEpochMilli(payment.paidAt).atZone(ZoneId.systemDefault()).let { java.time.YearMonth.of(it.year, it.monthValue).toString() }
-            val prior = allocatedByMonth[monthKey] ?: (0.0 to 0.0)
-            allocatedByMonth[monthKey] = (prior.first + principalPart) to (prior.second + interestPart)
+            val key = Instant.ofEpochMilli(payment.paidAt).atZone(ZoneId.systemDefault())
+                .let { java.time.YearMonth.of(it.year, it.monthValue).toString() }
+            val prior = allocatedByMonth[key] ?: (0.0 to 0.0)
+            allocatedByMonth[key] = (prior.first + principalPart) to (prior.second + interestPart)
         }
     }
     val stackedPayments = recentMonths.map { month ->
@@ -2616,158 +2608,128 @@ private fun StatisticsScreen(
         Triple(month.month.name.take(3), split.first, split.second)
     }
     val grouped = recentMonths.map { month ->
-        val inMonth = loans.filter { loan ->
-            Instant.ofEpochMilli(loan.startDate).atZone(ZoneId.systemDefault())
-                .let { it.year == month.year && it.monthValue == month.monthValue }
-        }
-        Triple(month.month.name.take(3), inMonth.filter { it.direction == "LENT" }.sumOf { it.principal },
-            inMonth.filter { it.direction == "BORROWED" }.sumOf { it.principal })
+        val monthlyLoans = loans.filter { inMonth(it.startDate, month) }
+        Triple(month.month.name.take(3), monthlyLoans.filter { it.direction == "LENT" }.sumOf { it.principal },
+            monthlyLoans.filter { it.direction == "BORROWED" || it.direction == "BORROWED_FOR_OTHER" }.sumOf { it.principal })
     }
-    val originationsVsPayments = recentMonths.map { month ->
-        val originations = loans.filter { loan ->
-            Instant.ofEpochMilli(loan.startDate).atZone(ZoneId.systemDefault())
-                .let { it.year == month.year && it.monthValue == month.monthValue }
-        }.sumOf { it.principal }
-        val paid = payments.filter {
-            Instant.ofEpochMilli(it.paidAt).atZone(ZoneId.systemDefault())
-                .let { it.year == month.year && it.monthValue == month.monthValue }
-        }.sumOf { it.amount }
-        Triple(month.month.name.take(3), originations, paid)
+    val cashFlow = recentMonths.map { month ->
+        Triple(month.month.name.take(3), loans.filter { inMonth(it.startDate, month) }.sumOf { it.principal },
+            payments.filter { inMonth(it.paidAt, month) }.sumOf { it.amount })
     }
-    Column(modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
+    val people = loans.flatMap { loan ->
+        listOf(loan.personName, loan.personName2, loan.personName3).filter { it.isNotBlank() }.map { it.trim() to loan }
+    }.groupBy({ it.first.lowercase(Locale.ROOT) }, { it })
+    val paddyBags = paddyRecords.sumOf { it.bags }
+    val paddyQuintals = paddyRecords.sumOf { paddyNetQuintals(it) }
+    val paddyCutting = paddyRecords.sumOf { paddyCuttingKg(it) }
+    val paddyValue = paddyRecords.sumOf { paddyNetValue(it) }
+    val paddyPaid = paddyRecords.sumOf { it.paidAmount }
+
+    Column(modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 14.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp)) {
-        Text("Statistics & reports", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
-        Text("A simple overview of what you lent, what you borrowed, how much has been paid, and what is still due.",
-            style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        GlassPanel(title = "Your money at a glance", subtitle = "These are the main numbers to check first") {
-            DetailLine("Still to be paid / repaid", money(outstanding))
-            DetailLine("Original loan amounts", money(principal))
-            DetailLine("Payments recorded so far", money(paymentSum))
-            DetailLine("People in your records", "$peopleCount")
-            Text("Outstanding means the estimated balance remaining after recorded payments and accrued interest.",
-                style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                Text("Statistics & reports", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+                Text("Financial performance", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+            ReportStatusBadge(if (overdueCount > 0) "Action needed" else "On track",
+                if (overdueCount > 0) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.tertiary)
         }
-        StatCard("Total outstanding", money(outstanding), Modifier.fillMaxWidth())
-        val totalInterestNow = loans.sumOf { entry ->
-            loanBalance(entry, payments.filter { it.loanId == entry.id }, System.currentTimeMillis()).interestOutstanding
-        }
-        GlassPanel(title = "How the balance is calculated", subtitle = "Principal is the original amount. Interest is added using each loan's saved rate and dates.") {
-            DetailLine("Total principal", money(principal))
-            ComparisonBar("Principal", principal, maxOf(principal, totalInterestNow, 1.0), MaterialTheme.colorScheme.primary)
-            DetailLine("Interest added", money(totalInterestNow))
-            ComparisonBar("Interest", totalInterestNow, maxOf(principal, totalInterestNow, 1.0), MaterialTheme.colorScheme.tertiary)
+        GlassPanel("Loan overview", "Current position across all loan records") {
+            DetailLine("Outstanding", money(outstanding))
+            DetailLine("Principal", money(principal))
+            DetailLine("Interest accrued", money(interestNow))
+            DetailLine("Payments recorded", money(paymentSum))
+            DetailLine("People tracked", peopleCount.toString())
         }
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             StatCard("Money lent", money(lentBalance), Modifier.weight(1f))
             StatCard("Money borrowed", money(borrowedBalance), Modifier.weight(1f))
         }
-        GlassPanel(title = "Who owes whom?", subtitle = "Compare the balance owed to you with the balance you owe others") {
-            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(18.dp)) {
-                PortfolioDonut(lentBalance, borrowedBalance, Modifier.size(132.dp))
-                Column(verticalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.weight(1f)) {
-                    LegendRow("Money lent", MaterialTheme.colorScheme.primary, money(lentBalance))
-                    LegendRow("Money borrowed", MaterialTheme.colorScheme.tertiary, money(borrowedBalance))
+        GlassPanel("Lending position", "Outstanding balances by direction") {
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                PortfolioDonut(lentBalance, borrowedBalance, Modifier.size(116.dp))
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    LegendRow("Lent", MaterialTheme.colorScheme.primary, money(lentBalance))
+                    LegendRow("Borrowed", MaterialTheme.colorScheme.tertiary, money(borrowedBalance))
                 }
             }
         }
-        GlassPanel(title = "Where payments are allocated", subtitle = "Estimated principal versus interest portions for the last 6 months") {
-            StackedPaymentChart(stackedPayments)
-            Text("This split is an estimate. The app records the full payment amount, not a lender-provided split.",
-                style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        GlassPanel("Repayments by month", "Tap a month to inspect recorded payments") {
+            PaymentBars(paymentBars) { month, amount -> selectedDetail = "$month repayments" to "Recorded payments: ${money(amount)}" }
         }
-        GlassPanel(title = "Is the outstanding balance changing?", subtitle = "Estimated amount remaining at each of the last 6 month ends") {
-            TrendLineChart(balanceTrend)
-            Text("Uses loan dates, interest added, and payments recorded by each month end.",
-                style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        }
-        GlassPanel(title = "Loan reminders", subtitle = "Loans that are due soon, overdue, or have no reminder date") {
-            HealthDonut(currentCount, overdueCount, noDueDateCount, Modifier.size(136.dp))
-            LegendRow("Current / not yet due", MaterialTheme.colorScheme.primary, "$currentCount loans")
-            LegendRow("Overdue", MaterialTheme.colorScheme.secondary, "$overdueCount loans")
-            LegendRow("No due date set", MaterialTheme.colorScheme.tertiary, "$noDueDateCount loans")
-            Text("A late payment is not automatically marked as a default.",
-                style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        }
-        GlassPanel(title = "Money lent and borrowed each month", subtitle = "Original amount recorded each month") {
-            GroupedDirectionChart(grouped)
-            LegendRow("You lent", MaterialTheme.colorScheme.primary, "Lent principal")
-            LegendRow("You borrowed", MaterialTheme.colorScheme.tertiary, "Borrowed principal")
-        }
-        GlassPanel(title = "New loans and payments", subtitle = "Compare new loan amounts with payments received or made") {
-            CashFlowBridgeChart(originationsVsPayments)
-            Text("Payments include both principal and interest.",
-                style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        }
-        GlassPanel(title = "Money lent vs money borrowed", subtitle = "Compare amounts still due") {
-            ComparisonBar("Lent", lentBalance, maxOf(lentBalance, borrowedBalance), MaterialTheme.colorScheme.primary)
-            ComparisonBar("Borrowed", borrowedBalance, maxOf(lentBalance, borrowedBalance), MaterialTheme.colorScheme.tertiary)
-        }
-        GlassPanel(title = "Repayment activity", subtitle = "Payments recorded in the last 6 months") {
-            PaymentBars(paymentBars)
-        }
-        Text("Breakdown by person", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
-        Text("Open each person below to compare the original amount, estimated interest and amount still due.", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        val personBreakdown = loans.flatMap { loan ->
-            listOf(loan.personName, loan.personName2, loan.personName3).filter { it.isNotBlank() }.map { it.trim() to loan }
-        }.groupBy({ it.first.lowercase(Locale.ROOT) }, { it })
-        personBreakdown.toSortedMap().forEach { (_, entries) ->
-            val personName = entries.first().first
-            val personLoans = entries.map { it.second }.distinctBy { it.id }
-            val personPrincipal = personLoans.sumOf { it.principal }
-            val personInterest = personLoans.sumOf { entry ->
-                loanBalance(entry, payments.filter { it.loanId == entry.id }, System.currentTimeMillis()).interestOutstanding
-            }
-            GlassPanel(title = personName, subtitle = "${personLoans.size} loan record(s)") {
-                DetailLine("Original amount", money(personPrincipal))
-                DetailLine("Interest added so far", money(personInterest))
-                DetailLine("Amount still due", money(personLoans.sumOf(balance)))
-                val max = maxOf(personPrincipal, personInterest, 1.0)
-                ComparisonBar("Principal", personPrincipal, max, MaterialTheme.colorScheme.primary)
-                ComparisonBar("Interest", personInterest, max, MaterialTheme.colorScheme.tertiary)
+        GlassPanel("Payment allocation", "Estimated split between principal and interest") {
+            StackedPaymentChart(stackedPayments) { month, principalPart, interestPart ->
+                selectedDetail = "$month allocation" to "Principal estimate: ${money(principalPart)}\nInterest estimate: ${money(interestPart)}\nTotal: ${money(principalPart + interestPart)}"
             }
         }
-        Text("Key metrics", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
-        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            StatCard("Original principal", money(principal), Modifier.weight(1f))
-            StatCard("Payments total", money(paymentSum), Modifier.weight(1f))
+        GlassPanel("Outstanding balance trend", "Month-end balance · tap a month") {
+            TrendLineChart(balanceTrend) { month, value ->
+                selectedDetail = "$month outstanding" to "Estimated month-end balance: ${money(value)}"
+            }
         }
-        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            StatCard("Monthly interest", money(monthlyInterest), Modifier.weight(1f))
-            StatCard("Loan records", loans.size.toString(), Modifier.weight(1f))
+        GlassPanel("Loan status", "Records with an outstanding balance") {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                ReportStatusBadge("Current · $currentCount", MaterialTheme.colorScheme.tertiary)
+                ReportStatusBadge("Overdue · $overdueCount", MaterialTheme.colorScheme.error)
+            }
+            ReportStatusBadge("No due date · $noDueDateCount", MaterialTheme.colorScheme.secondary)
         }
-        val paddyBags = paddyRecords.sumOf { it.bags }
-        val paddyQuintals = paddyRecords.sumOf { paddyNetQuintals(it) }
-        val paddyCutting = paddyRecords.sumOf { paddyCuttingKg(it) }
-        val paddyValue = paddyRecords.sumOf { paddyNetValue(it) }
-        val paddyPaid = paddyRecords.sumOf { it.paidAmount }
-        val storageSummary = paddyRecords.groupBy { it.storageLocation.trim().ifBlank { "Not specified" } }
-            .mapValues { (_, lots) -> lots.sumOf { paddyNetQuintals(it) } }
-            .toList().sortedByDescending { it.second }.take(4)
-        GlassPanel("Paddy season & storage report", "Harvest, stock locations and settlement totals from saved paddy records") {
+        GlassPanel("New lending by month", "Tap a month to compare lent and borrowed amounts") {
+            GroupedDirectionChart(grouped) { month, lentAmount, borrowedAmount ->
+                selectedDetail = "$month new loans" to "Money lent: ${money(lentAmount)}\nMoney borrowed: ${money(borrowedAmount)}"
+            }
+        }
+        GlassPanel("New loans vs repayments", "Monthly principal recorded and payments made or received") {
+            CashFlowBridgeChart(cashFlow) { month, originations, repayments ->
+                selectedDetail = "$month cash flow" to "New loan principal: ${money(originations)}\nPayments: ${money(repayments)}"
+            }
+        }
+        if (people.isNotEmpty()) {
+            GlassPanel("People breakdown", "Tap a person to inspect their position") {
+                people.toSortedMap().forEach { (_, entries) ->
+                    val person = titleCaseName(entries.first().first)
+                    val personLoans = entries.map { it.second }.distinctBy { it.id }
+                    val due = personLoans.sumOf(balance)
+                    Row(Modifier.fillMaxWidth().clickable {
+                        selectedDetail = person to "Loan records: ${personLoans.size}\nPrincipal: ${money(personLoans.sumOf { it.principal })}\nOutstanding: ${money(due)}"
+                    }.padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Column(Modifier.weight(1f)) {
+                            Text(person, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold)
+                            Text("${personLoans.size} loan record(s)", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
+                        Text(money(due), style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold)
+                    }
+                }
+            }
+        }
+        GlassPanel("Paddy report", "Harvest and settlement totals") {
             DetailLine("Recorded lots", paddyRecords.size.toString())
-            DetailLine("Paddy bags", paddyBags.toString())
+            DetailLine("Bags", paddyBags.toString())
             DetailLine("Cutting deducted", "${paddyNumber(paddyCutting)} kg")
-            DetailLine("Weight after cutting", "${paddyNumber(paddyQuintals)} quintals")
+            DetailLine("Net weight", "${paddyNumber(paddyQuintals)} quintals")
             DetailLine("Estimated value", money(paddyValue))
-            DetailLine("Paid / remaining", "${money(paddyPaid)} / ${money((paddyValue - paddyPaid).coerceAtLeast(0.0))}")
-            if (storageSummary.isNotEmpty()) {
-                Text("Storage locations", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
-                storageSummary.forEach { (location, quintals) ->
-                    DetailLine(location, "${paddyNumber(quintals)} quintals")
-                }
+            DetailLine("Paid", money(paddyPaid))
+            DetailLine("Remaining", money((paddyValue - paddyPaid).coerceAtLeast(0.0)))
+            if (paddyRecords.isNotEmpty()) paddyRecords.groupBy { it.seasonName.trim() }.toSortedMap().forEach { (season, lots) ->
+                DetailLine(season, "${lots.sumOf { it.bags }} bags · ${paddyNumber(lots.sumOf { paddyNetQuintals(it) })} qtl")
             }
-            paddyRecords.groupBy { it.seasonName.trim() }.toSortedMap().forEach { (season, lots) ->
-                val quintals = lots.sumOf { paddyNetQuintals(it) }
-                DetailLine(season, "${lots.sumOf { it.bags }} bags · ${paddyNumber(quintals)} quintals")
-            }
-            if (paddyRecords.isEmpty()) Text("Add paddy lots to include harvest and storage details in this report.",
-                style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
-        StatCard("People tracked", peopleCount.toString(), Modifier.fillMaxWidth())
-        StatCard("Highest outstanding person", maxPersonName, Modifier.fillMaxWidth())
-        Text("Balances use simple monthly interest on original principal for each completed month, less recorded payments. Confirm this matches each loan agreement before relying on totals.",
-            style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        selectedDetail?.let { (title, detail) ->
+            AlertDialog(onDismissRequest = { selectedDetail = null }, title = { Text(title) },
+                text = { Text(detail, style = MaterialTheme.typography.bodyMedium) },
+                confirmButton = { TextButton(onClick = { selectedDetail = null }) { Text("Done") } })
+        }
+        Spacer(Modifier.height(12.dp))
+    }
+}
+
+@Composable
+private fun ReportStatusBadge(label: String, color: Color) {
+    Surface(shape = RoundedCornerShape(50), color = color.copy(alpha = 0.14f),
+        border = androidx.compose.foundation.BorderStroke(1.dp, color.copy(alpha = 0.32f))) {
+        Text(label, modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
+            style = MaterialTheme.typography.labelSmall, color = color, maxLines = 1)
     }
 }
 
@@ -2836,12 +2798,12 @@ private fun ComparisonBar(label: String, value: Double, maxValue: Double, color:
 }
 
 @Composable
-private fun PaymentBars(data: List<Pair<String, Double>>) {
+private fun PaymentBars(data: List<Pair<String, Double>>, onSelect: (String, Double) -> Unit) {
     val maxValue = data.maxOfOrNull { it.second } ?: 0.0
     Row(Modifier.fillMaxWidth().height(150.dp), horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalAlignment = Alignment.Bottom) {
         data.forEach { (month, amount) ->
-            Column(Modifier.weight(1f).fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally,
+            Column(Modifier.weight(1f).fillMaxSize().clickable { onSelect(month, amount) }, horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.Bottom) {
                 Text(if (amount > 0) shortMoney(amount) else "—", style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
@@ -2876,13 +2838,13 @@ private fun DataNeededPanel(title: String, description: String) {
 }
 
 @Composable
-private fun StackedPaymentChart(data: List<Triple<String, Double, Double>>) {
+private fun StackedPaymentChart(data: List<Triple<String, Double, Double>>, onSelect: (String, Double, Double) -> Unit) {
     val maxValue = data.maxOfOrNull { it.second + it.third } ?: 0.0
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Row(Modifier.fillMaxWidth().height(150.dp), horizontalArrangement = Arrangement.spacedBy(7.dp),
             verticalAlignment = Alignment.Bottom) {
             data.forEach { (label, principalPart, interestPart) ->
-                Column(Modifier.weight(1f).fillMaxHeight(), horizontalAlignment = Alignment.CenterHorizontally,
+                Column(Modifier.weight(1f).fillMaxHeight().clickable { onSelect(label, principalPart, interestPart) }, horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.Bottom) {
                     Text(shortMoney(principalPart + interestPart), style = MaterialTheme.typography.labelSmall, maxLines = 1)
                     Spacer(Modifier.height(4.dp))
@@ -2912,7 +2874,7 @@ private fun StackedPaymentChart(data: List<Triple<String, Double, Double>>) {
 }
 
 @Composable
-private fun TrendLineChart(data: List<Pair<String, Double>>) {
+private fun TrendLineChart(data: List<Pair<String, Double>>, onSelect: (String, Double) -> Unit) {
     val maxValue = data.maxOfOrNull { it.second } ?: 0.0
     val colors = MaterialTheme.colorScheme
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -2936,7 +2898,7 @@ private fun TrendLineChart(data: List<Pair<String, Double>>) {
             }
         }
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-            data.forEach { (label, _) -> Text(label, style = MaterialTheme.typography.labelSmall) }
+            data.forEach { (label, value) -> Text(label, modifier = Modifier.clickable { onSelect(label, value) }.padding(horizontal = 3.dp, vertical = 4.dp), style = MaterialTheme.typography.labelSmall) }
         }
         Text("Latest: " + (data.lastOrNull()?.second?.let { money(it) } ?: money(0.0)),
             style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.SemiBold)
@@ -2965,12 +2927,12 @@ private fun HealthDonut(current: Int, overdue: Int, noDueDate: Int, modifier: Mo
 }
 
 @Composable
-private fun GroupedDirectionChart(data: List<Triple<String, Double, Double>>) {
+private fun GroupedDirectionChart(data: List<Triple<String, Double, Double>>, onSelect: (String, Double, Double) -> Unit) {
     val maxValue = data.maxOfOrNull { maxOf(it.second, it.third) } ?: 0.0
     Row(Modifier.fillMaxWidth().height(150.dp), horizontalArrangement = Arrangement.spacedBy(6.dp),
         verticalAlignment = Alignment.Bottom) {
         data.forEach { (label, lent, borrowed) ->
-            Column(Modifier.weight(1f).fillMaxHeight(), horizontalAlignment = Alignment.CenterHorizontally,
+            Column(Modifier.weight(1f).fillMaxHeight().clickable { onSelect(label, lent, borrowed) }, horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.Bottom) {
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.Bottom) {
                     val h1 = if (maxValue <= 0.0) 2.dp else (86f * (lent / maxValue).toFloat()).dp
@@ -2987,12 +2949,12 @@ private fun GroupedDirectionChart(data: List<Triple<String, Double, Double>>) {
 }
 
 @Composable
-private fun CashFlowBridgeChart(data: List<Triple<String, Double, Double>>) {
+private fun CashFlowBridgeChart(data: List<Triple<String, Double, Double>>, onSelect: (String, Double, Double) -> Unit) {
     val maxValue = data.maxOfOrNull { maxOf(it.second, it.third) } ?: 0.0
     Row(Modifier.fillMaxWidth().height(164.dp), horizontalArrangement = Arrangement.spacedBy(7.dp),
         verticalAlignment = Alignment.Bottom) {
         data.forEach { (label, originations, repayments) ->
-            Column(Modifier.weight(1f).fillMaxHeight(), horizontalAlignment = Alignment.CenterHorizontally,
+            Column(Modifier.weight(1f).fillMaxHeight().clickable { onSelect(label, originations, repayments) }, horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.Bottom) {
                 Text(shortMoney(originations), style = MaterialTheme.typography.labelSmall, maxLines = 1)
                 val h1 = if (maxValue <= 0.0) 2.dp else (78f * (originations / maxValue).toFloat()).dp

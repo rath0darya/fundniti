@@ -76,7 +76,7 @@ interface LoanDao {
     suspend fun addLoan(loan: LoanEntity): Long
 
     @Insert
-    suspend fun addPayment(payment: PaymentEntity)
+    suspend fun addPayment(payment: PaymentEntity): Long
 
     @Update
     suspend fun updatePayment(payment: PaymentEntity)
