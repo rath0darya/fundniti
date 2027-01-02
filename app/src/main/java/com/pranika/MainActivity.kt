@@ -1541,7 +1541,7 @@ private fun LoanDetailsDialog(
                                  , elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)) {
                                     Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
                                         Row(verticalAlignment = Alignment.CenterVertically) {
-                                            Text(uiText("Payment ${index + 1} · ${paymentLoan?.let { formatDate(it.startDate) + ")) / " + money(it.principal) } ?: "Loan entry"}",
+                                            Text("Payment ${index + 1} · ${paymentLoan?.let { formatDate(it.startDate) + " / " + money(it.principal) } ?: "Loan entry"}",
                                                 modifier = Modifier.weight(1f), style = MaterialTheme.typography.titleSmall,
                                                 fontWeight = FontWeight.SemiBold
                                             )
@@ -3057,7 +3057,7 @@ private fun TrendLineChart(data: List<Pair<String, Double>>, onSelect: (String, 
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
             data.forEach { (label, value) -> Text(label, modifier = Modifier.clickable { onSelect(label, value) }.padding(horizontal = 3.dp, vertical = 4.dp), style = MaterialTheme.typography.labelSmall) }
         }
-        Text(uiText("Latest: ")) + (data.lastOrNull()?.second?.let { money(it) } ?: money(0.0)),
+        Text("Latest: " + (data.lastOrNull()?.second?.let { money(it) } ?: money(0.0)),
             style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.SemiBold)
     }
 }
@@ -3642,7 +3642,7 @@ private fun LoanDialog(
                                 singleLine = true, shape = RoundedCornerShape(16.dp)
                             )
                             val reminderDate = dueDays.toLongOrNull()?.takeIf { it > 0 }?.let { days -> LocalDate.now().plusDays(days) }
-                            if (reminderDate != null) Text(uiText("Reminder date: ${reminderDate.format(java.time.format.DateTimeFormatter.ofPattern("))MMM dd yyyy EEEE", Locale.ENGLISH))}",
+                            if (reminderDate != null) Text("Reminder date: ${reminderDate.format(java.time.format.DateTimeFormatter.ofPattern("MMM dd yyyy EEEE", Locale.ENGLISH))}",
                                 style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary
                             )
                             OutlinedTextField(
@@ -4448,7 +4448,7 @@ private fun ChitsScreen(
                         label = { Text(uiText("Total members")) }, singleLine = true, modifier = Modifier.fillMaxWidth())
                     Box(Modifier.fillMaxWidth()) {
                         OutlinedButton(onClick = { expandedCycle = true }, modifier = Modifier.fillMaxWidth()) {
-                            Text(uiText("Cycle: ")) + cycleMonths + " month(s)")
+                            Text(uiText("Cycle: ") + cycleMonths + " month(s)")
                         }
                         DropdownMenu(expanded = expandedCycle, onDismissRequest = { expandedCycle = false }) {
                             (1..12).forEach { m ->
@@ -4458,8 +4458,8 @@ private fun ChitsScreen(
                         }
                     }
                     OutlinedTextField(totalAmount, { totalAmount = amountInputFormat(it) }, label = { Text(uiText("Total chit amount (₹)")) }, singleLine = true, modifier = Modifier.fillMaxWidth())
-                    Text(uiText("Per person: ")) + money(perPerson), style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold)
-                    Text(uiText("Interest pool: ")) + money(interestPool), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.tertiary)
+                    Text(uiText("Per person: ") + money(perPerson), style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold)
+                    Text(uiText("Interest pool: ") + money(interestPool), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.tertiary)
                     OutlinedTextField(startDate, { startDate = it }, label = { Text(uiText("Start date (DD/MM/YYYY)")) }, singleLine = true, modifier = Modifier.fillMaxWidth())
                     OutlinedTextField(notes, { notes = it }, label = { Text(uiText("Notes (optional)")) }, minLines = 2, modifier = Modifier.fillMaxWidth())
                     Text(uiText("Members are automatically created as Person 1, Person 2, etc. Rename each person from the member list after saving."),
@@ -4499,11 +4499,11 @@ private fun ChitsScreen(
                         }
                         DropdownMenu(expanded = liftMenuExpanded, onDismissRequest = { liftMenuExpanded = false }) {
                             DropdownMenuItem(
-                                text = { Text(uiText("Automatic · Person ")) + (allMembers.filter { it.chitId == chit.id }.sortedBy { it.id }.indexOfFirst { it.id == member.id } + 1)) },
+                                text = { Text(uiText("Automatic · Person ") + (allMembers.filter { it.chitId == chit.id }.sortedBy { it.id }.indexOfFirst { it.id == member.id } + 1)) },
                                 onClick = { memberLiftCycle = null; liftMenuExpanded = false }
                             )
                             (1..chit.memberCount).forEach { cycle ->
-                                DropdownMenuItem(text = { Text(uiText("Lifted in cycle ")) + cycle) }, onClick = { memberLiftCycle = cycle; liftMenuExpanded = false })
+                                DropdownMenuItem(text = { Text(uiText("Lifted in cycle ") + cycle) }, onClick = { memberLiftCycle = cycle; liftMenuExpanded = false })
                             }
                         }
                     }
@@ -4541,7 +4541,7 @@ private fun ChitsScreen(
     }
     deleteTarget?.let { chit ->
         AlertDialog(onDismissRequest = { deleteTarget = null }, title = { Text(uiText("Delete chit?")) },
-            text = { Text(uiText("Delete ")) + chit.personName + " and its payment history?") },
+            text = { Text(uiText("Delete ") + chit.personName + " and its payment history?") },
             confirmButton = { TextButton(onClick = { onDelete(chit); deleteTarget = null }) { Text(uiText("Delete")) } },
             dismissButton = { TextButton(onClick = { deleteTarget = null }) { Text(uiText("Cancel")) } })
     }
