@@ -403,10 +403,10 @@ private fun PranikaApp() {
                     NavigationBar(containerColor = Color.Transparent) {
                         BoxWithConstraints(Modifier.fillMaxWidth().height(72.dp)) {
                             val itemWidth = maxWidth / navItems.size
-                            val lensWidth = 54.dp
+                            val lensWidth = (itemWidth - 8.dp).coerceAtLeast(48.dp)
                             val lensOffset by animateDpAsState(
-                                targetValue = itemWidth * selectedIndex + (itemWidth - lensWidth) / 2,
-                                animationSpec = spring(dampingRatio = 0.82f, stiffness = 450f),
+                                targetValue = itemWidth * selectedIndex + 4.dp,
+                                animationSpec = spring(dampingRatio = 0.86f, stiffness = 520f),
                                 label = "glass-lens-position"
                             )
                             Box(
@@ -440,7 +440,7 @@ private fun PranikaApp() {
                                     val selected = index == selectedIndex
                                     val lensFocus by animateFloatAsState(
                                         targetValue = if (selected) 1f else 0f,
-                                        animationSpec = spring(dampingRatio = 0.82f, stiffness = 450f),
+                                        animationSpec = spring(dampingRatio = 0.86f, stiffness = 520f),
                                         label = "glass-icon-refraction"
                                     )
                                     Box(
@@ -467,7 +467,10 @@ private fun PranikaApp() {
                                                 item.label,
                                                 color = if (selected) PranikaPalette.amber else PranikaPalette.muted,
                                                 style = MaterialTheme.typography.labelSmall,
-                                                maxLines = 1
+                                                maxLines = 1,
+                                                softWrap = false,
+                                                overflow = TextOverflow.Ellipsis,
+                                                modifier = Modifier.width(itemWidth - 12.dp)
                                             )
                                         }
                                     }
@@ -1648,16 +1651,33 @@ private fun GroupedLoanCard(
                     Text(loanScreenMoney(paid), style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold)
                 }
             }
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                OutlinedButton(onClick = onViewDetails, modifier = Modifier.weight(1f)) { Text("View statement") }
-                androidx.compose.material3.OutlinedButton(onClick = { onRecordPayment(representative) }, modifier = Modifier.weight(1f)) {
-                    Icon(Icons.Filled.Payments, null, Modifier.size(17.dp))
-                    Spacer(Modifier.width(5.dp))
-                    Text("Record payment")
+            Row(
+                Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                OutlinedButton(
+                    onClick = onViewDetails,
+                    modifier = Modifier.weight(1f).height(42.dp),
+                    contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 3.dp, vertical = 6.dp)
+                ) {
+                    Text("Statement", style = MaterialTheme.typography.labelSmall, maxLines = 1, softWrap = false)
                 }
-            }
-            androidx.compose.material3.TextButton(onClick = { expanded = !expanded }, modifier = Modifier.fillMaxWidth()) {
-                Text(if (expanded) "Hide individual entries" else "Manage individual entries")
+                OutlinedButton(
+                    onClick = { onRecordPayment(representative) },
+                    modifier = Modifier.weight(1f).height(42.dp),
+                    contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 3.dp, vertical = 6.dp)
+                ) {
+                    Text("Payment", style = MaterialTheme.typography.labelSmall, maxLines = 1, softWrap = false)
+                }
+                OutlinedButton(
+                    onClick = { expanded = !expanded },
+                    modifier = Modifier.weight(1f).height(42.dp),
+                    contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 3.dp, vertical = 6.dp)
+                ) {
+                    Text(if (expanded) "Hide entries" else "Manage", style = MaterialTheme.typography.labelSmall,
+                        maxLines = 1, softWrap = false)
+                }
             }
             if (expanded) {
                 entries.forEach { entry ->
@@ -3595,7 +3615,12 @@ private fun PaymentDialog(existing: PaymentEntity?, onDismiss: () -> Unit, onSav
 }
 
 @Composable
-private fun StatCard(label: String, value: String, modifier: Modifier = Modifier) {
+private fun StatCard(
+    label: String,
+    value: String,
+    modifier: Modifier = Modifier,
+    showAmountInWords: Boolean = true
+) {
     Card(
         modifier = modifier.border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(22.dp)),
         shape = RoundedCornerShape(22.dp),
@@ -3606,7 +3631,7 @@ private fun StatCard(label: String, value: String, modifier: Modifier = Modifier
             Text(label, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             Text(value, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold,
                 color = MaterialTheme.colorScheme.primary)
-            if (value.trim().startsWith("₹")) {
+            if (showAmountInWords && value.trim().startsWith("₹")) {
                 value.replace("₹", "").replace(",", "").toDoubleOrNull()?.let { amount ->
                     Text(amountInWords(amount), style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2)
@@ -3786,8 +3811,13 @@ private fun PaddySeasonScreen(
             }
         }
     }
-    if (showEditor) PaddyRecordDialog(existing = editing, onDismiss = { showEditor = false },
-        onSave = { record -> onSave(record); showEditor = false })
+    if (showEditor) PaddyRecordDialog(
+        existing = editing,
+        availableSeasons = (listOf("Kharif", "Rabi") + records.map { it.seasonName })
+            .map { it.trim() }.filter { it.isNotBlank() }.distinct().sorted(),
+        onDismiss = { showEditor = false },
+        onSave = { record -> onSave(record); showEditor = false }
+    )
     confirmDelete?.let { record ->
         AlertDialog(onDismissRequest = { confirmDelete = null },
             title = { Text("Delete paddy lot?") },
@@ -3801,6 +3831,7 @@ private fun PaddySeasonScreen(
 @Composable
 private fun PaddyRecordDialog(
     existing: SeasonPaddyEntity?,
+    availableSeasons: List<String>,
     onDismiss: () -> Unit,
     onSave: (SeasonPaddyEntity) -> Unit
 ) {
@@ -3809,6 +3840,7 @@ private fun PaddyRecordDialog(
     var variety by remember(existing?.id) { mutableStateOf(existing?.paddyVariety ?: "") }
     var storage by remember(existing?.id) { mutableStateOf(existing?.storageLocation?.takeIf { it == "Sold" || it == "Preserved" } ?: "Preserved") }
     var storageExpanded by remember { mutableStateOf(false) }
+    var seasonExpanded by remember { mutableStateOf(false) }
     var cuttingPerBag by remember(existing?.id) { mutableStateOf(existing?.cuttingPerBagKg?.toString() ?: "") }
     var cuttingPerQuintal by remember(existing?.id) { mutableStateOf(existing?.cuttingPerQuintalKg?.toString() ?: "") }
     var bags by remember(existing?.id) { mutableStateOf(existing?.bags?.toString() ?: "") }
@@ -3832,8 +3864,30 @@ private fun PaddyRecordDialog(
         title = { Text(if (existing == null) "Add paddy record" else "Edit paddy record") },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        OutlinedTextField(season, { season = it }, modifier = Modifier.weight(1f), label = { Text("Season") }, singleLine = true)
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Box(Modifier.weight(1f)) {
+                            OutlinedTextField(
+                                value = season,
+                                onValueChange = {},
+                                modifier = Modifier.fillMaxWidth(),
+                                label = { Text("Season") },
+                                readOnly = true,
+                                singleLine = true,
+                                trailingIcon = { Text("▼") }
+                            )
+                            Box(Modifier.matchParentSize().clickable { seasonExpanded = !seasonExpanded })
+                            DropdownMenu(
+                                expanded = seasonExpanded,
+                                onDismissRequest = { seasonExpanded = false }
+                            ) {
+                                availableSeasons.forEach { option ->
+                                    DropdownMenuItem(
+                                        text = { Text(option) },
+                                        onClick = { season = option; seasonExpanded = false }
+                                    )
+                                }
+                            }
+                        }
                         OutlinedTextField(farmer, { farmer = it }, modifier = Modifier.weight(1.4f), label = { Text("Farmer / owner") }, singleLine = true)
                     }
                 OutlinedTextField(variety, { variety = it }, label = { Text("Paddy variety (optional)") }, singleLine = true)
@@ -4015,11 +4069,11 @@ private fun ChitsScreen(
         }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             StatCard("Chit records", chits.size.toString(), Modifier.weight(1f))
-            StatCard("Total chit value", money(totalValue), Modifier.weight(1f))
+            StatCard("Total chit value", money(totalValue), Modifier.weight(1f), showAmountInWords = false)
         }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            StatCard("Contributions", money(totalPaid), Modifier.weight(1f))
-            StatCard("Remaining", money(outstanding), Modifier.weight(1f))
+            StatCard("Contributions", money(totalPaid), Modifier.weight(1f), showAmountInWords = false)
+            StatCard("Remaining", money(outstanding), Modifier.weight(1f), showAmountInWords = false)
         }
         OutlinedButton(onClick = {
             editing = null; name = ""; members = "6"; totalAmount = ""; cycleMonths = "1"
