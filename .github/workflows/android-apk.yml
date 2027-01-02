@@ -197,6 +197,10 @@ jobs:
 
             ![PRANITHYA glass ledger cards](https://raw.githubusercontent.com/rath0darya/fundniti/main/assets/ledger-glass-cards.svg)
 
+            ## Languages
+
+            English is the default. Telugu interface strings use on-device ML Kit translation. The Telugu model is downloaded once over Wi-Fi; after download, translation runs offline. User-entered names, notes, phone numbers and financial values are not translated or modified.
+
             ## Install
 
             Download **PRANITHYA.apk** from the assets below and open the APK on your Android device. Android will ask you to confirm installation.
