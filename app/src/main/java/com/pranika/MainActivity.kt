@@ -301,7 +301,7 @@ private val pranithyaTeluguStrings = mapOf(
 "English" to "English",
 "తెలుగు" to "తెలుగు"
 )
-private fun uiText(source: String): String = if (PranithyaLanguage.current == "te") pranithyaTeluguStrings[source] ?: source else source
+internal fun uiText(source: String): String = if (PranithyaLanguage.current == "te") pranithyaTeluguStrings[source] ?: source else source
 
 private enum class AppPage(val label: String, val icon: ImageVector) {
     Home("Home", Icons.Filled.Home),
