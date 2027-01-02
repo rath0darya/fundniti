@@ -44,7 +44,7 @@ internal object LoanPaymentNotifier {
         val notification = NotificationCompat.Builder(context, CHANNEL_ID)
             .setSmallIcon(android.R.drawable.ic_dialog_info)
             .setContentTitle("Loan payment saved")
-            .setContentText("$action · ${money(payment.amount)}")
+            .setContentText("$action · ${notificationMoney(payment.amount)}")
             .setStyle(NotificationCompat.BigTextStyle().bigText("$body\n${notificationDate(payment.paidAt)} · ${payment.paymentMethod}"))
             .setContentIntent(openApp)
             .setCategory(NotificationCompat.CATEGORY_STATUS)
