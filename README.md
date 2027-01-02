@@ -50,7 +50,7 @@ Interest conventions can differ between agreements. Check the applicable terms b
 
 ## Made for everyday use
 
-- English (default) and Telugu language selection in **Settings → Appearance & Language**. The selected language is saved on the device. Interface translation coverage is being expanded; names and other user-entered records remain unchanged when switching languages.
+- English (default) and Telugu language selection in **Settings → Appearance & Language**. Telugu UI strings are translated on-device with ML Kit; the Telugu model is downloaded once over Wi-Fi, then translation runs offline. Only strings explicitly marked as interface text are translated. Names, notes, phone numbers, amounts, financial records and calculations are not rewritten. Translation coverage remains dependent on UI integration.
 
 
 - Native Android interface built with Kotlin, Jetpack Compose and Material 3.
