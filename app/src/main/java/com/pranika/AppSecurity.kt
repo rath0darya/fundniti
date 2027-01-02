@@ -47,8 +47,8 @@ internal fun requestFingerprintUnlock(
         }
     )
     val info = BiometricPrompt.PromptInfo.Builder()
-        .setTitle("Unlock Pranika")
-        .setSubtitle("Touch the fingerprint sensor")
+        .setTitle("Unlock PRANITHYA")
+        .setSubtitle("Touch the fingerprint sensor to unlock PRANITHYA")
         .setAllowedAuthenticators(BiometricManager.Authenticators.BIOMETRIC_STRONG)
         .setNegativeButtonText("Use PIN")
         .build()

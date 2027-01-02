@@ -380,11 +380,11 @@ private fun PranikaApp() {
                         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(11.dp)) {
                             androidx.compose.foundation.Image(
                                 painter = painterResource(id = R.drawable.ic_app_logo),
-                                contentDescription = "Pranika logo",
+                                contentDescription = "PRANITHYA logo",
                                 modifier = Modifier.size(38.dp)
                             )
                             Column(verticalArrangement = Arrangement.spacedBy(1.dp)) {
-                                Text("Pranika", fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface,
+                                Text("PRANITHYA", fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface,
                                     style = MaterialTheme.typography.titleMedium)
                                 Text(page.label, style = MaterialTheme.typography.labelSmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -3124,15 +3124,35 @@ private fun PinUnlockDialog(
         }
     }
     Dialog(onDismissRequest = {}) {
-        Surface(
-            modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(30.dp),
-            color = MaterialTheme.colorScheme.surface,
-            tonalElevation = 8.dp,
-            shadowElevation = 18.dp
+        val glassShape = RoundedCornerShape(30.dp)
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .widthIn(max = 440.dp)
+                .clip(glassShape)
+                .background(
+                    Brush.linearGradient(
+                        listOf(
+                            Color(0xF2222A33),
+                            Color(0xF111171E),
+                            Color(0xF21A2029)
+                        )
+                    )
+                )
+                .border(
+                    1.dp,
+                    Brush.linearGradient(
+                        listOf(
+                            Color(0x99FFFFFF),
+                            Color(0x55D99548),
+                            Color(0x447E9BAA)
+                        )
+                    ),
+                    glassShape
+                )
         ) {
             Column(
-                modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 28.dp),
+                modifier = Modifier.fillMaxWidth().heightIn(max = 620.dp).verticalScroll(rememberScrollState()).padding(horizontal = 24.dp, vertical = 26.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(14.dp)
             ) {
@@ -3146,7 +3166,7 @@ private fun PinUnlockDialog(
                     }
                 }
                 Text("Welcome back", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
-                Text("Pranika is locked", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
+                Text("PRANITHYA is locked", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
                 Text(
                     if (fingerprintEnabled && fingerprintFailures < 3) "Use your fingerprint to open your private loan records." else "Enter your 6-digit PIN to continue.",
                     style = MaterialTheme.typography.bodyMedium,
@@ -3194,6 +3214,7 @@ private fun PinUnlockDialog(
                     Text("Enter your PIN above. No extra button is needed.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
                 }
             }
+        }
         }
     }
 }
