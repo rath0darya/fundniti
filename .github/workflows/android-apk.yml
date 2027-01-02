@@ -201,9 +201,9 @@ jobs:
 
             English is the default. A Telugu language option is present, but complete Telugu localization is not implemented yet. Not all screens, dialogs, validation messages, notifications, statements, PDFs or dynamically generated labels are translated, and successful offline model preparation has not been reliably verified on devices. Do not treat Telugu mode as a complete translation. User-entered names, notes, phone numbers and financial values remain unchanged.
 
-            ## Loan statements
+            ## Loans
 
-            The Loan Statement layout and UX remain unchanged; this update aligns its colours and typography with the core PRANITHYA design system. Record Payment uses a responsive glass-finished dialog and wrapping payment-method choices. Image sharing attaches ClipData so Android Sharesheet can identify and preview the shared image.
+            Record Payment uses the same PRANITHYA dark-glass palette, amber/teal accents and Syne / Sora typography as the Loans tab, with payment methods wrapping on narrow screens. The Loan Statement layout and UX remain unchanged; its colours and typography now use the core palette, and its header displays the PRANITHYA app mark instead of a bank icon. Image sharing attaches ClipData so Android Sharesheet can identify and preview the shared image.
 
             ## Install
 
