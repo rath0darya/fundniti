@@ -203,7 +203,7 @@ jobs:
 
             ## Loans
 
-            Record Payment uses the same PRANITHYA dark-glass palette, amber/teal accents and Syne / Sora typography as the Loans tab, with payment methods wrapping on narrow screens. The Loan Statement layout and UX remain unchanged; its colours and typography now use the core palette, and its header displays the PRANITHYA app mark instead of a bank icon. Image sharing attaches ClipData so Android Sharesheet can identify and preview the shared image.
+            Record Payment uses the same PRANITHYA dark-glass palette, amber/teal accents and Syne / Sora typography as the Loans tab, with payment methods wrapping on narrow screens. The Loan Statement layout and UX remain unchanged; its colours and typography use the core palette, and its header displays the PRANITHYA app mark instead of a bank icon. Both Loan Statement and Record Payment dialogs explicitly set high-contrast text, field, label, outline and cursor colours to prevent low-visibility text. Image sharing attaches ClipData so Android Sharesheet can identify and preview the shared image.
 
             ## Install
 
