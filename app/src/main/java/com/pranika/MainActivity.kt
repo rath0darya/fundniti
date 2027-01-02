@@ -404,15 +404,15 @@ private fun PranikaApp() {
                     NavigationBar(containerColor = Color.Transparent) {
                         BoxWithConstraints(Modifier.fillMaxWidth().height(72.dp)) {
                             val itemWidth = maxWidth / navItems.size
-                            val lensWidth = (itemWidth - 8.dp).coerceAtLeast(48.dp)
+                            val lensWidth = (itemWidth - 4.dp).coerceAtLeast(48.dp)
                             val lensOffset by animateDpAsState(
-                                targetValue = itemWidth * selectedIndex + 4.dp,
+                                targetValue = itemWidth * selectedIndex + 2.dp,
                                 animationSpec = spring(dampingRatio = 0.86f, stiffness = 520f),
                                 label = "glass-lens-position"
                             )
                             Box(
-                                Modifier.offset(x = lensOffset, y = 7.dp)
-                                    .size(width = lensWidth, height = 46.dp)
+                                Modifier.offset(x = lensOffset, y = 9.dp)
+                                    .size(width = lensWidth, height = 54.dp)
                                     .clip(RoundedCornerShape(23.dp))
                                     .background(
                                         Brush.linearGradient(
@@ -450,6 +450,7 @@ private fun PranikaApp() {
                                         contentAlignment = Alignment.Center
                                     ) {
                                         Column(
+                                            modifier = Modifier.fillMaxWidth().padding(horizontal = 2.dp, vertical = 6.dp),
                                             horizontalAlignment = Alignment.CenterHorizontally,
                                             verticalArrangement = Arrangement.Center
                                         ) {
