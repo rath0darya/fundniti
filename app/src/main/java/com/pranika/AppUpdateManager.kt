@@ -126,7 +126,7 @@ object AppUpdateManager {
         }
 
         try {
-            verifyDownloadedApk(context, apkFile)
+            verifyDownloadedApk(context, apkFile, release.versionName)
             val contentUri = FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", apkFile)
             val installIntent = Intent(Intent.ACTION_INSTALL_PACKAGE).apply {
                 setDataAndType(contentUri, "application/vnd.android.package-archive")
@@ -141,12 +141,18 @@ object AppUpdateManager {
     }
 
     @Suppress("DEPRECATION")
-    private fun verifyDownloadedApk(context: Context, apkFile: File) {
+    private fun verifyDownloadedApk(context: Context, apkFile: File, expectedVersionName: String) {
+        val signingFlags = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+            PackageManager.GET_SIGNING_CERTIFICATES
+        } else {
+            PackageManager.GET_SIGNATURES
+        }
         val packageInfo = context.packageManager.getPackageArchiveInfo(
             apkFile.absolutePath,
-            PackageManager.GET_SIGNING_CERTIFICATES
+            signingFlags
         ) ?: error("Downloaded file is not a valid Android package")
         if (packageInfo.packageName != context.packageName) error("Downloaded APK belongs to a different app")
+        if (packageInfo.versionName != expectedVersionName) error("Downloaded APK version does not match the published release")
         val signatures = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
             packageInfo.signingInfo?.apkContentsSigners
         } else {
