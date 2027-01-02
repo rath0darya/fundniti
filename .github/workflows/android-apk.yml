@@ -201,6 +201,10 @@ jobs:
 
             English is the default. Telugu interface strings use on-device ML Kit translation. The Telugu model is downloaded once over Wi-Fi; after download, translation runs offline. Telugu UI uses the Gautami Bold system font family when available, with Android Telugu fallback otherwise. User-entered names, notes, phone numbers and financial values are not translated or modified.
 
+            ## Loan statements
+
+            The loan statement header keeps borrower details and actions aligned in the responsive statement layout.
+
             ## Install
 
             Download **PRANITHYA.apk** from the assets below and open the APK on your Android device. Android will ask you to confirm installation.
