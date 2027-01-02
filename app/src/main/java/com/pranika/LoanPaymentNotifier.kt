@@ -11,6 +11,11 @@ import android.os.Build
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
+import java.text.DecimalFormat
+import java.text.DecimalFormatSymbols
+import java.text.DateFormat
+import java.util.Date
+import java.util.Locale
 
 internal object LoanPaymentNotifier {
     private const val CHANNEL_ID = "loan_payment_activity"
@@ -30,7 +35,7 @@ internal object LoanPaymentNotifier {
         val person = listOf(loan.personName, loan.personName2, loan.personName3)
             .filter { it.isNotBlank() }.joinToString(" · ").ifBlank { "Loan record" }
         val action = if (loan.direction == "LENT") "Repayment received" else "Payment recorded"
-        val body = "$action for $person. Amount: ${money(payment.amount)}. Remaining balance: ${money(remainingBalance)}."
+        val body = "$action for $person. Amount: ${notificationMoney(payment.amount)}. Remaining balance: ${notificationMoney(remainingBalance)}."
         val openApp = PendingIntent.getActivity(
             context, payment.id.toInt(),
             Intent(context, MainActivity::class.java).apply { flags = Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP },
@@ -40,7 +45,7 @@ internal object LoanPaymentNotifier {
             .setSmallIcon(android.R.drawable.ic_dialog_info)
             .setContentTitle("Loan payment saved")
             .setContentText("$action · ${money(payment.amount)}")
-            .setStyle(NotificationCompat.BigTextStyle().bigText("$body\n${formatDate(payment.paidAt)} · ${payment.paymentMethod}"))
+            .setStyle(NotificationCompat.BigTextStyle().bigText("$body\n${notificationDate(payment.paidAt)} · ${payment.paymentMethod}"))
             .setContentIntent(openApp)
             .setCategory(NotificationCompat.CATEGORY_STATUS)
             .setPriority(NotificationCompat.PRIORITY_DEFAULT)
@@ -55,3 +60,15 @@ internal object LoanPaymentNotifier {
         }
     }
 }
+
+private fun notificationMoney(value: Double): String {
+    val symbols = DecimalFormatSymbols(Locale("en", "IN")).apply {
+        groupingSeparator = ','
+        decimalSeparator = '.'
+        currencySymbol = "₹"
+    }
+    return DecimalFormat("₹#,##,##0.00", symbols).format(value.coerceAtLeast(0.0))
+}
+
+private fun notificationDate(timestamp: Long): String =
+    DateFormat.getDateInstance(DateFormat.MEDIUM, Locale.getDefault()).format(Date(timestamp))
