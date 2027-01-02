@@ -4097,7 +4097,7 @@ private fun MoreScreen(
                 }
                 Text(uiText("Language changes apply immediately and are saved on this device."), style = MaterialTheme.typography.bodySmall, color = PranikaPalette.secondaryText)
                 if (appLanguage == "te") Text(uiText(PranithyaTranslationEngine.status), style = MaterialTheme.typography.bodySmall, color = PranikaPalette.secondaryText)
-                if (appLanguage == "te" && PranithyaTranslationEngine.status.contains("needs Wi-Fi")) TextButton(onClick = { PranithyaTranslationEngine.retryModelDownload() }) { Text(uiText("Retry translation")) }
+                if (appLanguage == "te" && PranithyaTranslationEngine.status.contains("download failed")) TextButton(onClick = { PranithyaTranslationEngine.retryModelDownload() }) { Text(uiText("Retry translation")) }
             }
         }
         Text(uiText("Calculations, insights and data protection in one place."),
