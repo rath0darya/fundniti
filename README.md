@@ -58,7 +58,7 @@ Interest conventions can differ between agreements. Check the applicable terms b
 - Clear navigation and readable, focused screens.
 - Loan statements, record history, repayments and date-aware calculations.
 - Responsive Record Payment popup styled with the same dark-glass surfaces, amber/teal accents and Syne / Sora typography as the Loans tab; payment methods wrap cleanly on narrow screens.
-- Loan Statement popup retains its existing layout and interaction flow while using the core PRANITHYA palette and typography, with the PRANITHYA app mark in its header.
+- Loan Statement popup retains its existing layout and interaction flow while using the core PRANITHYA palette and typography, with the PRANITHYA app mark in its header. Dialog cards, detail rows and input fields use explicit high-contrast foreground, label, outline and cursor colours to prevent text blending into surfaces.
 - Image sharing supplies a readable image URI preview to Android's Sharesheet.
 
 ---
