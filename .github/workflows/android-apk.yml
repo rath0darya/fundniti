@@ -160,7 +160,7 @@ jobs:
           BADGING="$("$AAPT" dump badging "$APK")"
           echo "$BADGING" | grep -q "package: name='com.pranika'"
           unzip -t "$APK" >/dev/null
-          apk_name="PRANITHYA-${version_name}-${GITHUB_SHA::7}.apk"
+          apk_name="PRANITHYA.apk"
           cp "$APK" "$apk_name"
           echo "apk=$apk_name" >> "$GITHUB_OUTPUT"
           echo "version=$version_name" >> "$GITHUB_OUTPUT"
@@ -168,7 +168,7 @@ jobs:
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: PRANITHYA-${{ steps.package.outputs.version }}-${{ github.sha }}
+          name: PRANITHYA-${{ steps.package.outputs.version }}
           path: ${{ steps.package.outputs.apk }}
           if-no-files-found: error
           retention-days: 30
@@ -199,7 +199,7 @@ jobs:
 
             ## Install
 
-            Download **PRANITHYA-${{ steps.package.outputs.version }}** from the assets below and open the APK on your Android device. Android will ask you to confirm installation.
+            Download **PRANITHYA.apk** from the assets below and open the APK on your Android device. Android will ask you to confirm installation.
 
             ---
 
