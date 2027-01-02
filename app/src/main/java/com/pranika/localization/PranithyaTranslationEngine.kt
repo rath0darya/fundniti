@@ -83,6 +83,15 @@ internal object PranithyaTranslationEngine {
         requested.clear()
     }
 
+    /** Called by the persistent WorkManager job; the model transfer remains owned by ML Kit. */
+    suspend fun prepareModelInBackground() {
+        modelDownloadFailed = false
+        withContext(Dispatchers.Main.immediate) {
+            status = "Downloading Telugu language model…"
+        }
+        getTranslator()
+    }
+
     private suspend fun getTranslator(): Translator = translatorMutex.withLock {
         translator?.let { return@withLock it }
 
