@@ -91,27 +91,28 @@ private val SoraFamily = FontFamily(
 
 internal fun pranikaTypography(isTelugu: Boolean = false): Typography {
     val base = Typography()
+    // Apply the same brand font system to every Material text role, not only selected screens.
     val headingFamily = if (isTelugu) GautamiBoldFamily else SyneFamily
     val bodyFamily = if (isTelugu) GautamiBoldFamily else SoraFamily
     val headingWeight = if (isTelugu) FontWeight.W700 else FontWeight.W700
     val bodyWeight = if (isTelugu) FontWeight.W700 else FontWeight.W400
-    val metadata = base.labelMedium.copy(fontFamily = bodyFamily, fontWeight = bodyWeight, fontSize = 12.sp, letterSpacing = if (isTelugu) 0.em else 0.13.em)
+    val labelTracking = if (isTelugu) 0.em else 0.13.em
     return base.copy(
         displayLarge = base.displayLarge.copy(fontFamily = headingFamily, fontWeight = if (isTelugu) FontWeight.W700 else FontWeight.W800, fontSize = 28.sp),
-        displayMedium = base.displayMedium.copy(fontFamily = headingFamily, fontWeight = FontWeight.W700, fontSize = 28.sp),
+        displayMedium = base.displayMedium.copy(fontFamily = headingFamily, fontWeight = headingWeight, fontSize = 28.sp),
         displaySmall = base.displaySmall.copy(fontFamily = headingFamily, fontWeight = if (isTelugu) FontWeight.W700 else FontWeight.W600, fontSize = 28.sp),
-        headlineLarge = base.headlineLarge.copy(fontFamily = SyneFamily, fontWeight = FontWeight.W800, fontSize = 28.sp),
-        headlineMedium = base.headlineMedium.copy(fontFamily = SyneFamily, fontWeight = FontWeight.W700, fontSize = 28.sp),
-        headlineSmall = base.headlineSmall.copy(fontFamily = SyneFamily, fontWeight = FontWeight.W600, fontSize = 28.sp),
-        titleLarge = base.titleLarge.copy(fontFamily = SyneFamily, fontWeight = FontWeight.W700, fontSize = 20.sp),
-        titleMedium = base.titleMedium.copy(fontFamily = SyneFamily, fontWeight = FontWeight.W600, fontSize = 20.sp),
-        titleSmall = base.titleSmall.copy(fontFamily = SyneFamily, fontWeight = FontWeight.W600, fontSize = 20.sp),
+        headlineLarge = base.headlineLarge.copy(fontFamily = headingFamily, fontWeight = if (isTelugu) FontWeight.W700 else FontWeight.W800, fontSize = 28.sp),
+        headlineMedium = base.headlineMedium.copy(fontFamily = headingFamily, fontWeight = headingWeight, fontSize = 28.sp),
+        headlineSmall = base.headlineSmall.copy(fontFamily = headingFamily, fontWeight = if (isTelugu) FontWeight.W700 else FontWeight.W600, fontSize = 28.sp),
+        titleLarge = base.titleLarge.copy(fontFamily = headingFamily, fontWeight = headingWeight, fontSize = 20.sp),
+        titleMedium = base.titleMedium.copy(fontFamily = headingFamily, fontWeight = if (isTelugu) FontWeight.W700 else FontWeight.W600, fontSize = 20.sp),
+        titleSmall = base.titleSmall.copy(fontFamily = headingFamily, fontWeight = if (isTelugu) FontWeight.W700 else FontWeight.W600, fontSize = 20.sp),
         bodyLarge = base.bodyLarge.copy(fontFamily = bodyFamily, fontWeight = bodyWeight, fontSize = 16.sp),
-        bodyMedium = base.bodyMedium.copy(fontFamily = SoraFamily, fontSize = 16.sp),
-        bodySmall = base.bodySmall.copy(fontFamily = SoraFamily, fontSize = 16.sp),
-        labelLarge = metadata.copy(fontWeight = FontWeight.W600),
-        labelMedium = metadata.copy(fontWeight = FontWeight.W500),
-        labelSmall = metadata.copy(fontWeight = FontWeight.W400)
+        bodyMedium = base.bodyMedium.copy(fontFamily = bodyFamily, fontWeight = bodyWeight, fontSize = 16.sp),
+        bodySmall = base.bodySmall.copy(fontFamily = bodyFamily, fontWeight = bodyWeight, fontSize = 14.sp),
+        labelLarge = base.labelLarge.copy(fontFamily = bodyFamily, fontWeight = if (isTelugu) FontWeight.W700 else FontWeight.W600, fontSize = 14.sp, letterSpacing = labelTracking),
+        labelMedium = base.labelMedium.copy(fontFamily = bodyFamily, fontWeight = if (isTelugu) FontWeight.W700 else FontWeight.W500, fontSize = 12.sp, letterSpacing = labelTracking),
+        labelSmall = base.labelSmall.copy(fontFamily = bodyFamily, fontWeight = if (isTelugu) FontWeight.W700 else FontWeight.W400, fontSize = 11.sp, letterSpacing = labelTracking)
     )
 }
 
