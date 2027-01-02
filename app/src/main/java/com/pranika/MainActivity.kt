@@ -1489,28 +1489,59 @@ private fun DashboardScreen(
                 "${loans.size} loan records · ${money(interestNow)} accrued interest", Modifier.fillMaxWidth())
         }
         item {
-            SectionHeader("Loans", "Principal, interest and repayment position")
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                StatisticsCard("Principal", money(principal), Modifier.weight(1f))
-                StatisticsCard("Accrued interest", money(interestNow), Modifier.weight(1f))
-            }
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                StatisticsCard("Paid", money(paid), Modifier.weight(1f))
-                StatisticsCard("Outstanding", money(outstanding), Modifier.weight(1f))
-            }
-            if (loans.isNotEmpty()) {
-                FinancialCardDeck(items = loans.take(8), itemLabel = { it.personName }) { loan ->
-                    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                        Text("LOAN RECORD", style = MaterialTheme.typography.labelMedium, color = PranikaPalette.amber)
-                        Text(listOf(loan.personName, loan.personName2, loan.personName3).filter { it.isNotBlank() }.joinToString(" · "),
-                            style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                        Text(money(balance(loan)), style = MaterialTheme.typography.headlineMedium)
-                        Text("Outstanding · Principal ${money(loan.principal)}", style = MaterialTheme.typography.labelSmall, color = PranikaPalette.secondaryText)
-                        TextButton(onClick = { onViewDetails(loan) }) { Text("Open record", color = PranikaPalette.amber) }
+            Column(
+                modifier = Modifier.fillMaxWidth(),
+                verticalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                SectionHeader("Loans", "Principal, interest and repayment position")
+                Column(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(12.dp)
+                    ) {
+                        StatisticsCard("Principal", money(principal), Modifier.weight(1f))
+                        StatisticsCard("Accrued interest", money(interestNow), Modifier.weight(1f))
+                    }
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(12.dp)
+                    ) {
+                        StatisticsCard("Paid", money(paid), Modifier.weight(1f))
+                        StatisticsCard("Outstanding", money(outstanding), Modifier.weight(1f))
                     }
                 }
-            } else EmptyState("No loan records", "Create a loan to see its principal, interest and balance here.")
-            TextButton(onClick = onViewLoans) { Text("View all loans", color = PranikaPalette.amber) }
+                if (loans.isNotEmpty()) {
+                    FinancialCardDeck(items = loans.take(8), itemLabel = { it.personName }) { loan ->
+                        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Text("LOAN RECORD", style = MaterialTheme.typography.labelMedium, color = PranikaPalette.amber)
+                            Text(
+                                listOf(loan.personName, loan.personName2, loan.personName3)
+                                    .filter { it.isNotBlank() }.joinToString(" · "),
+                                style = MaterialTheme.typography.titleMedium,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                            Text(money(balance(loan)), style = MaterialTheme.typography.headlineMedium)
+                            Text(
+                                "Outstanding · Principal ${money(loan.principal)}",
+                                style = MaterialTheme.typography.labelSmall,
+                                color = PranikaPalette.secondaryText
+                            )
+                            TextButton(onClick = { onViewDetails(loan) }) {
+                                Text("Open record", color = PranikaPalette.amber)
+                            }
+                        }
+                    }
+                } else {
+                    EmptyState("No loan records", "Create a loan to see its principal, interest and balance here.")
+                }
+                TextButton(onClick = onViewLoans) {
+                    Text("View all loans", color = PranikaPalette.amber)
+                }
+            }
         }
         item {
             SectionHeader("Paddy", "Harvest, stock and settlement")
