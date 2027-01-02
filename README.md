@@ -50,13 +50,16 @@ Interest conventions can differ between agreements. Check the applicable terms b
 
 ## Made for everyday use
 
-- English (default) and Telugu language selection in **Settings → Appearance & Language**. Telugu UI strings are translated on-device with ML Kit; the Telugu model can be downloaded over Wi-Fi, mobile data (4G/5G), hotspot or Ethernet, then translation runs offline. Telugu typography requests the Gautami Bold system font family; Android uses its Telugu fallback if Gautami is not installed on the device. Only strings explicitly marked as interface text are translated. Names, notes, phone numbers, amounts, financial records and calculations are not rewritten. Selecting Telugu queues a persistent WorkManager download over any connected network. The saved language is restored on startup, and if Telugu is selected the app queues the download automatically. Failed attempts are shown in the app status and WorkManager retries transient failures. The download continues in the background while the app remains usable. Settings shows preparation/download status with an animated progress indicator. ML Kit manages the model transfer internally and does not expose its total byte size or downloaded bytes, so exact percentage, measured network speed and ETA are not available.
+- English is the default. A Telugu language option is present, but **complete Telugu localization is not implemented yet**. Not all screens, dialogs, validation messages, notifications, statements, PDFs or dynamically generated labels are translated; model preparation has also not been reliably verified on devices. Do not treat Telugu mode as a complete translation. User-entered names, notes, phone numbers, amounts and financial records must remain unchanged.
 
 
 - Native Android interface built with Kotlin, Jetpack Compose and Material 3.
 - Local-first records for everyday use without an online account.
 - Clear navigation and readable, focused screens.
 - Loan statements, record history, repayments and date-aware calculations.
+- Responsive glass-finished payment entry with adaptive payment-method choices.
+- Consistent Syne / Sora app typography and the shared PRANITHYA colour system across screens, including Loan Statement and Record Payment.
+- Image sharing supplies a readable image URI preview to Android's Sharesheet.
 
 ---
 
