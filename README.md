@@ -50,7 +50,7 @@ Interest conventions can differ between agreements. Check the applicable terms b
 
 ## Made for everyday use
 
-- English (default) and Telugu language selection in **Settings → Appearance & Language**. Telugu UI strings are translated on-device with ML Kit; the Telugu model is downloaded once over Wi-Fi, then translation runs offline. Telugu typography requests the Gautami Bold system font family; Android uses its Telugu fallback if Gautami is not installed on the device. Only strings explicitly marked as interface text are translated. Names, notes, phone numbers, amounts, financial records and calculations are not rewritten. Translation coverage remains dependent on UI integration.
+- English (default) and Telugu language selection in **Settings → Appearance & Language**. Telugu UI strings are translated on-device with ML Kit; the Telugu model can be downloaded over Wi-Fi, mobile data (4G/5G), hotspot or Ethernet, then translation runs offline. Telugu typography requests the Gautami Bold system font family; Android uses its Telugu fallback if Gautami is not installed on the device. Only strings explicitly marked as interface text are translated. Names, notes, phone numbers, amounts, financial records and calculations are not rewritten. Translation coverage remains dependent on UI integration.
 
 
 - Native Android interface built with Kotlin, Jetpack Compose and Material 3.
